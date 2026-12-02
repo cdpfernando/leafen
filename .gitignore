@@ -1,0 +1,40 @@
+# segredos
+.env
+.env.*
+!.env.example
+
+# dependências e build
+node_modules/
+.venv/
+__pycache__/
+dist/
+build/
+.cache/
+
+# dados locais
+dados/
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# fotos — repositório público: nenhuma foto real entra.
+# Imagem necessária ao código entra por exceção explícita (!caminho) com a origem anotada.
+*.jpg
+*.jpeg
+*.png
+*.webp
+*.heic
+*.heif
+*.tif
+*.tiff
+*.raw
+*.dng
+*.cr2
+*.cr3
+*.nef
+*.arw
+*.zip
+
+# marca de fotógrafo é dado, nunca código
+marca/
