@@ -8,6 +8,10 @@ const nextConfig: NextConfig = {
   experimental: {
     agentUpgrade: false,
   },
+  // Types are the `tsc` gate's job; `next build` checking them again would fail `playwright` too.
+  typescript: {
+    ignoreBuildErrors: true,
+  },
   turbopack: {
     rules: {
       "*.css": {
