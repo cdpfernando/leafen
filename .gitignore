@@ -38,3 +38,6 @@ dados/
 
 # marca de fotógrafo é dado, nunca código
 marca/
+
+# backups locais de ferramentas
+*.backup
