@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "promote_threshold": 2,
+  "window_days": 45,
+  "quarantine_threshold": 2,
+  "next_id": 7,
+  "lessons": [
+    {
+      "id": "L-001",
+      "key": "weak_test::check commit e mails on every ref github serves refs pull merge refs included not only on branches",
+      "text": "Check commit e-mails on every ref GitHub serves, refs/pull/* merge refs included, not only on branches",
+      "signal": "weak_test",
+      "scope": "github",
+      "status": "candidate",
+      "features": [
+        "f0-repositorio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1 (C2) (github)"
+      ],
+      "created": "2026-12-04T09:45:14Z",
+      "last_seen": "2026-12-04T09:45:14Z"
+    },
+    {
+      "id": "L-002",
+      "key": "ac_gap::a required check that runs on pull request is decided by the pr s own workflow file a guard over pr origin must run from the protected default branch",
+      "text": "A required check that runs on pull_request is decided by the PR's own workflow file; a guard over PR origin must run from the protected default branch",
+      "signal": "ac_gap",
+      "scope": "github-actions",
+      "status": "candidate",
+      "features": [
+        "f0-repositorio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 2 (C16) (github-actions)"
+      ],
+      "created": "2026-12-04T09:45:14Z",
+      "last_seen": "2026-12-04T09:45:14Z"
+    },
+    {
+      "id": "L-003",
+      "key": "weak_test::assert the integration id that binds a required status check to its app not only the check name",
+      "text": "Assert the integration_id that binds a required status check to its app, not only the check name",
+      "signal": "weak_test",
+      "scope": "github",
+      "status": "candidate",
+      "features": [
+        "f0-repositorio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 3 (C20) (github)"
+      ],
+      "created": "2026-12-04T09:45:14Z",
+      "last_seen": "2026-12-04T09:45:14Z"
+    },
+    {
+      "id": "L-004",
+      "key": "weak_test::count removed lines with git diff numstat instead of filtering diff text by a leading minus",
+      "text": "Count removed lines with git diff --numstat instead of filtering diff text by a leading minus",
+      "signal": "weak_test",
+      "scope": "git",
+      "status": "candidate",
+      "features": [
+        "f0-repositorio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 4 (C8) (git)"
+      ],
+      "created": "2026-12-04T09:45:14Z",
+      "last_seen": "2026-12-04T09:45:14Z"
+    },
+    {
+      "id": "L-005",
+      "key": "weak_test::parse a workflow as yaml to assert its triggers and checkout inputs line regexes miss flow and commented forms",
+      "text": "Parse a workflow as YAML to assert its triggers and checkout inputs; line regexes miss flow and commented forms",
+      "signal": "weak_test",
+      "scope": "github-actions",
+      "status": "candidate",
+      "features": [
+        "f0-repositorio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 5 (C23) (github-actions)"
+      ],
+      "created": "2026-12-04T09:45:15Z",
+      "last_seen": "2026-12-04T09:45:15Z"
+    },
+    {
+      "id": "L-006",
+      "key": "weak_test::prove a same name decoy check cannot unblock a merge with the decoy finishing after the real check",
+      "text": "Prove a same-name decoy check cannot unblock a merge with the decoy finishing after the real check",
+      "signal": "weak_test",
+      "scope": "github-actions",
+      "status": "candidate",
+      "features": [
+        "f0-repositorio"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 6 (C23) (github-actions)"
+      ],
+      "created": "2026-12-04T09:45:15Z",
+      "last_seen": "2026-12-04T09:45:15Z"
+    }
+  ]
+}
