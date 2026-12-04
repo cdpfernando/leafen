@@ -166,5 +166,5 @@ Proof: run github | PASS C21 PRs 1 2 and 6 into master stay blocked
 
 - **Settled mid-build:** go-ahead for GitHub: push `feature/f0-gates`, open its PR into `develop`, edit rulesets `develop` and `master`, open the proof PRs `prova/gates-vermelho` and `prova/commits-invalido`; merges stay with the owner - user: "Yes, all of it (Recommended)"
 - **Dispatched:** none
-- **Boundary:** none yet
-- **Abandoned:** none
+- **Boundary:** C1-C12, C16-C18, C22 built at `b0cc219` on PR #8, local clone proofs 13/13 PASS (`feature/f0-gates` → `develop`, `gates` and `commits` green, `CLEAN`); rulesets 28720302 and 28720304 updated after the snapshot. Waiting on the owner: merge #8, then open `develop` → `master`; after the merge, the proof PRs `prova/gates-vermelho` and `prova/commits-invalido` branch from `develop` so their diff is only the planted fault
+- **Abandoned:** `next build` type-checking (Next default): a type error failed `playwright` as well as `tsc` (C5, C8 red on the first clone run); `typescript.ignoreBuildErrors` leaves types to the `tsc` gate
