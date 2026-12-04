@@ -1,9 +1,9 @@
-# PRD — galeria-entrega
+# PRD — leafen
 
 Galeria web de seleção e entrega de fotos para fotógrafos, com a identidade visual de cada
 fotógrafo, construída com IA no ciclo inteiro de desenvolvimento.
 
-Nome provisório. Versão 1: construção de 03/12 a 13/12/2026.
+Versão 1: construção de 03/12 a 13/12/2026.
 
 ## 1. Problema
 
@@ -104,8 +104,8 @@ Estados do trabalho: `rascunho` → `em-selecao` → `selecao-concluida` → `en
 - **Mobile-first**: toda tela do cliente funciona a 360 px de largura.
 - **Privacidade (LGPD)**: fotos de clientes ficam só no armazenamento de produção, com retenção
   limitada; links com PIN e expiração; nada de fotos reais no repositório.
-- **Custo**: armazenamento sem cobrança por download (Cloudflare R2); custo de IA por foto medido e
-  registrado (§8).
+- **Custo**: armazenamento sem cobrança por download (Cloudflare R2); custo de IA por foto medido no
+  spike F1 (§9).
 - **Repositório público**: ver `AGENTS.md`.
 
 ## 7. Fora de escopo (versão 1)
@@ -140,8 +140,11 @@ spec da feature (humano aprova)
   sessão; rodar os gates ao encerrar tarefa e barrar "pronto" com vermelho.
 - **MCP**: Stitch (telas desenhadas à mão, trazidas para o código), GitHub (Issues e PRs),
   Railway (deploy).
-- **Métricas** em `docs/metricas.md`, atualizadas a cada merge: PRs abertos pela IA, mergeados
-  sem alteração humana, rodadas de correção de CI, tokens e custo por feature.
+- **Métricas** em `docs/metricas.md`, geradas **uma vez no fim** (14/12) por um script que lê o
+  que o GitHub já registra: PRs abertos pela IA, mergeados sem alteração humana (pelos autores
+  dos commits), rodadas de correção de CI e de revisão. Custo de IA entra como um total único,
+  tirado dos painéis dos provedores; custo por foto vem do spike F1. Nada é atualizado durante a
+  construção.
 
 ## 9. Arquitetura
 
@@ -177,5 +180,4 @@ Bibliotecas e APIs são conferidas na documentação atual na configuração de 
 
 - Spike F1: qual motor de pré-triagem fica como padrão (acerto, tempo, custo).
 - Adicionar uma feature nova **ao vivo** na apresentação, se possível.
-- Nome definitivo do produto.
 - Fluxo atual da primeira fotógrafa (para ajustar §5.4 e §5.5 antes da F5).

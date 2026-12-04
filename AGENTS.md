@@ -1,10 +1,8 @@
-# galeria-entrega
+# leafen
 
 Galeria de seleção e entrega de fotos para fotógrafos: o fotógrafo sobe um trabalho, o cliente
 escolhe as fotos no celular e recebe as finais. Construída com IA no ciclo inteiro (spec,
 código, revisão, CI/CD) — o processo faz parte do produto e fica registrado no repositório.
-
-Nome provisório.
 
 ## Mapa
 
