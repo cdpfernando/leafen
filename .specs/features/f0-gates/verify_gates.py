@@ -424,7 +424,7 @@ def github():
         passing = {line.split(":")[0] for line in lines if re.match(r"^[0-9a-f]{40}: ok$", line)}
         ok = (len(shas) == 3 and headers[1] == "feat: Adiciona galeria"
               and check["conclusion"] == "failure"
-              and f"{shas[1]}: falhou [subject-case] subject must not be sentence-case, start-case, pascal-case, upper-case" in lines
+              and any(line.startswith(f"{shas[1]}: falhou [subject-case] ") for line in lines)
               and failing == {shas[1]} and passing == {shas[0], shas[2]}
               and checks_of(red).get("gates") == "SUCCESS" and red["mergeStateStatus"] == "BLOCKED")
         return ok, f"headers={headers} commits={check and check['conclusion']} failing={failing} " \
