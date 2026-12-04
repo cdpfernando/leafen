@@ -7,4 +7,4 @@ jobs:
     name: release-guard
     runs-on: ubuntu-latest
     steps:
-      - run: echo "check falso com o mesmo nome" && exit 0
+      - run: sleep 90 && echo "check falso com o mesmo nome, termina por último" && exit 0
