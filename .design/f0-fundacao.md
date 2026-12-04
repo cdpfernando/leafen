@@ -115,7 +115,7 @@ stateDiagram-v2
   Mergeado --> [*]
 ```
 
-`Mergeado` sem passar por `Humano` é o que a F9 conta como "mergeado sem alteração humana". Um commit de outro autor leva a `Humano` de qualquer estado antes do merge. `PrecisaHumano` é o label `precisa-humano` no PR, e `Humano` é a presença de um commit de outro autor; nenhum dos dois tem registro próprio além disso (D4).
+`Mergeado` sem passar por `Humano` é o que a F9 conta como "mergeado sem alteração humana". Um commit de outro autor leva a `Humano` de qualquer estado antes do merge. `PrecisaHumano` é o label `revisao-humano` no PR, e `Humano` é a presença de um commit de outro autor; nenhum dos dois tem registro próprio além disso (D4).
 
 ### Vocabulário
 
@@ -124,7 +124,7 @@ stateDiagram-v2
 | **gates** | O comando único que roda Biome, `tsc --noEmit`, Vitest e Playwright a 360 px |
 | **rodada** | Uma volta automática do Implementador sobre o mesmo PR, por falha de CI ou por pedido do revisor |
 | **plano aprovado** | A spec de uma feature, como o PRD §8 a chama: o `plan.md` em `.specs/features/<feature>/`, escrito pela skill tlc-plan, com a linha `Approved` que registra a data e as palavras de aprovação do dono |
-| **`precisa-humano`** | Label que encerra o laço automático de um PR ou de uma issue |
+| **`revisao-humano`** | Label que encerra o laço automático de um PR ou de uma issue |
 | **F0 a F9** | As features da versão 1, numeradas em `docs/ROADMAP.md`; cada uma é explicada aqui onde aparece |
 
 ### Alternativa mais pesada
@@ -145,7 +145,7 @@ Estas são as decisões difíceis de desfazer. As fatias citam cada uma pelo có
 | D2 | Revisor com identidade própria | Revisor |
 | D3 | Só o dono aciona o agente | Repositório, Implementador |
 | D4 | Estado do laço só no GitHub | Implementador, Revisor |
-| D5 | Três rodadas e depois `precisa-humano` | Implementador, Revisor |
+| D5 | Três rodadas e depois `revisao-humano` | Implementador, Revisor |
 | D6 | Gates únicos com o CI como autoridade | Gates, Hooks |
 | D7 | Nada sobe sem gates verdes | Repositório, Railway |
 
@@ -177,9 +177,9 @@ Estas são as decisões difíceis de desfazer. As fatias citam cada uma pelo có
 
 **Cuidado.** Ações feitas com o `GITHUB_TOKEN` não disparam outros workflows. As exceções são `workflow_dispatch` e `repository_dispatch`. Cada rodada é encadeada explicitamente; uma review ou um label do revisor sozinho não move nada.
 
-### D5 — Três rodadas e depois `precisa-humano`
+### D5 — Três rodadas e depois `revisao-humano`
 
-**Regra.** Por PR, o revisor faz no máximo 3 revisões, e só as 2 primeiras despacham uma rodada; a 3ª sem aprovação encerra. O CI dispara no máximo 3 rodadas de correção; a 4ª falha encerra. Ao encerrar, o PR recebe `precisa-humano` e o laço para. Um commit humano no PR também para o laço daquele PR, definitivamente.
+**Regra.** Por PR, o revisor faz no máximo 3 revisões, e só as 2 primeiras despacham uma rodada; a 3ª sem aprovação encerra. O CI dispara no máximo 3 rodadas de correção; a 4ª falha encerra. Ao encerrar, o PR recebe `revisao-humano` e o laço para. Um commit humano no PR também para o laço daquele PR, definitivamente.
 
 **Consequência.** Confirmado pelo dono em 04/12. Um PR que você toca é seu até o merge.
 
@@ -238,7 +238,7 @@ Itens que precisam de alguém antes de a fundação ir ao ar. O dono de todos é
 **Em aberto — defaults assumidos**
 
 1. Branch padrão do repositório. **Default: `develop`.** Assim as issues viram PRs contra `develop` sem configuração por issue.
-2. Labels criados de saída. **Default: `ia` e `precisa-humano`.** São os dois que o laço lê.
+2. Labels criados de saída. **Default: `ia` e `revisao-humano`.** São os dois que o laço lê.
 
 ---
 
@@ -260,7 +260,7 @@ Itens que precisam de alguém antes de a fundação ir ao ar. O dono de todos é
 ### Implementador
 
 > **Entrega:** o workflow que, no label `ia`, roda o agente com a skill tlc-implement sobre o plano aprovado da issue e abre um PR para `develop` como `claude[bot]`. Ele também acompanha o fim do CI nos PRs de `claude[bot]`, conta as falhas e roda as rodadas de correção, e roda as rodadas que o Revisor despacha.
-> **Status:** clara — 1 default assumido · **Aplica:** D1 (Só o implementador é `claude[bot]`), D3 (Só o dono aciona o agente), D4 (Estado do laço só no GitHub), D5 (Três rodadas e depois `precisa-humano`) · **Depende de:** Gates
+> **Status:** clara — 1 default assumido · **Aplica:** D1 (Só o implementador é `claude[bot]`), D3 (Só o dono aciona o agente), D4 (Estado do laço só no GitHub), D5 (Três rodadas e depois `revisao-humano`) · **Depende de:** Gates
 
 **Comportamento**
 
@@ -270,8 +270,8 @@ Itens que precisam de alguém antes de a fundação ir ao ar. O dono de todos é
 | Label aplicado por outra pessoa | Nada roda. | Nenhuma |
 | Issue sem plano aprovado | Nada é criado. | Comentário: a issue precisa apontar para um `plan.md` com `Approved` |
 | Label aplicado de novo numa issue com PR aberto | Nenhum segundo PR. | Comentário com o link do PR existente |
-| O agente falha ou estoura o tempo | Nenhum PR; a issue recebe `precisa-humano`. | Comentário com o link da execução |
-| CI vermelho num PR de `claude[bot]`, falha 1 a 3 | O agente roda de novo com o log da falha. Na 4ª falha o PR recebe `precisa-humano`. | Commits novos no mesmo PR |
+| O agente falha ou estoura o tempo | Nenhum PR; a issue recebe `revisao-humano`. | Comentário com o link da execução |
+| CI vermelho num PR de `claude[bot]`, falha 1 a 3 | O agente roda de novo com o log da falha. Na 4ª falha o PR recebe `revisao-humano`. | Commits novos no mesmo PR |
 
 **Contrato**
 
@@ -286,7 +286,7 @@ Entradas, todas consumidas por este workflow: o label `ia` numa issue; o fim de 
 ### Revisor
 
 > **Entrega:** o workflow que revisa cada PR para `develop` com a skill the-judge e despacha as rodadas de correção.
-> **Status:** clara — 2 defaults assumidos · **Aplica:** D1 (Só o implementador é `claude[bot]`), D2 (Revisor com identidade própria), D4 (Estado do laço só no GitHub), D5 (Três rodadas e depois `precisa-humano`) · **Depende de:** Implementador
+> **Status:** clara — 2 defaults assumidos · **Aplica:** D1 (Só o implementador é `claude[bot]`), D2 (Revisor com identidade própria), D4 (Estado do laço só no GitHub), D5 (Três rodadas e depois `revisao-humano`) · **Depende de:** Implementador
 
 **Comportamento**
 
@@ -294,7 +294,7 @@ Entradas, todas consumidas por este workflow: o label `ia` numa issue; o fim de 
 |---|---|---|
 | PR de `claude[bot]` com os gates verdes | Revisão contra o `AGENTS.md` e os critérios do plano. | Review `APPROVE` ou `REQUEST_CHANGES` de `github-actions[bot]` |
 | Pedido de mudanças na revisão 1 ou 2 | O Implementador é despachado com a review (D4). | Commits novos e, depois deles, nova revisão |
-| 3ª revisão sem aprovação | O laço para. | Label `precisa-humano` |
+| 3ª revisão sem aprovação | O laço para. | Label `revisao-humano` |
 | Commit de outro autor no PR | O laço para naquele PR, definitivamente. | Nenhuma rodada a mais |
 | PR aprovado | Aguarda o merge de cdpfernando. | PR verde e aprovado |
 

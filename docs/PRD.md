@@ -124,7 +124,7 @@ spec da feature (humano aprova)
   → tarefas → código + testes (IA, GitHub Actions)
   → gates verdes → PR feature/* → develop
   → revisão por agente separado (padrões do AGENTS.md + critérios de aceite da spec)
-  → ajustar → reverificar → revisar   (máx. 3 rodadas; senão label `precisa-humano`)
+  → ajustar → reverificar → revisar   (máx. 3 rodadas; senão label `revisao-humano`)
   → aprovação humana → merge em develop → deploy em homologação
   → PR develop → master (humano aprova) → deploy em produção
 ```
