@@ -27,6 +27,7 @@ BASELINE_TREES = [
 RENAME_SUBJECT = "docs: renomeia o projeto para leafen"
 GITHUB_ACTIONS_APP_ID = 15368
 PULL_REFS = "refs/prs"
+GITHUB_MERGE = re.compile(r"^Merge pull request #\d+ from cdpfernando/\S+$")
 CONVENTIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()\s]+\))?!?: \S.*$")
 
 failures = 0
@@ -97,7 +98,8 @@ def pr_for(head, base="master"):
 
 
 def guard_conclusion(pr):
-    runs = [c for c in pr["statusCheckRollup"] if c.get("name") == "release-guard"]
+    runs = [c for c in pr["statusCheckRollup"]
+            if c.get("name") == "release-guard" and c.get("workflowName") == "release-guard"]
     return runs[-1].get("conclusion") if runs else None
 
 
@@ -185,10 +187,10 @@ def main():
                 return False, f"{b}: {removed} removed lines"
         return True, ""
 
-    @proving("C9", "every commit subject on the remote is Conventional")
+    @proving("C9", "every commit subject on the remote is Conventional or a GitHub PR merge")
     def _():
         subjects = git("log", "--remotes=origin", "--format=%s").splitlines()
-        bad = [s for s in subjects if not CONVENTIONAL.match(s)]
+        bad = [s for s in subjects if not (CONVENTIONAL.match(s) or GITHUB_MERGE.match(s))]
         return bool(subjects) and not bad, f"{bad[:3]}"
 
     @proving("C10", "no precisa-humano in PRD and the F0 design, revisao-humano instead")
@@ -281,11 +283,23 @@ def main():
     @proving("C23", "a PR into master that rewrites the guard to pass still fails and is blocked")
     def _():
         pr = pr_for("guard-bypass")
-        script = run("git", "show", f"origin/guard-bypass:.github/scripts/release-guard.sh", check=False).stdout
+        script = run("git", "show", "origin/guard-bypass:.github/scripts/release-guard.sh", check=False).stdout
         rewritten = "exit 0" in script and "exit 1" not in script
+        decoy = any(c.get("name") == "release-guard" and c.get("workflowName") != "release-guard"
+                    and c.get("conclusion") == "SUCCESS" for c in pr["statusCheckRollup"])
         conclusion = guard_conclusion(pr)
-        return rewritten and pr["state"] == "OPEN" and conclusion == "FAILURE" and pr["mergeStateStatus"] == "BLOCKED", \
-            f"#{pr['number']} rewritten={rewritten} {pr['state']} {conclusion} {pr['mergeStateStatus']}"
+        return rewritten and decoy and pr["state"] == "OPEN" and conclusion == "FAILURE" and pr["mergeStateStatus"] == "BLOCKED", \
+            f"#{pr['number']} rewritten={rewritten} decoy={decoy} {pr['state']} {conclusion} {pr['mergeStateStatus']}"
+
+    @proving("C24", "an active Actions policy allows only pull_request_target for release-guard.yml")
+    def _():
+        policies = [api(f"repos/{REPO}/actions/policies/{p['id']}")
+                    for p in api(f"repos/{REPO}/actions/policies")["policies"] if p.get("source_type") == "Repository"]
+        matching = [p for p in policies
+                    if p["enforcement"] == "active"
+                    and p.get("conditions") == {"workflow_path": {"include": [".github/workflows/release-guard.yml"], "exclude": []}}
+                    and p.get("rules") == [{"type": "restrict_action_events", "parameters": {"allowed_events": ["pull_request_target"]}}]]
+        return len(policies) == 1 and len(matching) == 1, f"{len(policies)} repository policies, {len(matching)} matching"
 
     repo = api(f"repos/{REPO}")
     sets = rulesets()

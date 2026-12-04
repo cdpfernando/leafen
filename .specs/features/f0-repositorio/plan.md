@@ -77,6 +77,8 @@ None - nothing consumed outside. O que as fatias seguintes consomem (labels, nom
 | 6. check de origem do PR para `master` | job com nome de check `release-guard`, disparado por `pull_request_target` para `master` - o workflow e o script vêm da branch padrão, e o código do PR não é baixado (AD-007); passa se `head.ref == "develop"` e o PR vem deste repositório | restringir por ruleset - o GitHub não restringe a branch de origem de um PR; `pull_request` - o PR traz o próprio workflow e script e decide o próprio resultado |
 | 7. proteção das branches (AD-003) | rulesets `develop` e `master`, `enforcement: active`, `bypass_actors: []`, regras `pull_request` (0 aprovações), `non_fast_forward`, `deletion`; `master` também `required_status_checks: [release-guard]`. As fatias Gates e Revisor acrescentam checks a esses mesmos rulesets | proteção clássica de branch - não restringe o método de merge por branch e mistura dois mecanismos quando as próximas fatias acrescentarem checks |
 
+| 8. política de Actions para `release-guard` (AD-008) | política do repositório `release-guard em pull_request_target`, `enforcement: active`, `workflow_path` só `.github/workflows/release-guard.yml`, regra `restrict_action_events` com `allowed_events: ["pull_request_target"]` | voltar para `pull_request` - o PR decide o próprio resultado; liberar `pull_request_target` para todos os workflows - um workflow futuro poderia rodar código de PR com token e segredos |
+
 - Nothing else in this change is hard to reverse
 
 ## Criteria
@@ -97,7 +99,7 @@ None - nothing consumed outside. O que as fatias seguintes consomem (labels, nom
 6. The system SHALL track every `SKILL.md` under `.claude/skills/`, `.cursor/skills/` and `.windsurf/skills/` (6 skills each: best-practices, the-judge, tlc-discover, tlc-implement, tlc-plan, tlc-spec-lean), with their `references/` and `scripts/`, and `.agents/.skill-lock.json`
 7. The system SHALL track `.specs/STATE.md` and `.specs/features/f0-repositorio/plan.md`
 8. The system SHALL keep `AGENTS.md`, `CLAUDE.md` and `.gitignore` without any removed line compared with `9a4ef35` plus the pending rename diff
-9. The system SHALL have every commit created by this slice with a Conventional Commits subject (`type(scope)?: description`)
+9. The system SHALL have every commit created by this slice with a Conventional Commits subject (`type(scope)?: description`), except the merge commits GitHub writes with its own subject `Merge pull request #N from cdpfernando/<branch>`
 10. The system SHALL have no occurrence of `precisa-humano` in `docs/PRD.md` or `.design/f0-fundacao.md`; each one reads `revisao-humano`
 11. The system SHALL track `.design/f0-fundacao.md`
 12. The system SHALL ignore `.agents/.skill-lock.json.backup` through a `*.backup` line in `.gitignore`, so `git status --porcelain` does not list it

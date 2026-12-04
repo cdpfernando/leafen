@@ -4,7 +4,7 @@ Build: `bash -n .github/scripts/release-guard.sh`; `python -m py_compile .specs/
 Run repo: `python .specs/features/f0-repositorio/verify_repo.py`
 Plan: `.specs/features/f0-repositorio/plan.md`
 
-23 checks in 2 slices · 7 one-way doors · 0 open, of which 0 block
+24 checks in 2 slices · 8 one-way doors · 0 open, of which 0 block
 
 Every proof is a line `verify_repo.py` prints. It reads git (`origin`, fetched at the start) and
 the GitHub API through `gh`, and prints `PASS Cn <claim>` or `FAIL Cn <claim>`. Commit e-mails
@@ -38,8 +38,8 @@ Proof: run repo | PASS C7 STATE.md and plan.md tracked
 **C8** - From the commit `docs: renomeia o projeto para leafen` to the tip of each branch, `AGENTS.md`, `CLAUDE.md` and `.gitignore` have zero removed lines, counted by `git diff --numstat` (AC 8)
 Proof: run repo | PASS C8 AGENTS.md CLAUDE.md .gitignore lose no line since the rename
 
-**C9** - Every commit subject on every branch of `origin` matches `type(scope)?!?: description` (AC 9)
-Proof: run repo | PASS C9 every commit subject on the remote is Conventional
+**C9** - Every commit subject on every branch of `origin` matches `type(scope)?!?: description`, or is exactly GitHub's PR merge subject `Merge pull request #N from cdpfernando/<branch>` (AC 9)
+Proof: run repo | PASS C9 every commit subject on the remote is Conventional or a GitHub PR merge
 
 **C10** - `docs/PRD.md` and `.design/f0-fundacao.md` on both branches contain `revisao-humano` and no `precisa-humano` (AC 10)
 Proof: run repo | PASS C10 no precisa-humano in PRD and the F0 design, revisao-humano instead
@@ -90,15 +90,18 @@ Proof: run repo | PASS C21 labels ia and revisao-humano, no precisa-humano
 **C22** - The fork-PR workflow approval policy is `all_external_contributors` (AC 22)
 Proof: run repo | PASS C22 fork PR workflows need approval for all external contributors
 
-**C23** - `release-guard` runs the copy on the default branch: the workflow on `develop` triggers on `pull_request_target` and not on `pull_request`, and checks out no `ref` and no PR code; an open PR into `master` from `guard-bypass`, whose `release-guard.sh` is rewritten to `exit 0`, concludes `FAILURE` and is `BLOCKED` (AC 16, AD-007)
+**C23** - `release-guard` runs the copy on the default branch: the workflow on `develop` triggers on `pull_request_target` and not on `pull_request`, and checks out no `ref` and no PR code; an open PR into `master` from `guard-bypass`, whose `release-guard.sh` is rewritten to `exit 0` and which adds its own `pull_request` workflow with a passing job named `release-guard`, keeps the real `release-guard` at `FAILURE` and is `BLOCKED` (AC 16, AD-007)
 Proof: run repo | PASS C23 release-guard on develop runs on pull_request_target with no PR checkout
 Proof: run repo | PASS C23 a PR into master that rewrites the guard to pass still fails and is blocked
+
+**C24** - The repository has exactly one Actions policy of its own: `active`, `workflow_path` include `[".github/workflows/release-guard.yml"]` exclude `[]`, one rule `restrict_action_events` with `allowed_events` `["pull_request_target"]` (AC 15, 16, AD-008)
+Proof: run repo | PASS C24 an active Actions policy allows only pull_request_target for release-guard.yml
 
 ## Coverage
 
 | Set (size) | Member -> proof | Unproven |
 | --- | --- | --- |
-| `Landing` one-way doors (7) | identity C2 C4 · visibility C1 · default branch C13 · merge method C17 · labels C21 · `release-guard` C15 C16 · rulesets C14 C18 C20 | - |
+| `Landing` one-way doors (8) | identity C2 C4 · visibility C1 · default branch C13 · merge method C17 · labels C21 · `release-guard` C15 C16 · rulesets C14 C18 C20 · Actions policy C24 | - |
 | protected branches (2) | `develop` C14 C17 C18 C20 · `master` C14 C17 C18 C20 | - |
 | PR heads into `master`, AC 16 (7) | `develop` same repo C15 · `feature/x` C16 (live PR and script) · `develop-hotfix` C16 (live PR and script) · `Develop` C16 · empty C16 · `develop` from a fork C16 (script only: one account cannot open a fork PR) · `guard-bypass` rewriting the guard C23 | - |
 | rejected ref updates, AC 14 and 20 (3 per branch) | direct push C14 (live) · force-push C20 (`non_fast_forward`, no bypass) · deletion C20 (`deletion`, no bypass) | - |
@@ -115,16 +118,16 @@ Proof: run repo | PASS C23 a PR into master that rewrites the guard to pass stil
 - validation: C16 - exact comparison of the head ref, case and empty included
 - failure modes: C14 - a rejected push leaves the tip unchanged
 - idempotency: n/a - every setting is a single PUT/PATCH; reapplying converges on the same state that C17-C22 read
-- authorization: C14, C19, C20, C22, C23
+- authorization: C14, C19, C20, C22, C23, C24
 - concurrency: n/a - no concurrent writer: the owner is the only collaborator (C19)
 - data lifecycle: C3 - the rewritten history keeps both trees; C8 - no line lost
-- dependency failure: C15 - `mergeStateStatus` `CLEAN` shows the required check is matched; a check that never reports keeps the merge blocked (C16)
+- dependency failure: C15 - `mergeStateStatus` `CLEAN` shows the required check is matched; a check that never reports keeps the merge blocked (C16); GitHub's default block of `pull_request_target` in public repos is lifted for this one workflow only (C24)
 - state transitions: C13 - master only advances by merges from develop
 - observability: n/a - no logging requirement in this slice; the GitHub Actions run log is the record
 
 ## Handoff
 
-- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on". C21 read GitHub's `default` flag instead of a list of 9 defaults (GitHub now also creates `accessibility`) - user: "Read GitHub's flag (Recommended)". Verifier finding 2: `release-guard` moves to `pull_request_target`, Landing row 6 and AD-007 - user: "pull_request_target (Recommended)".
+- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on". C21 read GitHub's `default` flag instead of a list of 9 defaults (GitHub now also creates `accessibility`) - user: "Read GitHub's flag (Recommended)". Verifier finding 2: `release-guard` moves to `pull_request_target`, Landing row 6 and AD-007 - user: "pull_request_target (Recommended)". GitHub blocks `pull_request_target` by default in public repos since 2026-12-02: a repository Actions policy allows it for `release-guard.yml` only (Landing row 8, AD-008) - user: "Allow it for release-guard (Recommended)". PR #5 merged by the owner with GitHub's default subject: C9 accepts `Merge pull request #N from cdpfernando/<branch>` - user: "Exempt GitHub merges (Recommended)".
 - **Dispatched:** Verifier at `e03456b` (range `ea79e1b..e03456b`) - returned
 - **Boundary:** C1-C22 built at `2beb600` (pushed as `master` and `develop`); GitHub settings, labels, fork policy and rulesets `develop` (28720302) and `master` (28720304) applied through the API; test PRs #1 `feature/x` and #2 `develop-hotfix` into `master`, left open on purpose
 - **Abandoned:** none
