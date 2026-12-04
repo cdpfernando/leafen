@@ -1,7 +1,9 @@
 name: release-guard
 
+# pull_request_target: o workflow e o checkout sem `ref` vêm da branch padrão (protegida), nunca
+# do PR, então um PR que edita este arquivo ou o script não decide o próprio resultado.
 on:
-  pull_request:
+  pull_request_target:
     branches: [master]
     types: [opened, synchronize, reopened, edited]
 

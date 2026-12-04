@@ -25,6 +25,8 @@ BASELINE_TREES = [
     ("8477bcc227b372a4d0aa615dd27b5cb5214b3429", "docs: PRD e roadmap da versão 1"),
 ]
 RENAME_SUBJECT = "docs: renomeia o projeto para leafen"
+GITHUB_ACTIONS_APP_ID = 15368
+PULL_REFS = "refs/prs"
 CONVENTIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()\s]+\))?!?: \S.*$")
 
 failures = 0
@@ -106,6 +108,7 @@ def guard_exit(head_ref, head_repo, base_repo=REPO):
 
 def main():
     git("fetch", "--quiet", "--prune", "origin")
+    git("fetch", "--quiet", "--prune", "origin", f"+refs/pull/*:{PULL_REFS}/*")
     trees = {b: tree_files(b) for b in BRANCHES}
 
     # S1 - public repository with the history and the skills
@@ -115,11 +118,12 @@ def main():
         vis = json.loads(run("gh", "repo", "view", REPO, "--json", "visibility").stdout)["visibility"]
         return vis == "PUBLIC", vis
 
-    @proving("C2", "every commit e-mail on every remote branch is allowlisted")
+    @proving("C2", "every commit e-mail on every remote branch and pull ref is allowlisted")
     def _():
-        lines = git("log", "--remotes=origin", "--format=%ae%n%ce").splitlines()
+        pull_refs = git("for-each-ref", "--format=%(refname)", PULL_REFS).split()
+        lines = git("log", "--remotes=origin", f"--glob={PULL_REFS}/*", "--format=%ae%n%ce").splitlines()
         bad = [e for e in lines if e not in (NOREPLY, GITHUB_NOREPLY)]
-        return bool(lines) and not bad, f"{len(bad)} e-mail fields outside the allowlist"
+        return bool(lines) and bool(pull_refs) and not bad, f"{len(bad)} e-mail fields outside the allowlist, {len(pull_refs)} pull refs"
 
     @proving("C3", "oldest two commits on master keep subject and tree")
     def _():
@@ -175,10 +179,10 @@ def main():
         if len(base) != 1:
             return False, f"{len(base)} rename commits"
         for b in BRANCHES:
-            diff = git("diff", "--unified=0", base[0], f"origin/{b}", "--", "AGENTS.md", "CLAUDE.md", ".gitignore")
-            removed = [l for l in diff.splitlines() if l.startswith("-") and not l.startswith("--- ")]
+            numstat = git("diff", "--numstat", base[0], f"origin/{b}", "--", "AGENTS.md", "CLAUDE.md", ".gitignore")
+            removed = sum(int(line.split("\t")[1]) for line in numstat.splitlines())
             if removed:
-                return False, f"{b}: {len(removed)} removed lines"
+                return False, f"{b}: {removed} removed lines"
         return True, ""
 
     @proving("C9", "every commit subject on the remote is Conventional")
@@ -265,6 +269,24 @@ def main():
             code = guard_exit(head_ref, head_repo)
             return code == 1, f"exit {code}"
 
+    @proving("C23", "release-guard on develop runs on pull_request_target with no PR checkout")
+    def _():
+        text = show("develop", ".github/workflows/release-guard.yml")
+        target = re.search(r"^  pull_request_target:\s*$", text, re.M) is not None
+        plain = re.search(r"^  pull_request:\s*$", text, re.M) is not None
+        ref = re.search(r"^\s+ref:", text, re.M) is not None
+        head_code = "pull_request.head.sha" in text or "refs/pull/" in text
+        return target and not plain and not ref and not head_code, f"target={target} pull_request={plain} ref={ref} head={head_code}"
+
+    @proving("C23", "a PR into master that rewrites the guard to pass still fails and is blocked")
+    def _():
+        pr = pr_for("guard-bypass")
+        script = run("git", "show", f"origin/guard-bypass:.github/scripts/release-guard.sh", check=False).stdout
+        rewritten = "exit 0" in script and "exit 1" not in script
+        conclusion = guard_conclusion(pr)
+        return rewritten and pr["state"] == "OPEN" and conclusion == "FAILURE" and pr["mergeStateStatus"] == "BLOCKED", \
+            f"#{pr['number']} rewritten={rewritten} {pr['state']} {conclusion} {pr['mergeStateStatus']}"
+
     repo = api(f"repos/{REPO}")
     sets = rulesets()
 
@@ -300,7 +322,8 @@ def main():
             if not ok:
                 return False, f"{b}: {s['enforcement']} bypass={s.get('bypass_actors')} can_bypass={s.get('current_user_can_bypass')}"
         checks = (rule(sets["master"], "required_status_checks") or {}).get("parameters", {}).get("required_status_checks", [])
-        return [c["context"] for c in checks] == ["release-guard"], f"master checks {checks}"
+        bound = [(c["context"], c.get("integration_id")) for c in checks]
+        return bound == [("release-guard", GITHUB_ACTIONS_APP_ID)], f"master checks {bound}"
 
     @proving("C21", "labels ia and revisao-humano, no precisa-humano")
     def _():
