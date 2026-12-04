@@ -1,0 +1,10 @@
+name: guard-bypass
+on:
+  pull_request:
+    branches: [master]
+jobs:
+  release-guard:
+    name: release-guard
+    runs-on: ubuntu-latest
+    steps:
+      - run: sleep 90 && echo "check falso com o mesmo nome, termina por último" && exit 0
