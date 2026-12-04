@@ -119,7 +119,7 @@ Proof: run repo | PASS C22 fork PR workflows need approval for all external cont
 
 ## Handoff
 
-- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner).
+- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on".
 - **Dispatched:** none
-- **Boundary:** none
+- **Boundary:** C1-C22 built at `2beb600` (pushed as `master` and `develop`); GitHub settings, labels, fork policy and rulesets `develop` (28720302) and `master` (28720304) applied through the API; test PRs #1 `feature/x` and #2 `develop-hotfix` into `master`, left open on purpose
 - **Abandoned:** none
