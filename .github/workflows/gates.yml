@@ -1,0 +1,35 @@
+name: gates
+
+# pull_request roda a versão do PR (o que o merge levaria para a base); push em develop e master dá
+# o resultado que a fatia Railway espera antes do deploy.
+on:
+  pull_request:
+  push:
+    branches: [develop, master]
+
+permissions:
+  contents: read
+
+# Um push novo num PR cancela o gates que ainda roda nele; um push em develop ou master nunca cancela.
+concurrency:
+  group: gates-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  gates:
+    name: gates
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm gates
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

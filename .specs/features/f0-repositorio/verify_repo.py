@@ -28,6 +28,7 @@ BASELINE_TREES = [
 ]
 RENAME_SUBJECT = "docs: renomeia o projeto para leafen"
 GITHUB_ACTIONS_APP_ID = 15368
+MASTER_REQUIRED_CHECKS = [(name, GITHUB_ACTIONS_APP_ID) for name in ("release-guard", "gates", "commits")]
 PULL_REFS = "refs/prs"
 GITHUB_MERGE = re.compile(r"^Merge pull request #\d+ from cdpfernando/\S+$")
 CONVENTIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()\s]+\))?!?: \S.*$")
@@ -344,7 +345,7 @@ def main():
                 return False, f"{b}: {s['enforcement']} bypass={s.get('bypass_actors')} can_bypass={s.get('current_user_can_bypass')}"
         checks = (rule(sets["master"], "required_status_checks") or {}).get("parameters", {}).get("required_status_checks", [])
         bound = [(c["context"], c.get("integration_id")) for c in checks]
-        return bound == [("release-guard", GITHUB_ACTIONS_APP_ID)], f"master checks {bound}"
+        return bound == MASTER_REQUIRED_CHECKS, f"master checks {bound}"
 
     @proving("C21", "labels ia and revisao-humano, no precisa-humano")
     def _():
