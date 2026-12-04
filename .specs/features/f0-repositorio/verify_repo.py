@@ -25,10 +25,6 @@ BASELINE_TREES = [
     ("8477bcc227b372a4d0aa615dd27b5cb5214b3429", "docs: PRD e roadmap da versão 1"),
 ]
 RENAME_SUBJECT = "docs: renomeia o projeto para leafen"
-GITHUB_DEFAULT_LABELS = {
-    "bug", "documentation", "duplicate", "enhancement", "good first issue",
-    "help wanted", "invalid", "question", "wontfix",
-}
 CONVENTIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()\s]+\))?!?: \S.*$")
 
 failures = 0
@@ -308,8 +304,10 @@ def main():
 
     @proving("C21", "labels ia and revisao-humano, no precisa-humano")
     def _():
-        names = {l["name"] for l in api(f"repos/{REPO}/labels?per_page=100")}
-        return names - GITHUB_DEFAULT_LABELS == {"ia", "revisao-humano"}, str(sorted(names - GITHUB_DEFAULT_LABELS))
+        labels = api(f"repos/{REPO}/labels?per_page=100")
+        created = sorted(l["name"] for l in labels if not l["default"])
+        absent = all(l["name"] != "precisa-humano" for l in labels)
+        return created == ["ia", "revisao-humano"] and absent, str(created)
 
     @proving("C22", "fork PR workflows need approval for all external contributors")
     def _():

@@ -84,7 +84,7 @@ Proof: run repo | PASS C19 cdpfernando is the only collaborator with write triag
 **C20** - Rulesets `develop` and `master` target `refs/heads/<name>` only, are `active`, have `bypass_actors` `[]` and `current_user_can_bypass` `never`, carry `pull_request`, `non_fast_forward` and `deletion`, and `master` requires exactly the check `release-guard` (AC 14, 16, 20)
 Proof: run repo | PASS C20 both rulesets active with no bypass, no force-push, no deletion
 
-**C21** - The labels outside GitHub's 9 defaults are exactly `ia` and `revisao-humano`; there is no `precisa-humano` (AC 21)
+**C21** - The labels GitHub does not flag `default` are exactly `ia` and `revisao-humano`; there is no `precisa-humano` (AC 21)
 Proof: run repo | PASS C21 labels ia and revisao-humano, no precisa-humano
 
 **C22** - The fork-PR workflow approval policy is `all_external_contributors` (AC 22)
@@ -119,7 +119,7 @@ Proof: run repo | PASS C22 fork PR workflows need approval for all external cont
 
 ## Handoff
 
-- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on".
+- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on". C21 read GitHub's `default` flag instead of a list of 9 defaults (GitHub now also creates `accessibility`) - user: "Read GitHub's flag (Recommended)".
 - **Dispatched:** none
 - **Boundary:** C1-C22 built at `2beb600` (pushed as `master` and `develop`); GitHub settings, labels, fork policy and rulesets `develop` (28720302) and `master` (28720304) applied through the API; test PRs #1 `feature/x` and #2 `develop-hotfix` into `master`, left open on purpose
 - **Abandoned:** none
