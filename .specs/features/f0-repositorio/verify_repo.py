@@ -3,7 +3,7 @@
 
 Prints one `PASS Cn <claim>` or `FAIL Cn <claim>` line per claim and exits 1 if any fails.
 It never prints a commit e-mail outside the allowlist, so its output can be committed.
-Needs: git with the `origin` remote, an authenticated `gh`, and bash for the release-guard script.
+Needs: git with the `origin` remote, an authenticated `gh`, PyYAML, and bash for the release-guard script.
 """
 import json
 import os
@@ -11,6 +11,8 @@ import re
 import shutil
 import subprocess
 import sys
+
+import yaml
 
 REPO = "cdpfernando/leafen"
 OWNER = "cdpfernando"
@@ -273,23 +275,28 @@ def main():
 
     @proving("C23", "release-guard on develop runs on pull_request_target with no PR checkout")
     def _():
-        text = show("develop", ".github/workflows/release-guard.yml")
-        target = re.search(r"^  pull_request_target:\s*$", text, re.M) is not None
-        plain = re.search(r"^  pull_request:\s*$", text, re.M) is not None
-        ref = re.search(r"^\s+ref:", text, re.M) is not None
-        head_code = "pull_request.head.sha" in text or "refs/pull/" in text
-        return target and not plain and not ref and not head_code, f"target={target} pull_request={plain} ref={ref} head={head_code}"
+        workflow = yaml.safe_load(show("develop", ".github/workflows/release-guard.yml"))
+        triggers = workflow.get("on", workflow.get(True))  # YAML 1.1 reads a bare `on` as True
+        steps = [step for job in workflow["jobs"].values() for step in job.get("steps", [])]
+        foreign_checkout = [step.get("uses") for step in steps if {"ref", "repository"} & set(step.get("with") or {})]
+        head_in_run = [step.get("name") for step in steps if "pull_request.head" in str(step.get("run", ""))]
+        only_target = isinstance(triggers, dict) and set(triggers) == {"pull_request_target"}
+        return only_target and not foreign_checkout and not head_in_run, \
+            f"triggers={list(triggers) if isinstance(triggers, dict) else triggers} checkout={foreign_checkout} run={head_in_run}"
 
     @proving("C23", "a PR into master that rewrites the guard to pass still fails and is blocked")
     def _():
         pr = pr_for("guard-bypass")
         script = run("git", "show", "origin/guard-bypass:.github/scripts/release-guard.sh", check=False).stdout
         rewritten = "exit 0" in script and "exit 1" not in script
-        decoy = any(c.get("name") == "release-guard" and c.get("workflowName") != "release-guard"
-                    and c.get("conclusion") == "SUCCESS" for c in pr["statusCheckRollup"])
+        named = [c for c in pr["statusCheckRollup"] if c.get("name") == "release-guard"]
+        real = [c for c in named if c.get("workflowName") == "release-guard"]
+        decoys = [c for c in named if c.get("workflowName") != "release-guard" and c.get("conclusion") == "SUCCESS"]
+        # the decoy reports SUCCESS after the real FAILURE, so "latest result wins" would unblock the merge
+        decoy_last = bool(real and decoys) and max(c["completedAt"] for c in decoys) > max(c["completedAt"] for c in real)
         conclusion = guard_conclusion(pr)
-        return rewritten and decoy and pr["state"] == "OPEN" and conclusion == "FAILURE" and pr["mergeStateStatus"] == "BLOCKED", \
-            f"#{pr['number']} rewritten={rewritten} decoy={decoy} {pr['state']} {conclusion} {pr['mergeStateStatus']}"
+        return rewritten and decoy_last and pr["state"] == "OPEN" and conclusion == "FAILURE" and pr["mergeStateStatus"] == "BLOCKED", \
+            f"#{pr['number']} rewritten={rewritten} decoy_last={decoy_last} {pr['state']} {conclusion} {pr['mergeStateStatus']}"
 
     @proving("C24", "an active Actions policy allows only pull_request_target for release-guard.yml")
     def _():

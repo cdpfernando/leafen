@@ -90,7 +90,7 @@ Proof: run repo | PASS C21 labels ia and revisao-humano, no precisa-humano
 **C22** - The fork-PR workflow approval policy is `all_external_contributors` (AC 22)
 Proof: run repo | PASS C22 fork PR workflows need approval for all external contributors
 
-**C23** - `release-guard` runs the copy on the default branch: the workflow on `develop` triggers on `pull_request_target` and not on `pull_request`, and checks out no `ref` and no PR code; an open PR into `master` from `guard-bypass`, whose `release-guard.sh` is rewritten to `exit 0` and which adds its own `pull_request` workflow with a passing job named `release-guard`, keeps the real `release-guard` at `FAILURE` and is `BLOCKED` (AC 16, AD-007)
+**C23** - `release-guard` runs the copy on the default branch: the workflow on `develop`, parsed as YAML, has exactly the trigger `pull_request_target`, no step with `with.ref` or `with.repository`, and no `run` that reads `pull_request.head`; an open PR into `master` from `guard-bypass`, whose `release-guard.sh` is rewritten to `exit 0` and which adds its own `pull_request` workflow with a job named `release-guard` that reports `SUCCESS` after the real one, keeps the real `release-guard` at `FAILURE` and is `BLOCKED` (AC 16, AD-007)
 Proof: run repo | PASS C23 release-guard on develop runs on pull_request_target with no PR checkout
 Proof: run repo | PASS C23 a PR into master that rewrites the guard to pass still fails and is blocked
 
@@ -128,6 +128,6 @@ Proof: run repo | PASS C24 an active Actions policy allows only pull_request_tar
 ## Handoff
 
 - **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on". C21 read GitHub's `default` flag instead of a list of 9 defaults (GitHub now also creates `accessibility`) - user: "Read GitHub's flag (Recommended)". Verifier finding 2: `release-guard` moves to `pull_request_target`, Landing row 6 and AD-007 - user: "pull_request_target (Recommended)". GitHub blocks `pull_request_target` by default in public repos since 2026-12-02: a repository Actions policy allows it for `release-guard.yml` only (Landing row 8, AD-008) - user: "Allow it for release-guard (Recommended)". PR #5 merged by the owner with GitHub's default subject: C9 accepts `Merge pull request #N from cdpfernando/<branch>` - user: "Exempt GitHub merges (Recommended)".
-- **Dispatched:** Verifier at `e03456b` (range `ea79e1b..e03456b`) - returned
+- **Dispatched:** Verifier at `e03456b` (range `ea79e1b..e03456b`) - returned; same Verifier resumed at `8aa9ef1` for the appended C23 and C24 rows
 - **Boundary:** C1-C22 built at `2beb600` (pushed as `master` and `develop`); GitHub settings, labels, fork policy and rulesets `develop` (28720302) and `master` (28720304) applied through the API; test PRs #1 `feature/x` and #2 `develop-hotfix` into `master`, left open on purpose
 - **Abandoned:** none
