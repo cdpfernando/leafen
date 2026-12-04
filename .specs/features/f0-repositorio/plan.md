@@ -35,8 +35,8 @@ que ainda não há suíte de testes (ela chega na fatia Gates).
 3. configurações do repositório (door 3) - branch padrão `develop`, só merge commit (door 4),
    labels `ia` e `revisao-humano` (door 5), aprovação para todo workflow de PR de fork de
    contribuidor externo
-4. workflow `release-guard` (door 6) - em todo PR para `master`, passa se a branch de origem é
-   exatamente `develop` e falha em qualquer outra
+4. workflow `release-guard` (door 6) - em todo PR para `master`, rodando a cópia da branch padrão,
+   passa se a branch de origem é exatamente `develop` e falha em qualquer outra
 5. rulesets `develop` e `master` (door 7) - PR obrigatório, sem force-push nem deleção, sem bypass;
    o de `master` exige o check `release-guard`
 6. out: push direto recusado pelo GitHub; PR para `master` de outra branch fica com o merge bloqueado
@@ -74,7 +74,7 @@ None - nothing consumed outside. O que as fatias seguintes consomem (labels, nom
 | 3. branch padrão (AD-002) | `default_branch: develop` | `master` - o agente teria de mirar `develop` em cada issue |
 | 4. método de merge (AD-004) | `allow_merge_commit: true`, `allow_squash_merge: false`, `allow_rebase_merge: false`; nos rulesets, `allowed_merge_methods: ["merge"]` | squash em `develop` - o autor do commit squash passa a ser decidido pelo GitHub, não pelo agente (D1) |
 | 5. labels que o laço lê (AD-005) | `ia` e `revisao-humano`, nomes exatos | `precisa-humano` do desenho - o dono escolheu `revisao-humano` |
-| 6. check de origem do PR para `master` | job com nome de check `release-guard`, disparado por `pull_request` para `master`; passa se `head.ref == "develop"` e o PR vem deste repositório | restringir por ruleset - o GitHub não restringe a branch de origem de um PR |
+| 6. check de origem do PR para `master` | job com nome de check `release-guard`, disparado por `pull_request_target` para `master` - o workflow e o script vêm da branch padrão, e o código do PR não é baixado (AD-007); passa se `head.ref == "develop"` e o PR vem deste repositório | restringir por ruleset - o GitHub não restringe a branch de origem de um PR; `pull_request` - o PR traz o próprio workflow e script e decide o próprio resultado |
 | 7. proteção das branches (AD-003) | rulesets `develop` e `master`, `enforcement: active`, `bypass_actors: []`, regras `pull_request` (0 aprovações), `non_fast_forward`, `deletion`; `master` também `required_status_checks: [release-guard]`. As fatias Gates e Revisor acrescentam checks a esses mesmos rulesets | proteção clássica de branch - não restringe o método de merge por branch e mistura dois mecanismos quando as próximas fatias acrescentarem checks |
 
 - Nothing else in this change is hard to reverse

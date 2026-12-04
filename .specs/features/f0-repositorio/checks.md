@@ -4,7 +4,7 @@ Build: `bash -n .github/scripts/release-guard.sh`; `python -m py_compile .specs/
 Run repo: `python .specs/features/f0-repositorio/verify_repo.py`
 Plan: `.specs/features/f0-repositorio/plan.md`
 
-22 checks in 2 slices · 7 one-way doors · 0 open, of which 0 block
+23 checks in 2 slices · 7 one-way doors · 0 open, of which 0 block
 
 Every proof is a line `verify_repo.py` prints. It reads git (`origin`, fetched at the start) and
 the GitHub API through `gh`, and prints `PASS Cn <claim>` or `FAIL Cn <claim>`. Commit e-mails
@@ -17,8 +17,8 @@ are checked against an allowlist and never printed, so no personal address reach
 **C1** - `cdpfernando/leafen` has `visibility` `PUBLIC` (AC 1)
 Proof: run repo | PASS C1 visibility PUBLIC
 
-**C2** - Every author and committer e-mail of every commit on every branch of `origin` is `19779796+cdpfernando@users.noreply.github.com` or `noreply@github.com` (AC 2)
-Proof: run repo | PASS C2 every commit e-mail on every remote branch is allowlisted
+**C2** - Every author and committer e-mail of every commit reachable from every branch and every `refs/pull/*` ref of `origin` is `19779796+cdpfernando@users.noreply.github.com` or `noreply@github.com` (AC 2)
+Proof: run repo | PASS C2 every commit e-mail on every remote branch and pull ref is allowlisted
 
 **C3** - The two oldest commits on `origin/master` are, in order, `chore: esqueleto do repositório` with tree `83413b0` and `docs: PRD e roadmap da versão 1` with tree `8477bcc`, and master has one root (AC 3)
 Proof: run repo | PASS C3 oldest two commits on master keep subject and tree
@@ -35,7 +35,7 @@ Proof: run repo | PASS C6 18 SKILL.md with references and scripts and the skill 
 **C7** - `.specs/STATE.md` and `.specs/features/f0-repositorio/plan.md` are on both branches (AC 7)
 Proof: run repo | PASS C7 STATE.md and plan.md tracked
 
-**C8** - From the commit `docs: renomeia o projeto para leafen` to the tip of each branch, `AGENTS.md`, `CLAUDE.md` and `.gitignore` have zero removed lines (AC 8)
+**C8** - From the commit `docs: renomeia o projeto para leafen` to the tip of each branch, `AGENTS.md`, `CLAUDE.md` and `.gitignore` have zero removed lines, counted by `git diff --numstat` (AC 8)
 Proof: run repo | PASS C8 AGENTS.md CLAUDE.md .gitignore lose no line since the rename
 
 **C9** - Every commit subject on every branch of `origin` matches `type(scope)?!?: description` (AC 9)
@@ -81,14 +81,18 @@ Proof: run repo | PASS C18 0 approving reviews required in both rulesets
 **C19** - The only collaborator with admin, maintain, push or triage is `cdpfernando`, and there is no pending invitation (AC 19)
 Proof: run repo | PASS C19 cdpfernando is the only collaborator with write triage or admin
 
-**C20** - Rulesets `develop` and `master` target `refs/heads/<name>` only, are `active`, have `bypass_actors` `[]` and `current_user_can_bypass` `never`, carry `pull_request`, `non_fast_forward` and `deletion`, and `master` requires exactly the check `release-guard` (AC 14, 16, 20)
+**C20** - Rulesets `develop` and `master` target `refs/heads/<name>` only, are `active`, have `bypass_actors` `[]` and `current_user_can_bypass` `never`, carry `pull_request`, `non_fast_forward` and `deletion`, and `master` requires exactly the check `release-guard` from the GitHub Actions app (`integration_id` 15368) (AC 14, 16, 20)
 Proof: run repo | PASS C20 both rulesets active with no bypass, no force-push, no deletion
 
-**C21** - The labels outside GitHub's 9 defaults are exactly `ia` and `revisao-humano`; there is no `precisa-humano` (AC 21)
+**C21** - The labels GitHub does not flag `default` are exactly `ia` and `revisao-humano`; there is no `precisa-humano` (AC 21)
 Proof: run repo | PASS C21 labels ia and revisao-humano, no precisa-humano
 
 **C22** - The fork-PR workflow approval policy is `all_external_contributors` (AC 22)
 Proof: run repo | PASS C22 fork PR workflows need approval for all external contributors
+
+**C23** - `release-guard` runs the copy on the default branch: the workflow on `develop` triggers on `pull_request_target` and not on `pull_request`, and checks out no `ref` and no PR code; an open PR into `master` from `guard-bypass`, whose `release-guard.sh` is rewritten to `exit 0`, concludes `FAILURE` and is `BLOCKED` (AC 16, AD-007)
+Proof: run repo | PASS C23 release-guard on develop runs on pull_request_target with no PR checkout
+Proof: run repo | PASS C23 a PR into master that rewrites the guard to pass still fails and is blocked
 
 ## Coverage
 
@@ -96,11 +100,12 @@ Proof: run repo | PASS C22 fork PR workflows need approval for all external cont
 | --- | --- | --- |
 | `Landing` one-way doors (7) | identity C2 C4 · visibility C1 · default branch C13 · merge method C17 · labels C21 · `release-guard` C15 C16 · rulesets C14 C18 C20 | - |
 | protected branches (2) | `develop` C14 C17 C18 C20 · `master` C14 C17 C18 C20 | - |
-| PR heads into `master`, AC 16 (6) | `develop` same repo C15 · `feature/x` C16 (live PR and script) · `develop-hotfix` C16 (live PR and script) · `Develop` C16 · empty C16 · `develop` from a fork C16 (script only: one account cannot open a fork PR) | - |
+| PR heads into `master`, AC 16 (7) | `develop` same repo C15 · `feature/x` C16 (live PR and script) · `develop-hotfix` C16 (live PR and script) · `Develop` C16 · empty C16 · `develop` from a fork C16 (script only: one account cannot open a fork PR) · `guard-bypass` rewriting the guard C23 | - |
 | rejected ref updates, AC 14 and 20 (3 per branch) | direct push C14 (live) · force-push C20 (`non_fast_forward`, no bypass) · deletion C20 (`deletion`, no bypass) | - |
 | merge methods (3) | merge allowed C17 · squash refused C17 · rebase refused C17 | - |
 | files to track (6 groups) | 4 renamed docs C5 · 18 skills with references/scripts C6 · skill lock C6 · STATE and plan C7 · F0 design C11 · `.gitignore` C8 C12 | - |
 | commit e-mail fields (2) | author C2 · committer C2 | - |
+| refs GitHub serves with commits (2 kinds) | branches C2 · `refs/pull/*` head and merge C2 | - |
 | skill dirs × skills (18) | C6, table-driven over all 18 | - |
 
 - No other check claims more than its proof exercises. The live force-push and deletion are not attempted: a failure would rewrite or delete a published branch, and `develop` cannot be deleted as default branch, so the attempt would not isolate the rule.
@@ -110,7 +115,7 @@ Proof: run repo | PASS C22 fork PR workflows need approval for all external cont
 - validation: C16 - exact comparison of the head ref, case and empty included
 - failure modes: C14 - a rejected push leaves the tip unchanged
 - idempotency: n/a - every setting is a single PUT/PATCH; reapplying converges on the same state that C17-C22 read
-- authorization: C14, C19, C20, C22
+- authorization: C14, C19, C20, C22, C23
 - concurrency: n/a - no concurrent writer: the owner is the only collaborator (C19)
 - data lifecycle: C3 - the rewritten history keeps both trees; C8 - no line lost
 - dependency failure: C15 - `mergeStateStatus` `CLEAN` shows the required check is matched; a check that never reports keeps the merge blocked (C16)
@@ -119,7 +124,7 @@ Proof: run repo | PASS C22 fork PR workflows need approval for all external cont
 
 ## Handoff
 
-- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on".
-- **Dispatched:** none
+- **Settled mid-build:** AC 2 rewritten as an allowlist, with the personal address in no tracked file - user: "Allowlist, no address (Recommended)". GitHub private e-mail setting - user: "I'll turn it on now". Go-ahead for GitHub actions - user: "Yes, all of it" (create, push, configure, open the test PRs; the `develop` → `master` merge stays with the owner). Private e-mail setting before the first merge into `develop` - user: "Yes, it's on". C21 read GitHub's `default` flag instead of a list of 9 defaults (GitHub now also creates `accessibility`) - user: "Read GitHub's flag (Recommended)". Verifier finding 2: `release-guard` moves to `pull_request_target`, Landing row 6 and AD-007 - user: "pull_request_target (Recommended)".
+- **Dispatched:** Verifier at `e03456b` (range `ea79e1b..e03456b`) - returned
 - **Boundary:** C1-C22 built at `2beb600` (pushed as `master` and `develop`); GitHub settings, labels, fork policy and rulesets `develop` (28720302) and `master` (28720304) applied through the API; test PRs #1 `feature/x` and #2 `develop-hotfix` into `master`, left open on purpose
 - **Abandoned:** none
