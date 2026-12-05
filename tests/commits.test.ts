@@ -54,8 +54,6 @@ describe("config-conventional", () => {
       ["feat: Adiciona galeria", false, "subject-case"],
       [header101, false, "header-max-length"],
       ["Update file", false, "type-empty"],
-      ["Merge branch 'develop' into feature/x", true, null],
-      ["Merge pull request #12 from cdpfernando/develop", true, null],
     ];
     for (const [message, valid, rule] of cases) {
       const result = await lintMessage(message);
@@ -104,6 +102,24 @@ describe("lintRange", () => {
     const results = await lintRange(base, merge, repo);
     expect(results.map((r) => r.sha).sort()).toEqual([side, main].sort());
     expect(results.every((r) => r.ok)).toBe(true);
+  });
+});
+
+describe("lintRange without commitlint's default ignores", () => {
+  it("fails one-parent commits whose header commitlint would ignore", async () => {
+    const base = commit("chore: base");
+    const headers = [
+      "Merge branch 'develop' into feature/x",
+      "Merge pull request #12 from cdpfernando/develop",
+      'Revert "feat: adiciona galeria"',
+      "fixup! feat: adiciona galeria",
+      "Automatic merge of develop",
+    ];
+    const shas = headers.map((h) => commit(h));
+    const results = await lintRange(base, shas[shas.length - 1], repo);
+    expect(results.map((r) => [r.sha, r.ok])).toEqual(
+      shas.map((sha) => [sha, false]),
+    );
   });
 });
 
