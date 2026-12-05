@@ -1,6 +1,6 @@
 # f0-gates proofs
 
-**HEAD**: a3bf991
+**HEAD**: 1d48a6d
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
 **Result**: 63 pass, 0 fail
@@ -80,17 +80,17 @@
  ✓ tests/config.test.ts > playwright.config > has one chromium project 360 px wide 1ms
  ✓ tests/config.test.ts > commitlint.config > extends @commitlint/config-conventional 1ms
  ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off 0ms
- ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 474ms
- ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 793ms
- ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 1301ms
- ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 1434ms
- ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 1761ms
- ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 140ms
+ ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 164ms
+ ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 236ms
+ ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 394ms
+ ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 433ms
+ ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 582ms
+ ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 33ms
 
  Test Files  4 passed (4)
       Tests  24 passed (24)
-   Start at  00:17:02
-   Duration  8.37s (tests 66%, import 33%, transform 1%)
+   Start at  00:23:38
+   Duration  2.54s (tests 67%, import 31%, transform 1%, worker 1%)
 ```
 
 `Run e2e` - exit 0
@@ -98,13 +98,13 @@
 ```
 Running 5 tests using 1 worker
 
-  ✓  1 [chromium] › e2e\home.spec.ts:4:3 › página inicial › responde 200 com lang pt-BR (298ms)
-  ✓  2 [chromium] › e2e\home.spec.ts:10:3 › página inicial › tem um só h1 leafen e a linha da galeria (228ms)
-  ✓  3 [chromium] › e2e\home.spec.ts:19:3 › página inicial › não tem img nem a (210ms)
-  ✓  4 [chromium] › e2e\home.spec.ts:25:3 › página inicial › não rola na horizontal a 360 px (167ms)
-  ✓  5 [chromium] › e2e\home.spec.ts:35:3 › página inicial › roda no Chromium a 360 px contra o servidor de produção (185ms)
+  ✓  1 [chromium] › e2e\home.spec.ts:4:3 › página inicial › responde 200 com lang pt-BR (144ms)
+  ✓  2 [chromium] › e2e\home.spec.ts:10:3 › página inicial › tem um só h1 leafen e a linha da galeria (114ms)
+  ✓  3 [chromium] › e2e\home.spec.ts:19:3 › página inicial › não tem img nem a (111ms)
+  ✓  4 [chromium] › e2e\home.spec.ts:25:3 › página inicial › não rola na horizontal a 360 px (102ms)
+  ✓  5 [chromium] › e2e\home.spec.ts:35:3 › página inicial › roda no Chromium a 360 px contra o servidor de produção (116ms)
 
-  5 passed (12.9s)
+  5 passed (4.2s)
 ```
 
 `Run clone` - exit 0
