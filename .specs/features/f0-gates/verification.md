@@ -30,6 +30,7 @@
 | C20 | `verify_gates.py github` `C20 verify_repo.py C20 expects release-guard gates and commits on master`; `python .specs/features/f0-repositorio/verify_repo.py` | yes - `MASTER_REQUIRED_CHECKS` is the value `verify_repo.py:348` compares against, and the script exits 0 |
 | C21 | `verify_gates.py github` two `C21` claims | yes on the logic (release PR created after the slice merge with the three checks `SUCCESS`; #1, #2, #6 `OPEN`/`master`/`BLOCKED`) - but the first row is red in `proofs.md` (latest release PR #4 predates the merge) |
 | C22 | `verify_gates.py github` `C22 a new push to a PR cancels its running gates and pushes never cancel` | yes - `concurrency.group` and `cancel-in-progress` pinned to the exact expressions |
+| C23 | `tests/config.test.ts` `commitlint.config > turns commitlint's default ignores off`; `tests/commits.test.ts` `lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore` | yes - the config test is `toBe(false)` on `defaultIgnores`; the behaviour test commits the five headers as one-parent commits in a temp repo and asserts every one of them `ok: false` through `lintRange` (the real `lintMessage` and repo config). All five match a `@commitlint/is-ignored` default wildcard, so with the ignores on each would lint `ok` and `toEqual` would fail. The Verifier's throwaway at 611e65d already showed that for the `Merge branch`, `fixup!` and `Automatic merge` forms. It asserts failure, not which rule, which matches the claim |
 
 ## Findings
 
