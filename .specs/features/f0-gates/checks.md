@@ -7,7 +7,7 @@ Run clone: `python .specs/features/f0-gates/verify_gates.py local`
 Run github: `python .specs/features/f0-gates/verify_gates.py github`
 Plan: `.specs/features/f0-gates/plan.md`
 
-22 checks in 3 slices · 5 one-way doors · 0 open, of which 0 block
+23 checks in 3 slices · 5 one-way doors · 0 open, of which 0 block
 
 The repo had no build before this slice, so `Build:` names the one script it already compiles; the
 whole new build (Biome, `tsc`, `next build`) runs inside `pnpm gates`, which C4 and C10 run on a
@@ -129,6 +129,10 @@ Proof: `python .specs/features/f0-repositorio/verify_repo.py`
 Proof: run github | PASS C21 the release PR into master passed release-guard gates and commits
 Proof: run github | PASS C21 PRs 1 2 and 6 into master stay blocked
 
+**C23** - Every one-parent commit is linted whatever its header: `commitlint.config.js` sets `defaultIgnores` `false`, and one-parent commits `Merge branch 'develop' into feature/x`, `Merge pull request #12 from cdpfernando/develop`, `Revert "feat: adiciona galeria"`, `fixup! feat: adiciona galeria` and `Automatic merge of develop` each fail (AC 18, AD-012; appended after Verifier finding 1)
+Proof: run unit | ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off
+Proof: run unit | ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore
+
 ## Coverage
 
 | Set (size) | Member -> proof | Unproven |
@@ -141,7 +145,7 @@ Proof: run github | PASS C21 PRs 1 2 and 6 into master stay blocked
 | machines, AC 10 (2) | Windows here C10 · Ubuntu runner C10 | - |
 | `gates` triggers (2 events) | `pull_request` any branch C13 · `push` `develop` `master` C14 (live on `develop`; `master` by the workflow only - its first push run comes when the owner merges the release PR) | - |
 | commitlint messages, AC 19 (9) | `feat: adiciona galeria` · `fix(ci)!: troca o runner` · `adiciona galeria` · `feature: adiciona galeria` · `feat: Adiciona galeria` · 101-char header · `Update file` · `Merge branch 'develop' into feature/x` · `Merge pull request #N from cdpfernando/develop` - C19, table-driven over all 9 against the repo's config | - |
-| commit range selection (3 shapes) | 3 commits middle invalid C19 · two-parent commits skipped C19 · oldest first C18 | - |
+| commit range selection (4 shapes) | 3 commits middle invalid C19 · two-parent commits skipped C19 · oldest first C18 · one-parent headers commitlint would ignore C23 | - |
 | rulesets (2) | `develop` C16 C17 · `master` C16 C17 C20 | - |
 | PRs into `master` that stay blocked, AC 21 (3) | #1 C21 · #2 C21 · #6 C21 | - |
 | page `/` content, AC 2 (5) | status 200 C2 · `lang` C2 · one `h1` C2 · the line C2 · no `img`/`a` C2 | - |
@@ -164,7 +168,7 @@ Proof: run github | PASS C21 PRs 1 2 and 6 into master stay blocked
 
 ## Handoff
 
-- **Settled mid-build:** go-ahead for GitHub: push `feature/f0-gates`, open its PR into `develop`, edit rulesets `develop` and `master`, open the proof PRs `prova/gates-vermelho` and `prova/commits-invalido`; merges stay with the owner - user: "Yes, all of it (Recommended)"
-- **Dispatched:** none
-- **Boundary:** C1-C12, C16-C18, C22 built at `b0cc219` on PR #8, local clone proofs 13/13 PASS (`feature/f0-gates` → `develop`, `gates` and `commits` green, `CLEAN`); rulesets 28720302 and 28720304 updated after the snapshot. Waiting on the owner: merge #8, then open `develop` → `master`; after the merge, the proof PRs `prova/gates-vermelho` and `prova/commits-invalido` branch from `develop` so their diff is only the planted fault
+- **Settled mid-build:** go-ahead for GitHub: push `feature/f0-gates`, open its PR into `develop`, edit rulesets `develop` and `master`, open the proof PRs `prova/gates-vermelho` and `prova/commits-invalido`; merges stay with the owner - user: "Yes, all of it (Recommended)". Verification branch not pushed yet - user: "Don't push yet"; then push `feature/f0-gates-verificacao` and open its PR into `develop` - user: "OK". Verifier finding 1: commitlint's default ignores off, every one-parent commit linted (C23, AD-012) - user: "Turn ignores off (Recommended)"
+- **Dispatched:** Verifier at `611e65d` (range `f604578..611e65d`) - returned (3 findings); same Verifier resumed at `4ef5603` for the appended C23 - returned (C23 holds, no finding)
+- **Boundary:** C1-C23 built and proven: #8 merged into `develop` (`d9b9e70`), release PR #11 `develop` → `master` green and open, proof PRs #9 (`gates` red) and #10 (`commits` red) open and blocked on purpose. Verifier findings closed at `0a451f2`, `9a5d3c5` and `a3bf991`; `feature/f0-gates-verificacao` is PR #12 into `develop`, `gates` and `commits` green. At `a3bf991`: 63 proofs pass, 0 fail
 - **Abandoned:** `next build` type-checking (Next default): a type error failed `playwright` as well as `tsc` (C5, C8 red on the first clone run); `typescript.ignoreBuildErrors` leaves types to the `tsc` gate

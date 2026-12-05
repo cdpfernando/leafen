@@ -29,4 +29,8 @@ describe("commitlint.config", () => {
       "@commitlint/config-conventional",
     ]);
   });
+
+  it("turns commitlint's default ignores off", () => {
+    expect(commitlintConfig.defaultIgnores).toBe(false);
+  });
 });
