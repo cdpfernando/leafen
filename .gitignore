@@ -41,3 +41,14 @@ marca/
 
 # backups locais de ferramentas
 *.backup
+
+# next.js, testes e ferramentas
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/

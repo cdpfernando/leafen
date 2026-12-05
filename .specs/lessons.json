@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 7,
+  "next_id": 10,
   "lessons": [
     {
       "id": "L-001",
@@ -112,6 +112,60 @@
       ],
       "created": "2026-12-04T09:45:15Z",
       "last_seen": "2026-12-04T09:45:15Z"
+    },
+    {
+      "id": "L-007",
+      "key": "ac_gap::set commitlint defaultignores false and test one parent merge revert and fixup headers or they pass the commits check unlinted",
+      "text": "Set commitlint defaultIgnores false and test one-parent Merge, Revert and fixup! headers, or they pass the commits check unlinted",
+      "signal": "ac_gap",
+      "scope": "commits",
+      "status": "candidate",
+      "features": [
+        "f0-gates"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "commitlint.config.js; C23 (commits)"
+      ],
+      "created": "2026-12-05T03:25:47Z",
+      "last_seen": "2026-12-05T03:25:47Z"
+    },
+    {
+      "id": "L-008",
+      "key": "weak_test::when a criterion names a shell run the proof through that shell and assert it not just the os",
+      "text": "When a criterion names a shell, run the proof through that shell and assert it, not just the OS",
+      "signal": "weak_test",
+      "scope": "verify-scripts",
+      "status": "candidate",
+      "features": [
+        "f0-gates"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        ".specs/features/f0-gates/verify_gates.py:100; C10 (verify-scripts)"
+      ],
+      "created": "2026-12-05T03:25:47Z",
+      "last_seen": "2026-12-05T03:25:47Z"
+    },
+    {
+      "id": "L-009",
+      "key": "gate_fail::proofs that read a github run on head s tree pass only once head is pushed to a pr so ask the push go ahead before check proofs",
+      "text": "Proofs that read a GitHub run on HEAD's tree pass only once HEAD is pushed to a PR, so ask the push go-ahead before check_proofs",
+      "signal": "gate_fail",
+      "scope": "github",
+      "status": "candidate",
+      "features": [
+        "f0-gates"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 3; C10, C21 (github)"
+      ],
+      "created": "2026-12-05T03:25:47Z",
+      "last_seen": "2026-12-05T03:25:47Z"
     }
   ]
 }

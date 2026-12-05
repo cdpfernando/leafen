@@ -50,6 +50,24 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md finding 6 (C23) (github-actions)
 - last seen: 2026-12-04T09:45:15Z
 
+### L-007 - Set commitlint defaultIgnores false and test one-parent Merge, Revert and fixup! headers, or they pass the commits check unlinted
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `commits` · harmful: 0
+- features: f0-gates
+- evidence: commitlint.config.js; C23 (commits)
+- last seen: 2026-12-05T03:25:47Z
+
+### L-008 - When a criterion names a shell, run the proof through that shell and assert it, not just the OS
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `verify-scripts` · harmful: 0
+- features: f0-gates
+- evidence: .specs/features/f0-gates/verify_gates.py:100; C10 (verify-scripts)
+- last seen: 2026-12-05T03:25:47Z
+
+### L-009 - Proofs that read a GitHub run on HEAD's tree pass only once HEAD is pushed to a PR, so ask the push go-ahead before check_proofs
+- signal: `gate_fail` · recurrence: 1 feature(s) · scope: `github` · harmful: 0
+- features: f0-gates
+- evidence: verification.md finding 3; C10, C21 (github)
+- last seen: 2026-12-05T03:25:47Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

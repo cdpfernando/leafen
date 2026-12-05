@@ -1,0 +1,119 @@
+{
+  "develop": {
+    "id": 28720302,
+    "name": "develop",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "cdpfernando/leafen",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "refs/heads/develop"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "non_fast_forward"
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": false,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "merge"
+          ]
+        }
+      }
+    ],
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5YZNNpzgG2PK4",
+    "created_at": "2026-12-04T01:08:09.801-03:00",
+    "updated_at": "2026-12-04T01:08:09.847-03:00",
+    "bypass_actors": [],
+    "current_user_can_bypass": "never",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/cdpfernando/leafen/rulesets/28720302"
+      },
+      "html": {
+        "href": "https://github.com/cdpfernando/leafen/rules/28720302"
+      }
+    }
+  },
+  "master": {
+    "id": 28720304,
+    "name": "master",
+    "target": "branch",
+    "source_type": "Repository",
+    "source": "cdpfernando/leafen",
+    "enforcement": "active",
+    "conditions": {
+      "ref_name": {
+        "exclude": [],
+        "include": [
+          "refs/heads/master"
+        ]
+      }
+    },
+    "rules": [
+      {
+        "type": "deletion"
+      },
+      {
+        "type": "non_fast_forward"
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 0,
+          "dismiss_stale_reviews_on_push": false,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": false,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": [
+            "merge"
+          ]
+        }
+      },
+      {
+        "type": "required_status_checks",
+        "parameters": {
+          "strict_required_status_checks_policy": false,
+          "do_not_enforce_on_create": false,
+          "required_status_checks": [
+            {
+              "context": "release-guard",
+              "integration_id": 15368
+            }
+          ]
+        }
+      }
+    ],
+    "node_id": "RRS_lACqUmVwb3NpdG9yec5YZNNpzgG2PLA",
+    "created_at": "2026-12-04T01:08:10.463-03:00",
+    "updated_at": "2026-12-04T01:08:10.601-03:00",
+    "bypass_actors": [],
+    "current_user_can_bypass": "never",
+    "_links": {
+      "self": {
+        "href": "https://api.github.com/repos/cdpfernando/leafen/rulesets/28720304"
+      },
+      "html": {
+        "href": "https://github.com/cdpfernando/leafen/rules/28720304"
+      }
+    }
+  }
+}
