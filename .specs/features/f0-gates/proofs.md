@@ -1,9 +1,9 @@
 # f0-gates proofs
 
-**HEAD**: 4ef5603
+**HEAD**: a3bf991
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 62 pass, 2 fail
+**Result**: 63 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -40,7 +40,7 @@
 | C9 | `run clone / PASS C4 clean clone prints the four gates ok in order and exits 0` | pass |
 | C9 | `run clone / PASS C9 faults planted in the five agent and spec folders leave biome ok` | pass |
 | C10 | `run clone / PASS C10 pnpm gates exits 0 on Windows on a clean clone of HEAD` | pass |
-| C10 | `run github / PASS C10 gates concluded success on ubuntu on the tree of HEAD` | **fail** |
+| C10 | `run github / PASS C10 gates concluded success on ubuntu on the tree of HEAD` | pass |
 | C11 | `run clone / PASS C11 git status is clean after pnpm gates` | pass |
 | C12 | `run clone / PASS C12 .gitignore lost no line since develop before this slice` | pass |
 | C13 | `run github / PASS C13 gates workflow runs pnpm gates on every pull_request` | pass |
@@ -69,7 +69,6 @@
 | C21 | `run github / PASS C21 PRs 1 2 and 6 into master stay blocked` | pass |
 | C23 | `run unit / ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off` | pass |
 | C23 | `run unit / ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits` | pass |
-| Run github | `python .specs/features/f0-gates/verify_gates.py github` | **fail** - exit 1 |
 | Build | `python -m py_compile .specs/features/f0-repositorio/verify_repo.py` | pass |
 
 ## Output
@@ -77,21 +76,21 @@
 `Run unit` - exit 0
 
 ```
- ✓ tests/config.test.ts > playwright.config > serves next build then next start, never next dev 2ms
+ ✓ tests/config.test.ts > playwright.config > serves next build then next start, never next dev 3ms
  ✓ tests/config.test.ts > playwright.config > has one chromium project 360 px wide 1ms
  ✓ tests/config.test.ts > commitlint.config > extends @commitlint/config-conventional 1ms
  ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off 0ms
- ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 161ms
- ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 240ms
- ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 378ms
- ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 427ms
- ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 553ms
- ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 32ms
+ ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 474ms
+ ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 793ms
+ ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 1301ms
+ ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 1434ms
+ ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 1761ms
+ ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 140ms
 
  Test Files  4 passed (4)
       Tests  24 passed (24)
-   Start at  21:02:21
-   Duration  2.47s (tests 67%, import 31%, transform 1%, worker 1%)
+   Start at  00:17:02
+   Duration  8.37s (tests 66%, import 33%, transform 1%)
 ```
 
 `Run e2e` - exit 0
@@ -99,13 +98,13 @@
 ```
 Running 5 tests using 1 worker
 
-  ✓  1 [chromium] › e2e\home.spec.ts:4:3 › página inicial › responde 200 com lang pt-BR (144ms)
-  ✓  2 [chromium] › e2e\home.spec.ts:10:3 › página inicial › tem um só h1 leafen e a linha da galeria (121ms)
-  ✓  3 [chromium] › e2e\home.spec.ts:19:3 › página inicial › não tem img nem a (134ms)
-  ✓  4 [chromium] › e2e\home.spec.ts:25:3 › página inicial › não rola na horizontal a 360 px (97ms)
-  ✓  5 [chromium] › e2e\home.spec.ts:35:3 › página inicial › roda no Chromium a 360 px contra o servidor de produção (113ms)
+  ✓  1 [chromium] › e2e\home.spec.ts:4:3 › página inicial › responde 200 com lang pt-BR (298ms)
+  ✓  2 [chromium] › e2e\home.spec.ts:10:3 › página inicial › tem um só h1 leafen e a linha da galeria (228ms)
+  ✓  3 [chromium] › e2e\home.spec.ts:19:3 › página inicial › não tem img nem a (210ms)
+  ✓  4 [chromium] › e2e\home.spec.ts:25:3 › página inicial › não rola na horizontal a 360 px (167ms)
+  ✓  5 [chromium] › e2e\home.spec.ts:35:3 › página inicial › roda no Chromium a 360 px contra o servidor de produção (185ms)
 
-  5 passed (4.3s)
+  5 passed (12.9s)
 ```
 
 `Run clone` - exit 0
@@ -126,7 +125,7 @@ PASS C9 faults planted in the five agent and spec folders leave biome ok
 PASS C12 .gitignore lost no line since develop before this slice
 ```
 
-`Run github` - exit 1
+`Run github` - exit 0
 
 ```
 PASS C14 gates passed on the develop tip from a push
@@ -143,7 +142,7 @@ PASS C19 an invalid middle commit fails commits naming only its sha and rule and
 PASS C20 verify_repo.py C20 expects release-guard gates and commits on master
 PASS C21 the release PR into master passed release-guard gates and commits
 PASS C21 PRs 1 2 and 6 into master stay blocked
-FAIL C10 gates concluded success on ubuntu on the tree of HEAD [4ef5603: []]
+PASS C10 gates concluded success on ubuntu on the tree of HEAD
 ```
 
 `python .specs/features/f0-repositorio/verify_repo.py` - exit 0
