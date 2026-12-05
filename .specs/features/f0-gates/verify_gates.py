@@ -96,8 +96,8 @@ def local():
         run("pnpm install --frozen-lockfile", cwd=clone, shell=True)
         run("pnpm exec playwright install chromium", cwd=clone, shell=True)
 
-        def gates():
-            r = run("pnpm gates", cwd=clone, shell=True, check=False)
+        def gates(argv="pnpm gates"):
+            r = run(argv, cwd=clone, shell=isinstance(argv, str), check=False)
             return r.returncode, summary_of(r.stdout + r.stderr)
 
         def planted(files=None, edit=None):
@@ -127,7 +127,10 @@ def local():
             expected = {g: g != gate for g in GATES}
             return code == 1 and summary == expected, f"exit {code}, summary {summary}"
 
-        base_code, base_summary = gates()
+        # AC 10 names Windows and PowerShell: the clean run goes through PowerShell there.
+        on_windows = platform.system() == "Windows"
+        shell_used = "powershell" if on_windows else "sh"
+        base_code, base_summary = gates(["powershell", "-NoProfile", "-Command", "pnpm gates"] if on_windows else "pnpm gates")
         status = git("status", "--porcelain", cwd=clone)
 
         @proving("C4", "clean clone prints the four gates ok in order and exits 0")
@@ -136,7 +139,7 @@ def local():
 
         @proving("C10", "pnpm gates exits 0 on Windows on a clean clone of HEAD")
         def _():
-            return platform.system() == "Windows" and base_code == 0, f"{env_note}, exit {base_code}"
+            return on_windows and shell_used == "powershell" and base_code == 0, f"{env_note} via {shell_used}, exit {base_code}"
 
         @proving("C11", "git status is clean after pnpm gates")
         def _():
