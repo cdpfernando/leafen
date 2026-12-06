@@ -453,11 +453,22 @@ ${task}
 `;
 }
 
+export const EMPTY_REVIEW_ROUND =
+  "A rodada de revisão terminou sem commit novo. Precisa de revisão humana.";
+
 export function afterRound(input: {
   agentOutcome: Outcome;
   runUrl: string;
+  /** Numa rodada de revisão: o head do PR antes e depois do agente. */
+  review?: { headBefore: string; headAfter: string | null };
 }): { addLabel: true; comment: string } | null {
-  if (input.agentOutcome === "success") return null;
+  if (input.agentOutcome === "success") {
+    // Sem commit novo, gates e commits não rodam de novo e o Revisor não revisa outra vez.
+    if (input.review && input.review.headAfter === input.review.headBefore) {
+      return { addLabel: true, comment: EMPTY_REVIEW_ROUND };
+    }
+    return null;
+  }
   return {
     addLabel: true,
     comment: `A rodada do agente terminou com ${input.agentOutcome}. Precisa de revisão humana. Execução: ${input.runUrl}`,

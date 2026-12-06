@@ -351,6 +351,7 @@ async function rodadaDeRevisao(): Promise<void> {
     action: "round",
     pr: String(pr.number),
     branch: pr.headRef,
+    head: pr.headSha,
     prompt: roundPrompt({
       kind: "review",
       pr: pr.number,
@@ -371,7 +372,18 @@ async function marcaRodada(): Promise<void> {
 
 async function depoisDaRodada(): Promise<void> {
   const pr = Number(env("PR"));
-  const result = afterRound({ agentOutcome: env("AGENT_OUTCOME"), runUrl });
+  const headBefore = process.env.HEAD_BEFORE ?? "";
+  const result = afterRound({
+    agentOutcome: env("AGENT_OUTCOME"),
+    runUrl,
+    review: headBefore
+      ? {
+          headBefore,
+          headAfter:
+            (await get(`/repos/${repo}/pulls/${pr}`))?.head?.sha ?? null,
+        }
+      : undefined,
+  });
   if (!result) {
     say("ok", `rodada do PR #${pr} terminou com success`);
     return;

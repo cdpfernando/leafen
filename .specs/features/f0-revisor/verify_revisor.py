@@ -20,6 +20,9 @@ AGENT = "claude[bot]"
 REVIEWER = "github-actions[bot]"
 SLICE_BRANCH = "feature/f0-revisor"
 DIACRITICS = re.compile(r"[áàâãéêíóôõúç]", re.I)
+PORTUGUESE_WORDS = re.compile(r"\b(não|é|que|de|do|da|com|para|sem)\b", re.I)
+FOOTER = "\n\n---\n\n"
+LOG_PREFIX = re.compile(r"^\S+Z ")
 
 failures = 0
 
@@ -148,8 +151,13 @@ def main():
     def _():
         review = first_review_on_green(first_agent_pr())
         body = review["body"] or ""
-        ok = "TL;DR" in body and DIACRITICS.search(body) is not None
-        return ok, body[:120]
+        # Only the-judge's summary: the Revisor's own footer is always Portuguese.
+        summary = body.rsplit(FOOTER, 1)[0] if FOOTER in body else body
+        tldr = re.split(r"\n## ", summary.split("TL;DR", 1)[-1], maxsplit=1)[0]
+        prose = re.sub(r"`[^`\n]*`", " ", re.sub(r"```.*?```", " ", tldr, flags=re.S))
+        ok = ("TL;DR" in summary and DIACRITICS.search(prose) is not None
+              and len(PORTUGUESE_WORDS.findall(prose)) >= 2)
+        return ok, prose[:160]
 
     @proving("C23", "a review without APPROVE dispatched a round of implementador")
     def _():
@@ -157,12 +165,24 @@ def main():
         review = first_review_on_green(pr)
         if review["state"] == "APPROVED":
             return True, "approved: no round owed"
+        commits = paged(f"repos/{REPO}/pulls/{pr['number']}/commits")
+        idx = next(i for i, c in enumerate(commits) if c["sha"] == review["commit_id"])
+        if any((c.get("author") or {}).get("login") != AGENT for c in commits[:idx + 1]):
+            return True, "mode comentário (a human commit): no round owed"
         title = f"rodada de revisão no PR #{pr['number']}"
         runs = paged(f"repos/{REPO}/actions/workflows/implementador.yml/runs?event=workflow_dispatch",
                      "workflow_runs")
-        dispatched = [r for r in runs if r["display_title"] == title
+        candidates = [r for r in runs if r["display_title"] == title
                       and r["created_at"] >= review["submitted_at"]]
-        return bool(dispatched), f"{len(dispatched)} runs titled {title!r}"
+        needle = f"review {review['id']} de {REVIEWER} no PR #{pr['number']}"
+        for run in candidates:
+            for job in gh_api(f"repos/{REPO}/actions/runs/{run['id']}/jobs")["jobs"]:
+                log = subprocess.run(["gh", "api", f"repos/{REPO}/actions/jobs/{job['id']}/logs"],
+                                     capture_output=True, text=True, encoding="utf-8",
+                                     errors="replace").stdout
+                if any(needle in LOG_PREFIX.sub("", line) for line in log.splitlines()):
+                    return True, f"run {run['id']}"
+        return False, f"{len(candidates)} runs titled {title!r}, none naming {needle!r}"
 
     sys.exit(1 if failures else 0)
 

@@ -6,6 +6,7 @@ import {
   decideCiRound,
   decideEntry,
   decideReviewRound,
+  EMPTY_REVIEW_ROUND,
   ENTRY_REFUSAL,
   type EntryInput,
   failureCount,
@@ -846,6 +847,29 @@ describe("roundPrompt", () => {
 });
 
 describe("afterRound", () => {
+  it("labels the PR when a review round ends with no new commit", () => {
+    expect(EMPTY_REVIEW_ROUND).toBe(
+      "A rodada de revisão terminou sem commit novo. Precisa de revisão humana.",
+    );
+    expect(
+      afterRound({
+        agentOutcome: "success",
+        runUrl: RUN_URL,
+        review: { headBefore: "abc1234", headAfter: "abc1234" },
+      }),
+    ).toEqual({ addLabel: true, comment: EMPTY_REVIEW_ROUND });
+  });
+
+  it("does nothing when a review round pushed a commit", () => {
+    expect(
+      afterRound({
+        agentOutcome: "success",
+        runUrl: RUN_URL,
+        review: { headBefore: "abc1234", headAfter: "def5678" },
+      }),
+    ).toBeNull();
+  });
+
   it("labels the PR and links the run when the agent failed or timed out", () => {
     for (const agentOutcome of ["failure", "cancelled"] as const) {
       const out = afterRound({ agentOutcome, runUrl: RUN_URL });

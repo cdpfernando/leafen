@@ -105,6 +105,11 @@ describe("revisor.yml", () => {
     expect(step.with?.prompt).toBe(expr("steps.prepara.outputs.prompt"));
   });
 
+  it("lets the agent read and write its files in the runner temp folder", () => {
+    const args = String(agent().with?.claude_args).split(/ (?=--)/);
+    expect(args).toContain(`--add-dir ${expr("runner.temp")}/revisor`);
+  });
+
   it("references no anthropic api key", () => {
     expect(text).not.toContain("anthropic_api_key");
     expect(text).not.toContain("ANTHROPIC_API_KEY");
@@ -223,6 +228,15 @@ describe("revisor.yml", () => {
 });
 
 describe("implementador.yml", () => {
+  it("passes the PR head before a review round to the step after it", () => {
+    const implementador = parse(read("implementador.yml"));
+    const after = implementador.jobs.rodada.steps.find((s: Step) =>
+      /implementador\.ts" depois-da-rodada/.test(s.run ?? ""),
+    );
+    expect(after?.env?.HEAD_BEFORE).toBe(expr("steps.rodada.outputs.head"));
+    expect(after?.env?.SHA).toBeUndefined();
+  });
+
   it("names each run after its issue review round or CI round", () => {
     const implementador = parse(read("implementador.yml"));
     expect(implementador["run-name"]).toBe(

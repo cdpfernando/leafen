@@ -169,4 +169,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AGENT_OUTCOME: ${{ steps.agente.outcome }}
           PR: ${{ steps.rodada.outputs.pr }}
+          HEAD_BEFORE: ${{ steps.rodada.outputs.head }}
         run: node "$RUNNER_TEMP/implementador.ts" depois-da-rodada

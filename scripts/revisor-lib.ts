@@ -227,6 +227,78 @@ export function implementadorActive(
   return runs.some((r) => ACTIVE.has(r.status) && titles.has(r.title));
 }
 
+export type DecisionReaders = {
+  eventRun: CiRun;
+  /** O PR, lido a cada passada (o pull e os commits). */
+  readPr: () => Promise<RevisorPr | null>;
+  /** As execuções recentes do implementador, numa leitura só. */
+  readImplementadorRuns: () => Promise<{ status: string; title: string }[]>;
+  /** O título da issue de `feature/issue-<N>`; lido uma vez. */
+  readIssueTitle: (headRef: string) => Promise<string | null>;
+  readReviews: (pr: number) => Promise<ReviewRecord[]>;
+  /** As execuções de CI (pull_request) de um commit. */
+  readRuns: (sha: string) => Promise<CiRun[]>;
+  sleep: (ms: number) => Promise<void>;
+  now: () => number;
+  log: (line: string) => void;
+};
+
+/**
+ * A decisão de revisão com a espera do critério 5: relê o PR e o implementador a cada 30 s, até
+ * 70 min. Enquanto espera, não relê reviews nem checks (o limite de requisições do GITHUB_TOKEN
+ * é por hora); relê os dois antes de agir numa decisão que não seja esperar.
+ */
+export async function waitForDecision(
+  readers: DecisionReaders,
+): Promise<{ decision: ReviewDecision; pr: RevisorPr | null }> {
+  const start = readers.now();
+  let issueTitle: string | null | undefined;
+  let cache: { sha: string; reviews: ReviewRecord[]; runs: CiRun[] } | null =
+    null;
+  const load = async (pr: RevisorPr) => ({
+    sha: pr.headSha,
+    reviews: await readers.readReviews(pr.number),
+    runs: await readers.readRuns(pr.headSha),
+  });
+  for (;;) {
+    const pr = await readers.readPr();
+    let active = false;
+    if (pr) {
+      if (issueTitle === undefined) {
+        issueTitle = await readers.readIssueTitle(pr.headRef);
+      }
+      active = implementadorActive(await readers.readImplementadorRuns(), {
+        pr: pr.number,
+        headRef: pr.headRef,
+        issueTitle,
+      });
+    }
+    const waitedOut = readers.now() - start > WAIT_LIMIT_MS;
+    const decide = (s: { reviews: ReviewRecord[]; runs: CiRun[] } | null) =>
+      decideReview({
+        pr,
+        eventRun: readers.eventRun,
+        runs: s?.runs ?? [],
+        reviews: s?.reviews ?? [],
+        implementadorActive: active,
+        waitedOut,
+      });
+    let fresh = false;
+    if (pr && cache?.sha !== pr.headSha) {
+      cache = await load(pr);
+      fresh = true;
+    }
+    let decision = decide(cache);
+    if (decision.action !== "wait" && !fresh && pr) {
+      cache = await load(pr);
+      decision = decide(cache);
+    }
+    readers.log(logLine(decision.action, decision.reason));
+    if (decision.action !== "wait") return { decision, pr };
+    await readers.sleep(WAIT_MS);
+  }
+}
+
 /** O plano que a review usa: o único caminho citado no corpo, lido de develop. */
 export async function choosePlan(
   body: string,
@@ -330,14 +402,13 @@ export function decidePublish(input: {
       reason: `o head do PR #${pr.number} mudou para ${pr.headSha} durante a revisão de ${sha}`,
     };
   }
-  if (
-    input.agentSeconds !== null &&
-    input.agentSeconds >= AGENT_LIMIT_SECONDS
-  ) {
-    return { action: "handoff", reason: "estourou 30 minutos" };
-  }
   if (input.agentOutcome !== "success") {
-    return { action: "handoff", reason: "falhou" };
+    const timedOut =
+      input.agentSeconds !== null && input.agentSeconds >= AGENT_LIMIT_SECONDS;
+    return {
+      action: "handoff",
+      reason: timedOut ? "estourou 30 minutos" : "falhou",
+    };
   }
   const findings = parseFindings(input.findingsText);
   if (!findings || input.gateExit !== 0) {

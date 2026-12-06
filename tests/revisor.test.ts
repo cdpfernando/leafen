@@ -4,6 +4,7 @@ import {
   afterReview,
   choosePlan,
   ciRoundTitle,
+  type DecisionReaders,
   decidePublish,
   decideReview,
   dispatchAccepted,
@@ -24,6 +25,7 @@ import {
   WAIT_EXPIRED,
   WAIT_LIMIT_MS,
   WAIT_MS,
+  waitForDecision,
 } from "../scripts/revisor-lib.ts";
 
 const HEAD = "c0ffee1";
@@ -561,6 +563,13 @@ describe("decidePublish", () => {
       action: "handoff",
       reason: "falhou",
     });
+    expect(publish({ agentOutcome: "cancelled", agentSeconds: 1900 })).toEqual({
+      action: "handoff",
+      reason: "estourou 30 minutos",
+    });
+    // Um agente que terminou em success no limite tem findings aprovados: publica.
+    expect(publish({ agentSeconds: 1800 })).toMatchObject({ action: "post" });
+    expect(publish({ agentSeconds: 1830 })).toMatchObject({ action: "post" });
   });
 
   it("hands off with falhou when findings are missing or invalid", () => {
@@ -749,5 +758,93 @@ describe("logLine", () => {
     expect(logLine("skip", "PR #7 está fechado")).toBe(
       "revisor: skip - PR #7 está fechado",
     );
+  });
+});
+
+describe("waitForDecision", () => {
+  const MINUTE = 60_000;
+  const setup = (opts: {
+    activeFor: number;
+    pr?: () => RevisorPr;
+    reviewsAt?: (call: number) => ReviewRecord[];
+  }) => {
+    const gates = run({ name: "gates", updatedAt: "2026-12-06T10:00:00Z" });
+    const commits = run({ name: "commits", updatedAt: "2026-12-06T10:01:00Z" });
+    let clock = 0;
+    let passes = 0;
+    const calls = { pr: 0, implementador: 0, issue: 0, reviews: 0, runs: 0 };
+    const sleeps: number[] = [];
+    const readers: DecisionReaders = {
+      eventRun: commits,
+      readPr: async () => {
+        calls.pr++;
+        return (opts.pr ?? pr)();
+      },
+      readImplementadorRuns: async () => {
+        calls.implementador++;
+        passes++;
+        return passes <= opts.activeFor
+          ? [{ status: "in_progress", title: "rodada de revisão no PR #7" }]
+          : [{ status: "completed", title: "rodada de revisão no PR #7" }];
+      },
+      readIssueTitle: async () => {
+        calls.issue++;
+        return "Conta";
+      },
+      readReviews: async () => {
+        calls.reviews++;
+        return opts.reviewsAt?.(calls.reviews) ?? [];
+      },
+      readRuns: async () => {
+        calls.runs++;
+        return [gates, commits];
+      },
+      sleep: async (ms) => {
+        sleeps.push(ms);
+        clock += ms;
+      },
+      now: () => clock,
+      log: () => {},
+    };
+    return { readers, calls, sleeps, minutes: () => clock / MINUTE };
+  };
+
+  it("re-reads every 30 seconds and reviews once the implementador ends", async () => {
+    const { readers, sleeps } = setup({ activeFor: 4 });
+    const { decision } = await waitForDecision(readers);
+    expect(sleeps).toEqual([30_000, 30_000, 30_000, 30_000]);
+    expect(decision).toMatchObject({ action: "review", sha: HEAD, number: 1 });
+  });
+
+  it("reads only the PR and the implementador runs while it waits", async () => {
+    const { readers, calls } = setup({ activeFor: 50 });
+    await waitForDecision(readers);
+    expect(calls.pr).toBe(51);
+    expect(calls.implementador).toBe(51);
+    expect(calls.issue).toBe(1);
+    // A first read, and a fresh one before acting.
+    expect(calls.reviews).toBe(2);
+    expect(calls.runs).toBe(2);
+  });
+
+  it("reads reviews again before acting", async () => {
+    const { readers } = setup({
+      activeFor: 2,
+      reviewsAt: (call) =>
+        call === 1 ? [] : [review({ commitId: HEAD, state: "COMMENTED" })],
+    });
+    const { decision } = await waitForDecision(readers);
+    expect(decision.action).toBe("skip");
+  });
+
+  it("applies revisao-humano when the implementador still runs after 70 minutes", async () => {
+    const { readers, minutes } = setup({ activeFor: 10_000 });
+    const { decision } = await waitForDecision(readers);
+    expect(decision).toMatchObject({
+      action: "revisao-humano",
+      comment: WAIT_EXPIRED,
+    });
+    expect(minutes()).toBeGreaterThan(70);
+    expect(minutes()).toBeLessThanOrEqual(70.5);
   });
 });

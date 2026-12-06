@@ -22,12 +22,10 @@ import {
   afterReview,
   choosePlan,
   decidePublish,
-  decideReview,
   dispatchAccepted,
   dispatchRequest,
   foldComments,
   handoffComment,
-  implementadorActive,
   logLine,
   type Mode,
   parseFindings,
@@ -37,8 +35,7 @@ import {
   reviewCount,
   reviewPayload,
   reviewPrompt,
-  WAIT_LIMIT_MS,
-  WAIT_MS,
+  waitForDecision,
 } from "./revisor-lib.ts";
 
 const env = (name: string): string => {
@@ -168,26 +165,17 @@ const toRun = (r: Json): CiRun => ({
 });
 
 /** Execuções do implementador na fila ou rodando, pelo título (`run-name`). */
+/** As execuções recentes do implementador numa leitura só; os status são filtrados no decisor. */
 async function implementadorRuns(): Promise<
   { status: string; title: string }[]
 > {
-  const runs: { status: string; title: string }[] = [];
-  for (const status of [
-    "queued",
-    "in_progress",
-    "waiting",
-    "pending",
-    "requested",
-  ]) {
-    const page = await getAll(
-      `/repos/${repo}/actions/workflows/implementador.yml/runs?status=${status}`,
-      "workflow_runs",
-    );
-    runs.push(
-      ...page.map((r) => ({ status: r.status, title: r.display_title })),
-    );
-  }
-  return runs;
+  const data = await get(
+    `/repos/${repo}/actions/workflows/implementador.yml/runs?per_page=100`,
+  );
+  return (data?.workflow_runs ?? []).map((r: Json) => ({
+    status: r.status,
+    title: r.display_title,
+  }));
 }
 
 async function issueTitle(headRef: string): Promise<string | null> {
@@ -217,62 +205,48 @@ async function decisao(): Promise<void> {
     output({ action: "skip" });
     return;
   }
-  const deadline = Date.now() + WAIT_LIMIT_MS;
-  for (;;) {
-    const pr = await pullRequest(number);
-    const sha = pr?.headSha ?? eventRun.headSha;
-    const runs = (
-      await getAll(
-        `/repos/${repo}/actions/runs?event=pull_request&head_sha=${sha}`,
-        "workflow_runs",
-      )
-    ).map(toRun);
-    const decision = decideReview({
-      pr,
-      eventRun,
-      runs,
-      reviews: pr ? await reviews(pr.number) : [],
-      implementadorActive: pr
-        ? implementadorActive(await implementadorRuns(), {
-            pr: pr.number,
-            headRef: pr.headRef,
-            issueTitle: await issueTitle(pr.headRef),
-          })
-        : false,
-      waitedOut: Date.now() > deadline,
-    });
-    say(decision.action, decision.reason);
-    if (decision.action === "wait") {
-      await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
-      continue;
-    }
-    if (decision.action === "revisao-humano") {
-      await addLabel(number);
-      await comment(number, decision.comment);
-    }
-    if (decision.action !== "review" || !pr) {
-      output({ action: decision.action });
-      return;
-    }
-    const plan = await choosePlan(pr.body, async (ref, path) => {
-      const file = await get(
-        `/repos/${repo}/contents/${path}?ref=${encodeURIComponent(ref)}`,
-      );
-      return file && file.type === "file"
-        ? Buffer.from(file.content, "base64").toString("utf8")
-        : null;
-    });
-    say("plano", plan ? plan.path : "nenhum: só o AGENTS.md");
-    output({
-      action: "review",
-      mode: decision.mode,
-      pr: String(pr.number),
-      sha: decision.sha,
-      number: String(decision.number),
-      plan: plan?.path ?? "",
-    });
+  const { decision, pr } = await waitForDecision({
+    eventRun,
+    readPr: () => pullRequest(number),
+    readImplementadorRuns: implementadorRuns,
+    readIssueTitle: issueTitle,
+    readReviews: reviews,
+    readRuns: async (sha) =>
+      (
+        await getAll(
+          `/repos/${repo}/actions/runs?event=pull_request&head_sha=${sha}`,
+          "workflow_runs",
+        )
+      ).map(toRun),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    now: Date.now,
+    log: (line) => console.log(line),
+  });
+  if (decision.action === "revisao-humano") {
+    await addLabel(number);
+    await comment(number, decision.comment);
+  }
+  if (decision.action !== "review" || !pr) {
+    output({ action: decision.action });
     return;
   }
+  const plan = await choosePlan(pr.body, async (ref, path) => {
+    const file = await get(
+      `/repos/${repo}/contents/${path}?ref=${encodeURIComponent(ref)}`,
+    );
+    return file && file.type === "file"
+      ? Buffer.from(file.content, "base64").toString("utf8")
+      : null;
+  });
+  say("plano", plan ? plan.path : "nenhum: só o AGENTS.md");
+  output({
+    action: "review",
+    mode: decision.mode,
+    pr: String(pr.number),
+    sha: decision.sha,
+    number: String(decision.number),
+    plan: plan?.path ?? "",
+  });
 }
 
 /** No checkout de develop, antes do checkout do PR: copia o plano e escreve o prompt. */

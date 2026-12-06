@@ -5,7 +5,7 @@ Run unit: `pnpm exec vitest run --reporter=verbose`
 Run github: `python .specs/features/f0-revisor/verify_revisor.py github`
 Plan: `.specs/features/f0-revisor/plan.md`
 
-28 checks in 5 slices · 4 one-way doors · 2 open, of which 2 block go-live (the repository setting, the first `claude[bot]` PR)
+31 checks in 5 slices · 4 one-way doors · 2 open, of which 2 block go-live (the repository setting, the first `claude[bot]` PR)
 
 The rules live in `scripts/revisor-lib.ts` (pure, no I/O) and are proven by `tests/revisor.test.ts`;
 `scripts/revisor.ts` is the thin CLI the workflow calls, which reads GitHub and acts on the decision.
@@ -66,7 +66,7 @@ Proof: run unit | ✓ tests/revisor.test.ts > decideReview > applies revisao-hum
 Proof: run unit | ✓ tests/revisor-workflow.test.ts > revisor.yml > runs the agent with claude-opus-5-5 the oauth secret and 30 minutes
 Proof: run unit | ✓ tests/revisor-workflow.test.ts > revisor.yml > references no anthropic api key
 
-**C10** - The publish decision: agent `failure` or `cancelled` → handoff `falhou`; the agent step having run 1 800 s or more → `estourou 30 minutos`; `success` with no `findings.json`, unparsable JSON, a verdict outside the three tokens, or the-judge's gate exiting non-zero → `falhou`; the handoff comment is exactly `O Revisor falhou ao revisar <sha>: <motivo>. Execução: <run url>. Precisa de revisão humana.`, with `revisao-humano` and no dispatch; the publish job runs `if: always()` after the agent job, so a failed attempt posts no review and counts nothing (AC 8)
+**C10** - The publish decision: agent `failure` or `cancelled` → handoff `falhou`, or `estourou 30 minutos` when the agent step ran 1 800 s or more; a `success` at or past 1 800 s whose findings pass the gate is posted (tightened after Verifier finding 6); `success` with no `findings.json`, unparsable JSON, a verdict outside the three tokens, or the-judge's gate exiting non-zero → `falhou`; the handoff comment is exactly `O Revisor falhou ao revisar <sha>: <motivo>. Execução: <run url>. Precisa de revisão humana.`, with `revisao-humano` and no dispatch; the publish job runs `if: always()` after the agent job, so a failed attempt posts no review and counts nothing (AC 8)
 Proof: run unit | ✓ tests/revisor.test.ts > decidePublish > hands off with falhou when the agent failed
 Proof: run unit | ✓ tests/revisor.test.ts > decidePublish > hands off with estourou 30 minutos when the agent ran out of time
 Proof: run unit | ✓ tests/revisor.test.ts > decidePublish > hands off with falhou when findings are missing or invalid
@@ -132,7 +132,7 @@ Proof: run unit | ✓ tests/revisor-workflow.test.ts > revisor.yml > triggers on
 Proof: run unit | ✓ tests/revisor-workflow.test.ts > revisor.yml > runs develop's scripts copied before any checkout of the PR
 Proof: run unit | ✓ tests/implementador-workflow.test.ts > workflows > gates.yml is named gates and commits.yml is named commits
 
-**C23** - The first PR by `claude[bot]` into `develop` created after this slice's merge has, on a head where `gates` and `commits` concluded `success`, a review by `github-actions[bot]` with that `commit_id` written in Portuguese (its body has a TL;DR and Portuguese diacritics), and, when that review is not `APPROVED`, an `implementador` run from `workflow_dispatch` titled `rodada de revisão no PR #<n>` created after it (AC 21)
+**C23** - The first PR by `claude[bot]` into `develop` created after this slice's merge has, on a head where `gates` and `commits` concluded `success`, a review by `github-actions[bot]` with that `commit_id` written in Portuguese (its body has a TL;DR and Portuguese diacritics), with the-judge's TL;DR (the summary before the Revisor's footer, code spans left out) carrying Portuguese diacritics and words, and, when that review is not `APPROVED` and every commit up to it is by `claude[bot]`, an `implementador` run from `workflow_dispatch` titled `rodada de revisão no PR #<n>`, created after it, whose log names `review <id> de github-actions[bot] no PR #<n>` for that review (AC 21; tightened after Verifier findings 1 and 2)
 Proof: run github | PASS C23 the first claude PR after the slice has a review of github-actions[bot] on a green head
 Proof: run github | PASS C23 the review is written in Portuguese
 Proof: run github | PASS C23 a review without APPROVE dispatched a round of implementador
@@ -154,6 +154,20 @@ Proof: run unit | ✓ tests/revisor.test.ts > logLine > prints the action and it
 **C28** - `revisor.yml` is active on `develop` and has a run from `workflow_run` (door 4)
 Proof: run github | PASS C28 revisor is active on develop and ran from workflow_run
 
+**C29** - The decision's wait (AC 5, AC 6) re-reads the PR and the `implementador` runs every 30 000 ms and reads the issue title once; while it waits it reads no reviews and no CI runs, and it reads both again before acting on a decision other than `wait` (a review posted on the head meanwhile → `skip`); still active past 70 minutes → `revisao-humano` with C8's comment, decided no later than 70.5 minutes in; the CLI reads the `implementador` runs in one request a pass, so 70 minutes of waiting stay under the `GITHUB_TOKEN`'s hourly limit (appended after Verifier finding 3)
+Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > re-reads every 30 seconds and reviews once the implementador ends
+Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > reads only the PR and the implementador runs while it waits
+Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > reads reviews again before acting
+Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > applies revisao-humano when the implementador still runs after 70 minutes
+
+**C30** - The agent can read the-judge, `AGENTS.md` and the plan copied to `$RUNNER_TEMP/revisor` and write `findings.json` there: its `claude_args` carry `--add-dir ${{ runner.temp }}/revisor` (AC 4, AC 8; appended after Verifier finding 4)
+Proof: run unit | ✓ tests/revisor-workflow.test.ts > revisor.yml > lets the agent read and write its files in the runner temp folder
+
+**C31** - A review round of the `implementador` that ends `success` with the PR head unchanged applies `revisao-humano` and comments exactly `A rodada de revisão terminou sem commit novo. Precisa de revisão humana.`; one that pushed a commit does nothing; the round job passes the head read before the agent to the step after it as `HEAD_BEFORE` (AC 10, AC 12 - the loop never stalls without a label; appended after Verifier finding 5, settled by the owner)
+Proof: run unit | ✓ tests/implementador.test.ts > afterRound > labels the PR when a review round ends with no new commit
+Proof: run unit | ✓ tests/implementador.test.ts > afterRound > does nothing when a review round pushed a commit
+Proof: run unit | ✓ tests/revisor-workflow.test.ts > implementador.yml > passes the PR head before a review round to the step after it
+
 ## Coverage
 
 | Set (size) | Member -> proof | Unproven |
@@ -165,7 +179,8 @@ Proof: run github | PASS C28 revisor is active on develop and ran from workflow_
 | after-review table, AC 10-16 (6) | `COMMENT` review 1 C12 · `REQUEST_CHANGES` review 2 C12 · not `APPROVE` review 3 C14 · `APPROVE` C15 · mode `comentário` C18 · cap of 3 C16 | - |
 | review states counted, AC 11 (4) | `APPROVED` C13 · `CHANGES_REQUESTED` C13 · `COMMENTED` C13 · `DISMISSED` C13 | - |
 | plan citation, AC 4 (5) | one path C4 · same path twice C4 · two paths C4 · no path C4 · missing on `develop` C4 | - |
-| agent attempt outcomes, AC 8 (6) | `success` with valid findings C10 C26 · `failure` C10 · `cancelled` C10 · 30 min C10 · missing or invalid findings C10 · gate refused C10 | - |
+| agent attempt outcomes, AC 8 (7) | `success` with valid findings C10 C26 · `success` at 30 min C10 · `failure` C10 · `cancelled` C10 · 30 min C10 · missing or invalid findings C10 · gate refused C10 | - |
+| review round outcomes (3) | pushed a commit C31 · no new commit C31 · failed or timed out existing - `afterRound` C22 of f0-implementador | - |
 | `implementador` run titles, AC 5 (3) | issue title C7 · `rodada de revisão no PR #<n>` C7 · `rodada de CI em <branch>` C7 | - |
 | jobs of `revisor.yml` (3) | `decisao` C19 C22 · `revisao` C24 C9 · `publicacao` C10 C24 | - |
 | `POST .../implementador.yml/dispatches` statuses (2) | `204` accepted C12 · any other refused C12 | - |
@@ -179,18 +194,18 @@ Proof: run github | PASS C28 revisor is active on develop and ran from workflow_
 ## Swept
 
 - validation: C4 - the plan pointer; C10 - findings JSON, verdict token and the-judge's gate; C21 - no event text interpolated into a shell
-- failure modes: C10 - agent failure, timeout, missing findings, refused gate; C8 - the wait runs out; C12 - a dispatch other than `204` fails the job
+- failure modes: C10 - agent failure, timeout, missing findings, refused gate; C8 C29 - the wait runs out; C12 - a dispatch other than `204` fails the job; C31 - a review round with no commit
 - idempotency: C3 - one review per head; C1 C25 - two events of the same commit post one review
 - authorization: C19 - forks, other bases and other authors; C24 - the agent's token is read-only, only `publicacao` writes
 - concurrency: C25 - one Revisor run per PR at a time, none dropped; C7 - waits for the Implementador on the PR; C20 - the head moved during the review
 - data lifecycle: n/a - no application data; the loop's state is what GitHub records (D4)
-- dependency failure: C10 - the Claude API or the agent failing ends in the handoff comment; C12 - a refused dispatch
+- dependency failure: C10 - the Claude API or the agent failing ends in the handoff comment; C12 - a refused dispatch; C29 - the GitHub API rate limit during the wait
 - state transitions: C1 C12 C14 C15 C16 C18 - the PR state diagram's edges; C8 C10 - `PrecisaHumano`
 - observability: C27 - every decision logged; C10 - the run link in the handoff comment
 
 ## Handoff
 
-- **Settled mid-build:** none
-- **Dispatched:** none
+- **Settled mid-build:** go-ahead to push `feature/f0-revisor` and open its PR into `develop` after the Verifier's findings are closed; the merge stays with the owner - user: "Push e PR (Recommended)". A review round that ends with success and no new commit on the PR comments `A rodada de revisão terminou sem commit novo. Precisa de revisão humana.` and applies `revisao-humano` (Verifier finding 5) - user: "revisao-humano (Recommended)"
+- **Dispatched:** Verifier at `4184221` (range `9de3eeb..4184221`, `proofs.md` 67 pass 5 fail - the live C23 and C28 only) - returned (FAIL, 7 findings)
 - **Boundary:** C1-C10, C12-C22, C24-C27 closed at `b959727` (unit proofs green); C11 passes live (the owner already turned on `can_approve_pull_request_reviews`); C23 and C28 wait for the merge into `develop` and the first `claude[bot]` PR after it
 - **Abandoned:** posting with the-judge's `post_review.py` from the agent: it calls `gh api user`, a user-token route, and an agent holding a writing token could post more than one review; the agent's token is read-only and `publicacao` posts. C24 wording fixed while building: `decisao` keeps `issues: write` for C8's 70-minute handoff
