@@ -65,7 +65,7 @@ Proof: `pnpm gates`
 ## Handoff
 
 - **Settled mid-build:** none
-- **Dispatched:** none
-- **Boundary:** C1-C7
+- **Dispatched:** Verifier at `d7f95c1` - returned (PASS)
+- **Boundary:** C1-C7 closed at `d7f95c1`
 - **Abandoned:** none
 - **Walked:** n/a - no screen
