@@ -201,7 +201,7 @@ Itens que precisam de alguém antes de a fundação ir ao ar. O dono de todos é
 
 | Item | Situação | Bloqueia | Onde |
 |---|---|---|---|
-| Se cada ambiente de um mesmo projeto Railway acompanha uma branch diferente | Não verificado: a página de autodeploy lida só fala de branch por serviço | Go-live de Railway | [Railway](#railway) |
+| Se cada ambiente de um mesmo projeto Railway acompanha uma branch diferente | Verificado em 06/12/2026 (Railway Docs, "Isolate staging and production", via Context7): cada serviço em cada ambiente tem a própria branch de gatilho; um projeto basta (AD-021) | Nada | [Railway](#railway) |
 | Se o `GITHUB_TOKEN` pode aprovar PRs com a configuração do repositório | Não verificado; a regra do autor que não aprova o próprio PR também é citada de memória | Nada: um default assumido cobre os dois casos | D2 |
 
 ## Fatias
