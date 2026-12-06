@@ -13,6 +13,7 @@ import {
   afterIssueRun,
   afterRound,
   agentBranch,
+  runUrl as buildRunUrl,
   type CiRun,
   decideCiRound,
   decideEntry,
@@ -21,7 +22,9 @@ import {
   issuePrompt,
   type PullRequest,
   type Review,
+  roundMarker,
   roundPrompt,
+  roundsDone,
 } from "./implementador-lib.ts";
 
 const env = (name: string): string => {
@@ -32,7 +35,11 @@ const env = (name: string): string => {
 
 const repo = env("GITHUB_REPOSITORY");
 const api = process.env.GITHUB_API_URL ?? "https://api.github.com";
-const runUrl = `${process.env.GITHUB_SERVER_URL ?? "https://github.com"}/${repo}/actions/runs/${env("GITHUB_RUN_ID")}`;
+const runUrl = buildRunUrl(
+  process.env.GITHUB_SERVER_URL ?? "https://github.com",
+  repo,
+  env("GITHUB_RUN_ID"),
+);
 const event = JSON.parse(readFileSync(env("GITHUB_EVENT_PATH"), "utf8"));
 
 // biome-ignore lint/suspicious/noExplicitAny: JSON da API REST do GitHub, lido campo a campo
@@ -117,6 +124,7 @@ async function pullRequest(number: number): Promise<PullRequest | null> {
     headRef: pr.head.ref,
     headSha: pr.head.sha,
     labels: pr.labels.map((l: Json) => l.name),
+    createdAt: pr.created_at,
     commits: commits.map((c) => ({
       sha: c.sha,
       author: c.author?.login ?? null,
@@ -132,7 +140,25 @@ const toRun = (r: Json): CiRun => ({
   status: r.status,
   conclusion: r.conclusion,
   updatedAt: r.updated_at,
+  createdAt: r.created_at,
+  prNumbers: (r.pull_requests ?? []).map((p: Json) => p.number),
 });
+
+/** Uma execução de `issues` do implementador para a issue da branch `feature/issue-<N>` ainda roda. */
+async function issueRunActive(headRef: string): Promise<boolean> {
+  const match = /^feature\/issue-(\d+)$/.exec(headRef);
+  if (!match) return false;
+  const issue = await get(`/repos/${repo}/issues/${match[1]}`);
+  if (!issue) return false;
+  for (const status of ["queued", "in_progress", "waiting", "pending"]) {
+    const runs = await getAll(
+      `/repos/${repo}/actions/workflows/implementador.yml/runs?event=issues&status=${status}`,
+      "workflow_runs",
+    );
+    if (runs.some((r) => r.display_title === issue.title)) return true;
+  }
+  return false;
+}
 
 async function entrada(): Promise<void> {
   const issue = event.issue;
@@ -195,7 +221,7 @@ async function depoisDaIssue(): Promise<void> {
 }
 
 const WAIT_MS = 30_000;
-const WAIT_LIMIT_MS = 40 * 60_000;
+const WAIT_LIMIT_MS = 70 * 60_000;
 
 async function rodadaDeCi(): Promise<void> {
   const eventRun = toRun(event.workflow_run);
@@ -226,14 +252,19 @@ async function rodadaDeCi(): Promise<void> {
         "workflow_runs",
       )
     ).map(toRun);
-    const decision = decideCiRound({ pr, eventRun, runs });
+    const comments = (
+      await getAll(`/repos/${repo}/issues/${pr.number}/comments`)
+    ).map((c) => ({ user: c.user?.login ?? "", body: c.body ?? "" }));
+    const decision = decideCiRound({
+      pr,
+      eventRun,
+      runs,
+      roundsDone: roundsDone(comments),
+      issueRunActive: await issueRunActive(pr.headRef),
+      waitedOut: Date.now() > deadline,
+    });
     say(decision.action, decision.reason);
     if (decision.action === "wait") {
-      if (Date.now() > deadline) {
-        say("skip", "os checks não terminaram em 40 minutos");
-        output({ action: "skip" });
-        return;
-      }
       await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
       continue;
     }
@@ -266,6 +297,7 @@ async function rodadaDeCi(): Promise<void> {
     output({
       action: "round",
       pr: String(pr.number),
+      sha: decision.sha,
       branch: pr.headRef,
       prompt: roundPrompt({
         kind: "ci",
@@ -328,6 +360,15 @@ async function rodadaDeRevisao(): Promise<void> {
   });
 }
 
+/** O marcador de uma rodada de CI, logo antes do agente; numa rodada de revisão não há SHA. */
+async function marcaRodada(): Promise<void> {
+  const sha = process.env.SHA ?? "";
+  if (!sha) return;
+  const pr = Number(env("PR"));
+  await comment(pr, roundMarker(sha));
+  say("marcador", roundMarker(sha));
+}
+
 async function depoisDaRodada(): Promise<void> {
   const pr = Number(env("PR"));
   const result = afterRound({ agentOutcome: env("AGENT_OUTCOME"), runUrl });
@@ -347,6 +388,7 @@ const commands: Record<string, () => Promise<void>> = {
     process.env.GITHUB_EVENT_NAME === "workflow_dispatch"
       ? rodadaDeRevisao()
       : rodadaDeCi(),
+  "marca-rodada": marcaRodada,
   "depois-da-rodada": depoisDaRodada,
 };
 

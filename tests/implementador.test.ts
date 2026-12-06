@@ -14,7 +14,11 @@ import {
   LOOP_CLOSED,
   type PullRequest,
   planPaths,
+  roundMarker,
   roundPrompt,
+  roundsDone,
+  runUrl,
+  WAIT_EXPIRED,
 } from "../scripts/implementador-lib.ts";
 
 const PLAN = ".specs/features/f2-conta/plan.md";
@@ -38,6 +42,29 @@ describe("isApproved", () => {
         '**Approved**: <written when the user approves - YYYY-MM-DD - user: "their words">',
       ),
     ).toBe(false);
+  });
+
+  it("judges only the first Approved line", () => {
+    const quoted = [
+      "# F2",
+      "",
+      "**Approved**: pending",
+      "",
+      "```markdown",
+      '**Approved**: 2026-12-04 - user: "x"',
+      "```",
+    ].join("\n");
+    expect(isApproved(quoted)).toBe(false);
+    const real = [
+      "# F2",
+      "",
+      '**Approved**: 2026-12-04 - user: "ok"',
+      "",
+      "```markdown",
+      "**Approved**: pending",
+      "```",
+    ].join("\n");
+    expect(isApproved(real)).toBe(true);
   });
 
   it("finds the approval line among other lines with CRLF endings", () => {
@@ -307,6 +334,7 @@ function pull(overrides: Partial<PullRequest> = {}): PullRequest {
     headSha: "A",
     labels: [],
     commits: [{ sha: "A", author: "claude[bot]" }],
+    createdAt: "2026-12-06T09:00:00Z",
     ...overrides,
   };
 }
@@ -343,6 +371,55 @@ describe("failureCount", () => {
       run("commits", "A", "success", 1),
     ];
     expect(failureCount(shas("A"), runs)).toBe(0);
+  });
+
+  it("counts red heads a force-push removed from the PR", () => {
+    const history = ["A", "B", "C"].map((sha, i) => ({
+      ...run("gates", sha, "failure", 50 + i),
+      prNumbers: [31],
+    }));
+    const elsewhere = { ...run("gates", "Y", "failure", 49), prNumbers: [7] };
+    const d = { ...run("gates", "D", "failure", 54), prNumbers: [31] };
+    const runs = [...history, elsewhere, d];
+    expect(
+      failureCount(shas("D"), runs, {
+        number: 31,
+        createdAt: "2026-12-06T09:00:00Z",
+      }),
+    ).toBe(4);
+    const decision = decideCiRound({
+      pr: pull({ headSha: "D", commits: shas("D") }),
+      eventRun: d,
+      runs: [
+        ...runs,
+        { ...run("commits", "D", "success", 53), prNumbers: [31] },
+      ],
+    });
+    expect(decision).toMatchObject({
+      action: "revisao-humano",
+      comment: LOOP_CLOSED,
+    });
+  });
+
+  it("ignores red runs of an earlier PR on the same branch", () => {
+    const old = ["A", "B", "C"].map((sha, i) => ({
+      ...run("gates", sha, "failure", 10 + i),
+      createdAt: "2026-12-05T10:00:00Z",
+      prNumbers: [31],
+    }));
+    const e = {
+      ...run("gates", "E", "failure", 30),
+      createdAt: "2026-12-06T10:30:00Z",
+      prNumbers: [31],
+    };
+    const pr = { number: 31, createdAt: "2026-12-06T09:00:00Z" };
+    expect(failureCount(shas("E"), [...old, e], pr)).toBe(1);
+    const decision = decideCiRound({
+      pr: pull({ headSha: "E", commits: shas("E") }),
+      eventRun: e,
+      runs: [...old, e, run("commits", "E", "success", 29)],
+    });
+    expect(decision.action).toBe("round");
   });
 
   it("counts only runs triggered by pull_request", () => {
@@ -443,6 +520,84 @@ describe("decideCiRound", () => {
     );
   });
 
+  it("runs no second round for a commit whose round already ran", () => {
+    const gates = run("gates", "A", "failure", 60);
+    const runs = [gates, run("commits", "A", "success", 59)];
+    expect(decideCiRound({ pr: pull(), eventRun: gates, runs }).action).toBe(
+      "round",
+    );
+    const rerun = { ...gates, updatedAt: "2026-12-06T11:20:00Z" };
+    expect(
+      decideCiRound({
+        pr: pull(),
+        eventRun: rerun,
+        runs: [rerun, runs[1]],
+        roundsDone: ["A"],
+      }).action,
+    ).toBe("skip");
+    const reopened = [
+      run("gates", "A", "failure", 70),
+      run("commits", "A", "failure", 71),
+    ];
+    expect(
+      decideCiRound({
+        pr: pull(),
+        eventRun: reopened[1],
+        runs: [...runs, ...reopened],
+        roundsDone: ["A"],
+      }).action,
+    ).toBe("skip");
+  });
+
+  it("carries the marker of the commit on a round", () => {
+    const gates = run("gates", "A", "failure", 66);
+    const decision = decideCiRound({
+      pr: pull(),
+      eventRun: gates,
+      runs: [gates, run("commits", "A", "success", 65)],
+    });
+    expect(decision).toMatchObject({
+      action: "round",
+      marker: "Rodada de CI em A.",
+    });
+    expect(
+      roundsDone([{ user: "github-actions[bot]", body: roundMarker("A") }]),
+    ).toEqual(["A"]);
+  });
+
+  it("waits while the issue agent still runs on the PR branch", () => {
+    const gates = run("gates", "A", "failure", 62);
+    const runs = [gates, run("commits", "A", "success", 61)];
+    expect(
+      decideCiRound({ pr: pull(), eventRun: gates, runs, issueRunActive: true })
+        .action,
+    ).toBe("wait");
+  });
+
+  it("applies revisao-humano when the wait runs out", () => {
+    const gates = run("gates", "A", "failure", 64);
+    const running = run("commits", "A", null, 63);
+    for (const input of [
+      { runs: [gates, running], issueRunActive: false },
+      {
+        runs: [gates, run("commits", "A", "success", 63)],
+        issueRunActive: true,
+      },
+    ]) {
+      const decision = decideCiRound({
+        pr: pull(),
+        eventRun: gates,
+        waitedOut: true,
+        ...input,
+      });
+      expect(decision).toMatchObject({
+        action: "revisao-humano",
+        comment: WAIT_EXPIRED,
+      });
+    }
+    expect(WAIT_EXPIRED).toMatch(/revisão humana/);
+  });
+
   it("runs no round for A once the head moved to B", () => {
     const gates = run("gates", "A", "failure", 30);
     const commits = run("commits", "A", "failure", 29);
@@ -534,6 +689,26 @@ describe("decideCiRound", () => {
     });
     expect(decision.action).toBe("skip");
     expect(decision).not.toHaveProperty("comment");
+  });
+});
+
+describe("roundsDone", () => {
+  it("reads round markers only from github-actions[bot] comments", () => {
+    const done = roundsDone([
+      { user: "github-actions[bot]", body: "Rodada de CI em abc123." },
+      { user: "cdpfernando", body: "Rodada de CI em def456." },
+      { user: "github-actions[bot]", body: "PR aberto por claude[bot]" },
+      { user: "github-actions[bot]", body: "Rodada de CI em fff999." },
+    ]);
+    expect(done).toEqual(["abc123", "fff999"]);
+  });
+});
+
+describe("runUrl", () => {
+  it("builds the link of the workflow run", () => {
+    expect(runUrl("https://github.com", "cdpfernando/leafen", "42")).toBe(
+      "https://github.com/cdpfernando/leafen/actions/runs/42",
+    );
   });
 });
 
@@ -630,6 +805,21 @@ describe("roundPrompt", () => {
     expect(prompt).toContain("git push origin feature/issue-20");
     expect(prompt).toContain("--add-label revisao-humano");
     expect(prompt).toMatch(/Não abra outro PR/);
+  });
+
+  it("tells the round agent not to rewrite the branch", () => {
+    for (const prompt of [
+      roundPrompt({ kind: "ci", pr: 31, branch: "feature/issue-20", logs: [] }),
+      roundPrompt({
+        kind: "review",
+        pr: 31,
+        branch: "feature/issue-20",
+        review: { id: 1, body: "x", comments: [] },
+      }),
+    ]) {
+      expect(prompt).toMatch(/Não use force-push nem rebase/);
+      expect(prompt).not.toMatch(/--force/);
+    }
   });
 
   it("carries the review body and every inline comment", () => {

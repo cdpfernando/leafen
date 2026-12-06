@@ -5,7 +5,7 @@ Run unit: `pnpm exec vitest run --reporter=verbose`
 Run github: `python .specs/features/f0-implementador/verify_implementador.py github`
 Plan: `.specs/features/f0-implementador/plan.md`
 
-29 checks in 4 slices · 6 one-way doors · 2 open, of which 2 block go-live (app + secret, the proof plan)
+35 checks in 4 slices · 6 one-way doors · 2 open, of which 2 block go-live (app + secret, the proof plan)
 
 The rules live in `scripts/implementador-lib.ts` (pure, no I/O) and are proven by
 `tests/implementador.test.ts`; `scripts/implementador.ts` is the thin CLI the workflow calls, which
@@ -133,7 +133,7 @@ Proof: run unit | ✓ tests/implementador.test.ts > roundPrompt > points the age
 Proof: run unit | ✓ tests/implementador.test.ts > afterRound > labels the PR and links the run when the agent failed or timed out
 Proof: run unit | ✓ tests/implementador.test.ts > afterRound > does nothing when the agent succeeded
 
-**C23** - Rounds are serialized per PR: the round job's `concurrency.group` is keyed on the PR number for both `workflow_run` and `workflow_dispatch`, with `cancel-in-progress: false`, and the decision runs inside that job (AC 25)
+**C23** - Rounds are serialized per PR and none is dropped: the round job's `concurrency.group` is exactly `implementador-pr-${{ inputs.pr || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch }}`, with `cancel-in-progress: false` and `queue: max`, and the decision runs inside that job (AC 25; group and queue tightened after Verifier findings 1, 5 and 6c)
 Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml > queues rounds per PR without cancelling
 
 **C24** - `gates.yml` declares `name: gates` and `commits.yml` declares `name: commits`; on `develop`, `implementador` ran from `workflow_run` for the proof PR's head commit (AC 27, door 6)
@@ -165,6 +165,29 @@ Proof: `pnpm gates`
 
 **C29** - Only the round agent step sets `allowed_bots: "claude[bot]"`: on `workflow_run` the action checks the actor of the upstream CI run, which on the agent's PR is `claude[bot]`, and refuses bots by default; the issue agent step has no `allowed_bots` (AC 16, door 1; appended while building - found in the action's `docs/security.md`, read via Context7 on 06/12/2026)
 Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml > lets only the round agent act on runs started by claude[bot]
+
+**C30** - A round runs once per commit even when its checks run again: in a step of its own right before the agent, after the decision has written its outputs, the round job comments on the PR the marker `Rodada de CI em <sha>.` (a failed post skips the agent and the after step labels the PR); a failure event for a head whose marker exists in a `github-actions[bot]` comment (a re-run of the failed check, or the PR closed and reopened) → `skip`; the same marker text in a comment by anyone else is ignored (AC 17, AD-016; appended after Verifier finding 2)
+Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > runs no second round for a commit whose round already ran
+Proof: run unit | ✓ tests/implementador.test.ts > roundsDone > reads round markers only from github-actions[bot] comments
+Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > carries the marker of the commit on a round
+Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml > marks the round on the PR right before the round agent
+
+**C31** - The failure count also counts red heads a force-push removed from the PR (runs whose `pull_requests` include the PR): A, B, C red, the PR rewritten to D alone and D red → count 4, `revisao-humano`; the round prompt forbids force-push and rebase; runs created before the PR (an earlier PR of a reused `feature/issue-<N>` branch) count nothing (AC 17, AC 18, AC 10; appended after Verifier finding 3, narrowed after the round-2 finding 2)
+Proof: run unit | ✓ tests/implementador.test.ts > failureCount > counts red heads a force-push removed from the PR
+Proof: run unit | ✓ tests/implementador.test.ts > roundPrompt > tells the round agent not to rewrite the branch
+Proof: run unit | ✓ tests/implementador.test.ts > failureCount > ignores red runs of an earlier PR on the same branch
+
+**C32** - While an `implementador` run from `issues` for the PR's issue is still in progress, a CI failure on the PR → `wait`, so the issue agent and a round agent never work on `feature/issue-<N>` at once (AC 25; appended after Verifier finding 4)
+Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > waits while the issue agent still runs on the PR branch
+
+**C33** - When the round decision has waited its limit and a check or the issue run is still not done, the decision is `revisao-humano` with a comment saying so, never a silent skip (AC 16; appended after Verifier finding 6a)
+Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > applies revisao-humano when the wait runs out
+
+**C34** - The run URL in every `revisao-humano` comment is `<server>/<owner>/<repo>/actions/runs/<id>`: `https://github.com`, `cdpfernando/leafen`, `42` → `https://github.com/cdpfernando/leafen/actions/runs/42` (AC 11, AC 22; appended after Verifier finding 6b)
+Proof: run unit | ✓ tests/implementador.test.ts > runUrl > builds the link of the workflow run
+
+**C35** - Only the first line of the plan that starts with `**Approved**:` decides: `**Approved**: pending` followed later by an approved line inside a fenced example → refused (AC 2; appended after Verifier finding 7)
+Proof: run unit | ✓ tests/implementador.test.ts > isApproved > judges only the first Approved line
 
 ## Coverage
 
@@ -206,6 +229,6 @@ Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml >
 ## Handoff
 
 - **Settled mid-build:** go-ahead for GitHub: push `feature/f0-implementador`, open its PR into `develop`, after the owner's merge create the proof issue citing `.specs/features/f0-saude/plan.md`, apply `ia` with the owner's `gh`, and dispatch a round with a foreign `review_id`; merges stay with the owner - user: "Tudo (Recommended)". Claude GitHub app is installed on the repository - user: "Sim, instalado"
-- **Dispatched:** none
-- **Boundary:** -
-- **Abandoned:** -
+- **Dispatched:** Verifier at `01c1218` (range `b67a24b..01c1218`, `proofs.md` 85 pass 0 fail) - returned (FAIL, 7 findings); all 7 closed at `d7d1f97` with C30-C35 appended and C23 tightened; same Verifier resumed at `584be49` for C30-C35 - returned (7 fixes confirmed, 3 new findings); the 3 closed at `ccad141`. No third Verifier round
+- **Boundary:** C1-C35 closed. Slice merged in #14 (`78273d2`); proof issue #15 → PR #16 by `claude[bot]` merged (`ce4f880`). Verifier findings (7 + 3) closed at `d7d1f97` and `ccad141` on `feature/f0-implementador-verificacao`; at `c1d82ac`: 96 proofs pass, 0 fail, `validate_verification.py` 0 errors. Lessons L-010-L-018 recorded (round-2 finding 2 folds into L-012). The fixes reach the live loop only when this branch is merged into `develop` - go-ahead to push `feature/f0-implementador-verificacao` and open its PR into `develop`; merge stays with the owner - user: "pode"
+- **Abandoned:** diagnosing through the app (OIDC) on a branch: the action refuses the app token when the workflow differs from `develop` ("must exist and have identical content to the version on the repository's default branch"), so the diagnostic used `github_token` instead

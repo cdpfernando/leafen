@@ -98,13 +98,15 @@ describe("implementador.yml", () => {
   });
 
   it("queues rounds per PR without cancelling", () => {
-    const group = roundJob.concurrency?.group ?? "";
-    expect(group).toMatch(/^implementador-pr-\$\{\{ .+ \}\}$/);
-    expect(group).toContain("inputs.pr");
-    expect(group).toContain(
-      "github.event.workflow_run.pull_requests[0].number",
-    );
-    expect(roundJob.concurrency?.["cancel-in-progress"]).toBe(false);
+    expect(roundJob.concurrency).toEqual({
+      group:
+        "implementador-pr-" +
+        expr(
+          "inputs.pr || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch",
+        ),
+      "cancel-in-progress": false,
+      queue: "max",
+    });
     const decide = indexOf(roundJob, (s) => s.id === "rodada");
     expect(decide).toBeLessThan(
       indexOf(roundJob, (s) => s.uses?.startsWith("anthropics/") ?? false),
@@ -126,6 +128,23 @@ describe("implementador.yml", () => {
       expect(w).not.toHaveProperty("anthropic_api_key");
       expect(job.permissions?.["id-token"]).toBe("write");
     }
+  });
+
+  it("marks the round on the PR right before the round agent", () => {
+    const mark = indexOf(roundJob, (s) =>
+      /implementador\.ts" marca-rodada$/m.test(s.run ?? ""),
+    );
+    const agent = indexOf(
+      roundJob,
+      (s) => s.uses?.startsWith("anthropics/") ?? false,
+    );
+    expect(mark).toBe(agent - 1);
+    const step = roundJob.steps[mark];
+    expect(step.if).toBe("steps.rodada.outputs.action == 'round'");
+    expect(step.env?.PR).toBe(expr("steps.rodada.outputs.pr"));
+    expect(step.env?.SHA).toBe(expr("steps.rodada.outputs.sha"));
+    const decide = indexOf(roundJob, (s) => s.id === "rodada");
+    expect(decide).toBeLessThan(mark);
   });
 
   it("lets only the round agent act on runs started by claude[bot]", () => {
