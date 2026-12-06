@@ -159,8 +159,15 @@ def github():
     @proving("C12", "the PR was merged into develop and closed the issue")
     def _():
         state = gh_api(f"repos/{REPO}/issues/{number}")
-        closed = [e for e in paged(f"repos/{REPO}/issues/{number}/events") if e["event"] == "closed"]
-        by_merge = any(e.get("commit_id") == pr["merge_commit_sha"] for e in closed)
+        # The REST close event of an issue closed by a PR merge has no commit_id; GraphQL names
+        # the closer.
+        query = ("query($n:Int!){repository(owner:\"%s\",name:\"%s\"){issue(number:$n){timelineItems("
+                 "itemTypes:[CLOSED_EVENT],last:10){nodes{... on ClosedEvent{closer{... on PullRequest"
+                 "{number}}}}}}}}") % tuple(REPO.split("/"))
+        result = subprocess.run(["gh", "api", "graphql", "-f", f"query={query}", "-F", f"n={number}"],
+                                capture_output=True, text=True, encoding="utf-8", check=True)
+        nodes = json.loads(result.stdout)["data"]["repository"]["issue"]["timelineItems"]["nodes"]
+        by_merge = any((n.get("closer") or {}).get("number") == pr["number"] for n in nodes)
         ok = pr["merged_at"] is not None and pr["base"]["ref"] == "develop" and state["state"] == "closed" and by_merge
         return ok, f"merged_at {pr['merged_at']}, issue {state['state']}, closed by merge {by_merge}"
 
