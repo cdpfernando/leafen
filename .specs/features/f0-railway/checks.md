@@ -4,15 +4,15 @@ Build: `pnpm exec biome ci`; `pnpm exec tsc --noEmit`
 Run railway: `python .specs/features/f0-railway/verify_railway.py railway`
 Plan: `.specs/features/f0-railway/plan.md`
 
-18 checks in 6 slices · 6 one-way doors (3 and 3a superseded by 3b) · 2 open, both resolved during the build (Railway access granted; `develop` → `master` merged in #22)
+17 checks in 6 slices (C15 dropped by the owner) · 6 one-way doors (3 and 3a superseded by 3b) · 2 open, both resolved during the build (Railway access granted; `develop` → `master` merged in #22)
 
 Nothing of the Railway configuration lives in the repository (AD-026): it is in the service of each
 environment and is read live:
 `verify_railway.py railway` reads the project through the Railway CLI (`--json`, the owner's login
 on this machine), the domains over HTTPS and the repository through `gh`, and prints
-`PASS Cn <claim>` or `FAIL Cn <claim>`. Two claims need their own run, because each changes or
-waits on the live project: `healthcheck` creates a throwaway environment, breaks its
-`/api/saude` and deletes it; `sono` waits 15 minutes without a request. The live claims pass only
+`PASS Cn <claim>` or `FAIL Cn <claim>`. One claim needs its own run, because it changes the live project: `healthcheck` creates a
+throwaway environment, breaks its `/api/saude` and deletes it. `sono` (15 minutes without a
+request) stays in the script but proves no check: the owner dropped C15. The live claims pass only
 after this slice's PR is merged into `develop` (C3-C6) and after the owner merges `develop` into
 `master` (C12, C13).
 
@@ -79,9 +79,6 @@ Proof: run railway | PASS C13 homologacao has no deployment of the master head
 Proof: run railway | PASS C14 homologacao sleeps when idle with Next telemetry off
 Proof: run railway | PASS C14 producao sleeps when idle with Next telemetry off
 
-**C15** - After 15 minutes with no request from the proof to either domain, the active deployment of `homologacao` and of `producao` has status `SLEEPING`; then `GET /api/saude` on each domain answers `200` `{"status":"ok"}` in at most 60 s, the time printed, and the deployment is no longer `SLEEPING` (AC 13, AC 14)
-Proof: `python .specs/features/f0-railway/verify_railway.py sono`
-
 ### S5 - nenhuma credencial do Railway no repositório
 
 **C16** - `gh secret list` and `gh variable list` for `cdpfernando/leafen` list no name containing `RAILWAY`; `git grep` over the tracked files finds no `RAILWAY_TOKEN` or `RAILWAY_API_TOKEN` assignment and no tracked `.railway/` path; no workflow under `.github/workflows/`, parsed as YAML, has a step whose `run:` invokes the `railway` CLI or whose `uses:` names a Railway action (AC 15; reworded mid-build, see Settled)
@@ -100,15 +97,15 @@ Proof: run railway | PASS C18 implementador and revisor on the develop head ran 
 
 | Set (size) | Member -> proof | Unproven |
 | --- | --- | --- |
-| environments (2) | `homologacao` C1 C2 C3 C7 C9 C14 C15 · `producao` C1 C2 C7 C9 C12 C14 C15 | - |
+| environments (2) | `homologacao` C1 C2 C3 C7 C9 C14 · `producao` C1 C2 C7 C9 C12 C14 | - |
 | environment → branch (2) | `homologacao`←`develop` C2 · `producao`←`master` C2 | - |
 | Wait for CI conclusions, AC 3 and AC 5 (4) | `success` C3 C12 · `skipped` C3 C18 · `neutral` C3 C12 · `failure` C5 | - |
 | AC 5 example: push `gates` red after a stale merge (1) | C5, over every push `gates` failure in the history | - |
 | `GET https://leafen-homologacao.up.railway.app/...` statuses (2) | `200` on `/api/saude` C3 · `200` on `/` C6; `404` is Next's own, unchanged and covered by no claim of this slice | - |
 | `GET https://leafen.up.railway.app/...` statuses (2) | `200` on `/api/saude` C12 · `200` on `/` C12; `404` as above | - |
-| Landing doors (6) | 1 project, environments, trigger C1 C2 C17 · 2 domains C7 · 3 `railway.json`, superseded by 3b C8 · 3a its deadline, superseded by 3b C8 · 3b healthcheck in the service C8 C9 · 4 sleep C14 C15 | - |
+| Landing doors (6) | 1 project, environments, trigger C1 C2 C17 · 2 domains C7 · 3 `railway.json`, superseded by 3b C8 · 3a its deadline, superseded by 3b C8 · 3b healthcheck in the service C8 C9 · 4 sleep C14 | - |
 | healthcheck values per environment, AC 7 (2) | `homologacao` C8 C9 · `producao` C8 C9 | - |
-| deployment states drawn in the plan (8) | `WAITING` C2 · `SKIPPED` C5 · `BUILDING` C3 · `DEPLOYING` C3 · `SUCCESS` C3 C12 · `FAILED` C10 · `SLEEPING` C15 · `REMOVED` C10 | - |
+| deployment states drawn in the plan, minus `SLEEPING` whose proof the owner dropped (7) | `WAITING` C2 · `SKIPPED` C5 · `BUILDING` C3 · `DEPLOYING` C3 · `SUCCESS` C3 C12 · `FAILED` C10 · `REMOVED` C10 | - |
 | GitHub credentials surfaces (3) | Actions secrets C16 · Actions variables C16 · tracked files and workflows C16 | - |
 
 ## Swept
@@ -120,12 +117,12 @@ Proof: run railway | PASS C18 implementador and revisor on the develop head ran 
 - concurrency: existing - Railway's deploy queue per service and environment; the `gates` push concurrency never cancels (`.github/workflows/gates.yml`, AD-009), so a cancelled run cannot unblock or skip a deploy (Railway reads `cancelled` as blocking only with no other success)
 - data lifecycle: n/a - nothing stored; the throwaway environment of C10 is deleted by its proof
 - dependency failure: C10 (healthcheck failure), C5 (CI failure); a Railway outage is Railway's, out of scope with monitoring
-- state transitions: C3, C5, C10, C12, C15 - the deployment states of the plan's diagram
-- observability: n/a - monitoring and alerts are out of scope in the plan; the Railway deployment history is what C3-C15 read
+- state transitions: C3, C5, C10, C12 - the deployment states of the plan's diagram
+- observability: n/a - monitoring and alerts are out of scope in the plan; the Railway deployment history is what C3-C14 read
 
 ## Handoff
 
-- **Settled mid-build:** 2026-12-06 - o Railway ignorou o `railway.json` no deploy do #21 e recusa config as code em serviço novo; o healthcheck vai para o serviço pela API, o `railway.json` e `tests/railway.test.ts` saem, C8 passa a ler o serviço (AD-026, supersede AD-025) - user: "Healthcheck no serviço (Recommended)"; 2026-12-06 - C16 lê os workflows como YAML e exige que nenhum `run:` chame a CLI `railway` e nenhum `uses:` use uma action do Railway, em vez de proibir a palavra (um comentário de `gates.yml` cita a fatia) - user: "Ajustar o check (Recommended)"; 2026-12-06 - door 3 fica em `railway.json` apesar do aviso de descontinuação (válido até 2027-01-01), AD-025 - user: "Manter railway.json e registrar (Recommended)"; 2026-12-06 - atualizar a CLI do Railway e o dono libera o app GitHub do Railway - user: "Libero o app e atualizo a CLI (Recommended)"; 2026-12-06 - criar e configurar o projeto no Railway pela CLI, com os primeiros deploys de `develop` e `master` de hoje - user: "Pode criar e deployar (Recommended)"
+- **Settled mid-build:** 2026-12-06 - C15 (o sono medido: `SLEEPING` após 15 min e o acordar em até 60 s) sai dos checks; os critérios 13 e 14 ficam sem prova nesta fatia e C14 prova só a configuração - user: "nao vou esperar até as 21h31, pula esse check"; 2026-12-06 - o Railway ignorou o `railway.json` no deploy do #21 e recusa config as code em serviço novo; o healthcheck vai para o serviço pela API, o `railway.json` e `tests/railway.test.ts` saem, C8 passa a ler o serviço (AD-026, supersede AD-025) - user: "Healthcheck no serviço (Recommended)"; 2026-12-06 - C16 lê os workflows como YAML e exige que nenhum `run:` chame a CLI `railway` e nenhum `uses:` use uma action do Railway, em vez de proibir a palavra (um comentário de `gates.yml` cita a fatia) - user: "Ajustar o check (Recommended)"; 2026-12-06 - door 3 fica em `railway.json` apesar do aviso de descontinuação (válido até 2027-01-01), AD-025 - user: "Manter railway.json e registrar (Recommended)"; 2026-12-06 - atualizar a CLI do Railway e o dono libera o app GitHub do Railway - user: "Libero o app e atualizo a CLI (Recommended)"; 2026-12-06 - criar e configurar o projeto no Railway pela CLI, com os primeiros deploys de `develop` e `master` de hoje - user: "Pode criar e deployar (Recommended)"
 - **Dispatched:** none
 - **Boundary:** C8 green locally at `f4b77c6`. Railway (06/12/2026, CLI 5.77.2 via `railway api`): project `leafen` `f0701732-3611-4f29-8aee-8a04ef086b21`, service `leafen` `9b8ad332-803d-4bd8-9d0d-810190c1aabe` with source `cdpfernando/leafen`; `homologacao` `fb91ddd0-97f2-4241-8a6f-257f34122346` and `producao` `dfdfd2d5-43bd-48ca-bba4-826e94dd6437` (the default `production` was renamed, then deleted for having no service instance, and `producao` recreated as a duplicate of `homologacao`), both with `sleepApplication: true`, region `us-east4-eqdc4a`, `NEXT_TELEMETRY_DISABLED=1` and their domains `leafen-homologacao.up.railway.app` / `leafen.up.railway.app` (port 8080); `homologacao` deployed `7749d2d` (`develop`, #20) `SUCCESS` and answers `/api/saude` `200`; the first `producao` deployment of that `develop` commit was cancelled while building. Missing: the deployment triggers (branch + Wait for CI) - `deploymentTriggerCreate` answers "no one in the project has access to it" until the Railway GitHub app can see `cdpfernando/leafen`
 - **Abandoned:** `railway environment edit --service-config` (answers "No changes to apply" in CLI 4.62.0 and 5.77.2) - the settings went through `railway api` (GraphQL) and `railway service source connect`; `--branch` on `railway add` (absent in 4.62.0)

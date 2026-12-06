@@ -11,7 +11,8 @@ Prints one `PASS Cn <claim>` or `FAIL Cn <claim>` line per claim and exits 1 if 
                watches the deployment fail while the domain keeps answering, and deletes the
                environment (C10, about 12 minutes)
   sono         waits 15 minutes without a request to either domain, reads both deployments as
-               SLEEPING, then wakes each one with GET /api/saude (C15, about 17 minutes)
+               SLEEPING, then wakes each one with GET /api/saude (criteria 13 and 14; proves no
+               check since the owner dropped C15; about 17 minutes)
 
 Needs: the Railway CLI (5.x) logged in as the owner, an authenticated `gh`, and `git` with the
 `origin` remote. No Railway token is read or written by this script.
@@ -434,7 +435,13 @@ def check_healthcheck():
               f"{type(error).__name__}: {error}")
     finally:
         if env_id is not None:
-            run(["railway", "environment", "delete", THROWAWAY, "--yes", "--json"], check=False)
+            for attempt in range(8):
+                out = run(["railway", "environment", "delete", THROWAWAY, "--yes", "--json"],
+                          check=False)
+                if THROWAWAY not in environments():
+                    break
+                print(f"delete {THROWAWAY} attempt {attempt + 1}: {out.strip()[-200:]}", flush=True)
+                time.sleep(15)
         now = environments()
         claim("C10", "the throwaway environment is deleted and the project is back to two environments",
               sorted(now) == ["homologacao", "producao"], f"{sorted(now)}")

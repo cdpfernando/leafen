@@ -189,6 +189,7 @@ O deploy acontece sem que o GitHub guarde um token do Railway.
 | Quem configura o Railway | o builder, uma vez, pelo MCP ou pela CLI do Railway com o login do dono nesta máquina; nada no GitHub fala com o Railway | sem token no repositório público (critério 15); o Railway lê o GitHub pelo próprio app | n |
 | Réplicas | 1 por ambiente | app sem estado e sem carga; o Serverless já pressupõe poucas instâncias | n |
 | Start do Next | `next start` ouvindo o `PORT` que o Railway injeta; o builder confere se o Railpack já o faz ou se o serviço precisa de `startCommand` | a doc do Railway pede `--port $PORT` para o Next; é detalhe do diff, preso pelos critérios 3 e 10 | n |
+| Prova dos critérios 13 e 14 (sono medido) | nenhuma nesta fatia; o critério 12 (configuração do sono) segue provado, e `verify_railway.py sono` fica disponível para rodar à mão | user: "nao vou esperar até as 21h31, pula esse check" | y |
 | Prova do critério 9 | ambiente descartável do mesmo projeto, apagado ao fim, em vez de quebrar homologação | quebrar `develop` exigiria um PR com `/api/saude` vermelha mergeado, o que os gates impedem | n |
 
 **Open questions:**
