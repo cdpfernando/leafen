@@ -1,9 +1,9 @@
 # f0-implementador proofs
 
-**HEAD**: 01c1218
+**HEAD**: 589db39
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 85 pass, 0 fail
+**Result**: 96 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -90,6 +90,17 @@
 | C28 | `run unit / ✓ tests/implementador-workflow.test.ts > implementador.yml > interpolates no event text or input in` | pass |
 | C28 | `pnpm gates` | pass |
 | C29 | `run unit / ✓ tests/implementador-workflow.test.ts > implementador.yml > lets only the round agent act on runs ` | pass |
+| C30 | `run unit / ✓ tests/implementador.test.ts > decideCiRound > runs no second round for a commit whose round alrea` | pass |
+| C30 | `run unit / ✓ tests/implementador.test.ts > roundsDone > reads round markers only from github-actions[bot] comm` | pass |
+| C30 | `run unit / ✓ tests/implementador.test.ts > decideCiRound > carries the marker of the commit on a round` | pass |
+| C30 | `run unit / ✓ tests/implementador-workflow.test.ts > implementador.yml > marks the round on the PR right before` | pass |
+| C31 | `run unit / ✓ tests/implementador.test.ts > failureCount > counts red heads a force-push removed from the PR` | pass |
+| C31 | `run unit / ✓ tests/implementador.test.ts > roundPrompt > tells the round agent not to rewrite the branch` | pass |
+| C31 | `run unit / ✓ tests/implementador.test.ts > failureCount > ignores red runs of an earlier PR on the same branch` | pass |
+| C32 | `run unit / ✓ tests/implementador.test.ts > decideCiRound > waits while the issue agent still runs on the PR br` | pass |
+| C33 | `run unit / ✓ tests/implementador.test.ts > decideCiRound > applies revisao-humano when the wait runs out` | pass |
+| C34 | `run unit / ✓ tests/implementador.test.ts > runUrl > builds the link of the workflow run` | pass |
+| C35 | `run unit / ✓ tests/implementador.test.ts > isApproved > judges only the first Approved line` | pass |
 | Build | `pnpm exec biome ci` | pass |
 | Build | `pnpm exec tsc --noEmit` | pass |
 
@@ -102,17 +113,17 @@
  ✓ tests/config.test.ts > playwright.config > has one chromium project 360 px wide 1ms
  ✓ tests/config.test.ts > commitlint.config > extends @commitlint/config-conventional 1ms
  ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off 0ms
- ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 194ms
- ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 267ms
- ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 397ms
- ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 438ms
- ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 578ms
- ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 34ms
+ ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 170ms
+ ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 255ms
+ ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 402ms
+ ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 455ms
+ ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 580ms
+ ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 35ms
 
  Test Files  6 passed (6)
-      Tests  92 passed (92)
-   Start at  11:51:59
-   Duration  2.64s (tests 66%, import 32%, transform 1%, worker 1%)
+      Tests  103 passed (103)
+   Start at  12:10:58
+   Duration  2.65s (tests 64%, import 33%, transform 1%, worker 1%)
 ```
 
 `Run github` - exit 0
@@ -146,6 +157,6 @@ PASS C27 implementador is active on develop with workflow_dispatch
      96  96 │       });
   
 
-Checked 28 files in 16ms. No fixes applied.
+Checked 28 files in 18ms. No fixes applied.
 Found 1 info.
 ```
