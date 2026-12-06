@@ -214,6 +214,13 @@ const ACTIVE = new Set([
   "requested",
 ]);
 
+/**
+ * Os status que o CLI pede à API, uma requisição cada por passada: `pending` é a fila de um grupo
+ * de concorrência, `queued` a espera por runner, `in_progress` a execução. `waiting` (ambientes) e
+ * `requested` não ocorrem no implementador; três requisições a cada 30 s ficam em 420 por 70 min.
+ */
+export const QUERIED_STATUSES = ["queued", "in_progress", "pending"] as const;
+
 /** Uma execução do implementador (pelo `run-name`) ainda na fila ou rodando para o PR. */
 export function implementadorActive(
   runs: { status: string; title: string }[],
@@ -252,50 +259,41 @@ export async function waitForDecision(
   readers: DecisionReaders,
 ): Promise<{ decision: ReviewDecision; pr: RevisorPr | null }> {
   const start = readers.now();
-  let issueTitle: string | null | undefined;
-  let cache: { sha: string; reviews: ReviewRecord[]; runs: CiRun[] } | null =
-    null;
-  const load = async (pr: RevisorPr) => ({
-    sha: pr.headSha,
-    reviews: await readers.readReviews(pr.number),
-    runs: await readers.readRuns(pr.headSha),
-  });
-  for (;;) {
+  let issueTitle: string | null = null;
+  const activeFor = async (pr: RevisorPr | null) =>
+    pr !== null &&
+    implementadorActive(await readers.readImplementadorRuns(), {
+      pr: pr.number,
+      headRef: pr.headRef,
+      issueTitle,
+    });
+  const decideNow = async (active: boolean) => {
     const pr = await readers.readPr();
-    let active = false;
-    if (pr) {
-      if (issueTitle === undefined) {
-        issueTitle = await readers.readIssueTitle(pr.headRef);
-      }
-      active = implementadorActive(await readers.readImplementadorRuns(), {
-        pr: pr.number,
-        headRef: pr.headRef,
-        issueTitle,
-      });
-    }
-    const waitedOut = readers.now() - start > WAIT_LIMIT_MS;
-    const decide = (s: { reviews: ReviewRecord[]; runs: CiRun[] } | null) =>
-      decideReview({
-        pr,
-        eventRun: readers.eventRun,
-        runs: s?.runs ?? [],
-        reviews: s?.reviews ?? [],
-        implementadorActive: active,
-        waitedOut,
-      });
-    let fresh = false;
-    if (pr && cache?.sha !== pr.headSha) {
-      cache = await load(pr);
-      fresh = true;
-    }
-    let decision = decide(cache);
-    if (decision.action !== "wait" && !fresh && pr) {
-      cache = await load(pr);
-      decision = decide(cache);
-    }
+    const decision = decideReview({
+      pr,
+      eventRun: readers.eventRun,
+      runs: pr ? await readers.readRuns(pr.headSha) : [],
+      reviews: pr ? await readers.readReviews(pr.number) : [],
+      implementadorActive: active,
+      waitedOut: readers.now() - start > WAIT_LIMIT_MS,
+    });
     readers.log(logLine(decision.action, decision.reason));
-    if (decision.action !== "wait") return { decision, pr };
-    await readers.sleep(WAIT_MS);
+    return { decision, pr };
+  };
+  // A primeira passada lê tudo: um PR fechado ou um head vermelho não esperam nada.
+  const first = await readers.readPr();
+  if (first) issueTitle = await readers.readIssueTitle(first.headRef);
+  let pr = first;
+  let active = await activeFor(pr);
+  for (;;) {
+    const result = await decideNow(active);
+    if (result.decision.action !== "wait") return result;
+    pr = result.pr;
+    // Enquanto o implementador roda, só as execuções dele são relidas.
+    do {
+      await readers.sleep(WAIT_MS);
+      active = await activeFor(pr);
+    } while (active && readers.now() - start <= WAIT_LIMIT_MS);
   }
 }
 

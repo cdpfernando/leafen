@@ -15,8 +15,10 @@ import {
   LOOP_CLOSED,
   type PullRequest,
   planPaths,
+  reviewRoundOutputs,
   roundMarker,
   roundPrompt,
+  roundResult,
   roundsDone,
   runUrl,
   WAIT_EXPIRED,
@@ -858,6 +860,70 @@ describe("afterRound", () => {
         review: { headBefore: "abc1234", headAfter: "abc1234" },
       }),
     ).toEqual({ addLabel: true, comment: EMPTY_REVIEW_ROUND });
+  });
+
+  it("reads the head after the agent from the branch ref", async () => {
+    const asked: string[] = [];
+    const readBranchHead = async (branch: string) => {
+      asked.push(branch);
+      return "def5678";
+    };
+    expect(
+      await roundResult({
+        agentOutcome: "success",
+        runUrl: RUN_URL,
+        headBefore: "abc1234",
+        branch: "feature/issue-5",
+        readBranchHead,
+      }),
+    ).toBeNull();
+    expect(asked).toEqual(["feature/issue-5"]);
+    expect(
+      await roundResult({
+        agentOutcome: "success",
+        runUrl: RUN_URL,
+        headBefore: "abc1234",
+        branch: "feature/issue-5",
+        readBranchHead: async () => "abc1234",
+      }),
+    ).toEqual({ addLabel: true, comment: EMPTY_REVIEW_ROUND });
+  });
+
+  it("reads no branch head on a CI round", async () => {
+    let read = false;
+    expect(
+      await roundResult({
+        agentOutcome: "success",
+        runUrl: RUN_URL,
+        headBefore: "",
+        branch: "feature/issue-5",
+        readBranchHead: async () => {
+          read = true;
+          return null;
+        },
+      }),
+    ).toBeNull();
+    expect(read).toBe(false);
+  });
+
+  it("passes the PR head read before the agent as head", () => {
+    const pr = {
+      number: 7,
+      state: "open" as const,
+      author: "claude[bot]",
+      headRef: "feature/issue-5",
+      headSha: "abc1234",
+      labels: [],
+      commits: [],
+      createdAt: "2026-12-06T10:00:00Z",
+    };
+    expect(reviewRoundOutputs({ pr, prompt: "p" })).toEqual({
+      action: "round",
+      pr: "7",
+      branch: "feature/issue-5",
+      head: "abc1234",
+      prompt: "p",
+    });
   });
 
   it("does nothing when a review round pushed a commit", () => {

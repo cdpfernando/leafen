@@ -15,6 +15,7 @@ import {
   implementadorActive,
   LOOP_CLOSED,
   logLine,
+  QUERIED_STATUSES,
   type ReviewRecord,
   type RevisorPr,
   reviewCount,
@@ -816,15 +817,34 @@ describe("waitForDecision", () => {
     expect(decision).toMatchObject({ action: "review", sha: HEAD, number: 1 });
   });
 
-  it("reads only the PR and the implementador runs while it waits", async () => {
-    const { readers, calls } = setup({ activeFor: 50 });
-    await waitForDecision(readers);
-    expect(calls.pr).toBe(51);
+  it("reads only the implementador runs while it waits", async () => {
+    const { readers, calls, sleeps } = setup({ activeFor: 50 });
+    const { decision } = await waitForDecision(readers);
+    expect(decision.action).toBe("review");
+    expect(sleeps).toHaveLength(50);
     expect(calls.implementador).toBe(51);
-    expect(calls.issue).toBe(1);
-    // A first read, and a fresh one before acting.
+    // The PR, the reviews and the CI runs: before the wait and once it ends, never during it.
+    expect(calls.pr).toBe(3);
     expect(calls.reviews).toBe(2);
     expect(calls.runs).toBe(2);
+    expect(calls.issue).toBe(1);
+  });
+
+  it("asks the API only for runs still queued pending or in progress", () => {
+    expect([...QUERIED_STATUSES].sort()).toEqual([
+      "in_progress",
+      "pending",
+      "queued",
+    ]);
+    for (const status of QUERIED_STATUSES) {
+      expect(
+        implementadorActive([{ status, title: reviewRoundTitle(7) }], {
+          pr: 7,
+          headRef: "feature/issue-5",
+          issueTitle: null,
+        }),
+      ).toBe(true);
+    }
   });
 
   it("reads reviews again before acting", async () => {

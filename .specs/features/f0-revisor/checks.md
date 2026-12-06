@@ -154,18 +154,22 @@ Proof: run unit | ✓ tests/revisor.test.ts > logLine > prints the action and it
 **C28** - `revisor.yml` is active on `develop` and has a run from `workflow_run` (door 4)
 Proof: run github | PASS C28 revisor is active on develop and ran from workflow_run
 
-**C29** - The decision's wait (AC 5, AC 6) re-reads the PR and the `implementador` runs every 30 000 ms and reads the issue title once; while it waits it reads no reviews and no CI runs, and it reads both again before acting on a decision other than `wait` (a review posted on the head meanwhile → `skip`); still active past 70 minutes → `revisao-humano` with C8's comment, decided no later than 70.5 minutes in; the CLI reads the `implementador` runs in one request a pass, so 70 minutes of waiting stay under the `GITHUB_TOKEN`'s hourly limit (appended after Verifier finding 3)
+**C29** - The decision's wait (AC 5, AC 6) reads the issue title once and, while the `implementador` runs, re-reads only its runs every 30 000 ms, asking the API for the statuses `queued`, `in_progress` and `pending` (three requests a pass, 420 in 70 minutes, under the `GITHUB_TOKEN`'s hourly limit, with no page an older active run can fall off); it reads the PR, the reviews and the CI runs before the wait and again once it ends, and acts on those (a review posted on the head meanwhile → `skip`); still active past 70 minutes → `revisao-humano` with C8's comment, decided no later than 70.5 minutes in (appended after Verifier finding 3, tightened after round-2 finding 3)
 Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > re-reads every 30 seconds and reviews once the implementador ends
-Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > reads only the PR and the implementador runs while it waits
+Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > reads only the implementador runs while it waits
+Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > asks the API only for runs still queued pending or in progress
 Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > reads reviews again before acting
 Proof: run unit | ✓ tests/revisor.test.ts > waitForDecision > applies revisao-humano when the implementador still runs after 70 minutes
 
 **C30** - The agent can read the-judge, `AGENTS.md` and the plan copied to `$RUNNER_TEMP/revisor` and write `findings.json` there: its `claude_args` carry `--add-dir ${{ runner.temp }}/revisor` (AC 4, AC 8; appended after Verifier finding 4)
 Proof: run unit | ✓ tests/revisor-workflow.test.ts > revisor.yml > lets the agent read and write its files in the runner temp folder
 
-**C31** - A review round of the `implementador` that ends `success` with the PR head unchanged applies `revisao-humano` and comments exactly `A rodada de revisão terminou sem commit novo. Precisa de revisão humana.`; one that pushed a commit does nothing; the round job passes the head read before the agent to the step after it as `HEAD_BEFORE` (AC 10, AC 12 - the loop never stalls without a label; appended after Verifier finding 5, settled by the owner)
+**C31** - A review round of the `implementador` that ends `success` with the PR head unchanged applies `revisao-humano` and comments exactly `A rodada de revisão terminou sem commit novo. Precisa de revisão humana.`; one that pushed a commit does nothing; the decision step outputs the PR head read before the agent as `head`, the round job passes it as `HEAD_BEFORE` with the branch as `BRANCH`, and the head after the agent is read from the branch ref, which changes on the push, never from the PR; a CI round reads no head (AC 10, AC 12 - the loop never stalls without a label; appended after Verifier finding 5, settled by the owner; tightened after round-2 findings 1 and 2)
 Proof: run unit | ✓ tests/implementador.test.ts > afterRound > labels the PR when a review round ends with no new commit
 Proof: run unit | ✓ tests/implementador.test.ts > afterRound > does nothing when a review round pushed a commit
+Proof: run unit | ✓ tests/implementador.test.ts > afterRound > reads the head after the agent from the branch ref
+Proof: run unit | ✓ tests/implementador.test.ts > afterRound > reads no branch head on a CI round
+Proof: run unit | ✓ tests/implementador.test.ts > afterRound > passes the PR head read before the agent as head
 Proof: run unit | ✓ tests/revisor-workflow.test.ts > implementador.yml > passes the PR head before a review round to the step after it
 
 ## Coverage
@@ -205,7 +209,7 @@ Proof: run unit | ✓ tests/revisor-workflow.test.ts > implementador.yml > passe
 
 ## Handoff
 
-- **Settled mid-build:** go-ahead to push `feature/f0-revisor` and open its PR into `develop` after the Verifier's findings are closed; the merge stays with the owner - user: "Push e PR (Recommended)". A review round that ends with success and no new commit on the PR comments `A rodada de revisão terminou sem commit novo. Precisa de revisão humana.` and applies `revisao-humano` (Verifier finding 5) - user: "revisao-humano (Recommended)"
-- **Dispatched:** Verifier at `4184221` (range `9de3eeb..4184221`, `proofs.md` 67 pass 5 fail - the live C23 and C28 only) - returned (FAIL, 7 findings); findings 1-6 closed at `42358dd` with C29-C31 appended and C10, C23 tightened, finding 7 declined (rule 4). Same Verifier resumed at `4d6c07d` for the rows of C29-C31 only
+- **Settled mid-build:** go-ahead to push `feature/f0-revisor` and open its PR into `develop` after the Verifier's findings are closed; the merge stays with the owner - user: "Push e PR (Recommended)". A review round that ends with success and no new commit on the PR comments `A rodada de revisão terminou sem commit novo. Precisa de revisão humana.` and applies `revisao-humano` (Verifier finding 5) - user: "revisao-humano (Recommended)". The Shape revised after approval (the-judge writes, `publicacao` posts; the `run-name`; the empty review round) - user: "Confirmo (Recommended)"
+- **Dispatched:** Verifier at `4184221` (range `9de3eeb..4184221`, `proofs.md` 67 pass 5 fail - the live C23 and C28 only) - returned (FAIL, 7 findings); findings 1-6 closed at `42358dd` with C29-C31 appended and C10, C23 tightened, finding 7 declined (rule 4). Same Verifier resumed at `4fef361` for the rows of C29-C31 only - returned (3 new findings), closed in the next commit
 - **Boundary:** C1-C10, C12-C22, C24-C27, C29-C31 closed (`b959727`, fixes at `42358dd`; unit proofs green at `4d6c07d`); pushed and PR #19 opened into `develop`; C11 passes live (the owner already turned on `can_approve_pull_request_reviews`); C23 and C28 wait for the merge into `develop` and the first `claude[bot]` PR after it
 - **Abandoned:** posting with the-judge's `post_review.py` from the agent: it calls `gh api user`, a user-token route, and an agent holding a writing token could post more than one review; the agent's token is read-only and `publicacao` posts. C24 wording fixed while building: `decisao` keeps `issues: write` for C8's 70-minute handoff

@@ -29,6 +29,7 @@ import {
   logLine,
   type Mode,
   parseFindings,
+  QUERIED_STATUSES,
   type ReviewPayload,
   type ReviewRecord,
   type RevisorPr,
@@ -169,13 +170,16 @@ const toRun = (r: Json): CiRun => ({
 async function implementadorRuns(): Promise<
   { status: string; title: string }[]
 > {
-  const data = await get(
-    `/repos/${repo}/actions/workflows/implementador.yml/runs?per_page=100`,
-  );
-  return (data?.workflow_runs ?? []).map((r: Json) => ({
-    status: r.status,
-    title: r.display_title,
-  }));
+  const runs: { status: string; title: string }[] = [];
+  for (const status of QUERIED_STATUSES) {
+    const data = await get(
+      `/repos/${repo}/actions/workflows/implementador.yml/runs?status=${status}&per_page=100`,
+    );
+    for (const r of data?.workflow_runs ?? []) {
+      runs.push({ status: r.status, title: r.display_title });
+    }
+  }
+  return runs;
 }
 
 async function issueTitle(headRef: string): Promise<string | null> {

@@ -1,6 +1,7 @@
 # F0 Fundação - Revisor
 
 **Approved**: 2026-12-06 - user: "aprovado"
+**Revised**: 2026-12-06 - user: "Confirmo (Recommended)" - the Shape kept true while building: the-judge writes the review and the job `publicacao` posts it; `implementador.yml` gains a `run-name`; a review round with no new commit applies `revisao-humano`
 
 > Build this with **tlc-implement**. Every criterion becomes a check with a proof; nothing under
 > the open questions is settled while building.

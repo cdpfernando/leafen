@@ -234,6 +234,7 @@ describe("implementador.yml", () => {
       /implementador\.ts" depois-da-rodada/.test(s.run ?? ""),
     );
     expect(after?.env?.HEAD_BEFORE).toBe(expr("steps.rodada.outputs.head"));
+    expect(after?.env?.BRANCH).toBe(expr("steps.rodada.outputs.branch"));
     expect(after?.env?.SHA).toBeUndefined();
   });
 

@@ -170,4 +170,5 @@ jobs:
           AGENT_OUTCOME: ${{ steps.agente.outcome }}
           PR: ${{ steps.rodada.outputs.pr }}
           HEAD_BEFORE: ${{ steps.rodada.outputs.head }}
+          BRANCH: ${{ steps.rodada.outputs.branch }}
         run: node "$RUNNER_TEMP/implementador.ts" depois-da-rodada
