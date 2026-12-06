@@ -1,9 +1,9 @@
 # f0-revisor proofs
 
-**HEAD**: 4184221
+**HEAD**: 4d6c07d
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 67 pass, 5 fail
+**Result**: 75 pass, 5 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -76,6 +76,14 @@
 | C26 | `run unit / ✓ tests/revisor.test.ts > foldComments > folds the inline comments into the body keeping the event` | pass |
 | C27 | `run unit / ✓ tests/revisor.test.ts > logLine > prints the action and its reason` | pass |
 | C28 | `run github / PASS C28 revisor is active on develop and ran from workflow_run` | **fail** |
+| C29 | `run unit / ✓ tests/revisor.test.ts > waitForDecision > re-reads every 30 seconds and reviews once the implemen` | pass |
+| C29 | `run unit / ✓ tests/revisor.test.ts > waitForDecision > reads only the PR and the implementador runs while it w` | pass |
+| C29 | `run unit / ✓ tests/revisor.test.ts > waitForDecision > reads reviews again before acting` | pass |
+| C29 | `run unit / ✓ tests/revisor.test.ts > waitForDecision > applies revisao-humano when the implementador still run` | pass |
+| C30 | `run unit / ✓ tests/revisor-workflow.test.ts > revisor.yml > lets the agent read and write its files in the run` | pass |
+| C31 | `run unit / ✓ tests/implementador.test.ts > afterRound > labels the PR when a review round ends with no new com` | pass |
+| C31 | `run unit / ✓ tests/implementador.test.ts > afterRound > does nothing when a review round pushed a commit` | pass |
+| C31 | `run unit / ✓ tests/revisor-workflow.test.ts > implementador.yml > passes the PR head before a review round to ` | pass |
 | Run github | `python .specs/features/f0-revisor/verify_revisor.py github` | **fail** - exit 1 |
 | Build | `pnpm exec biome ci` | pass |
 | Build | `pnpm exec tsc --noEmit` | pass |
@@ -89,17 +97,17 @@
  ✓ tests/config.test.ts > playwright.config > has one chromium project 360 px wide 1ms
  ✓ tests/config.test.ts > commitlint.config > extends @commitlint/config-conventional 1ms
  ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off 0ms
- ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 189ms
- ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 270ms
- ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 438ms
- ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 466ms
- ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 629ms
- ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 39ms
+ ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 168ms
+ ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 259ms
+ ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 414ms
+ ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 550ms
+ ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 668ms
+ ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 37ms
 
  Test Files  8 passed (8)
-      Tests  164 passed (164)
-   Start at  16:06:35
-   Duration  2.87s (tests 62%, import 34%, transform 2%, worker 2%)
+      Tests  172 passed (172)
+   Start at  16:18:52
+   Duration  2.93s (tests 63%, import 34%, worker 2%, transform 2%)
 ```
 
 `Run github` - exit 1
