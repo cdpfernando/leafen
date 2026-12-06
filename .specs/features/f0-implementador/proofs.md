@@ -1,6 +1,6 @@
 # f0-implementador proofs
 
-**HEAD**: c1d82ac
+**HEAD**: 4e3499e
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
 **Result**: 96 pass, 0 fail
@@ -113,17 +113,17 @@
  ✓ tests/config.test.ts > playwright.config > has one chromium project 360 px wide 1ms
  ✓ tests/config.test.ts > commitlint.config > extends @commitlint/config-conventional 1ms
  ✓ tests/config.test.ts > commitlint.config > turns commitlint's default ignores off 0ms
- ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 161ms
- ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 257ms
- ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 402ms
- ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 458ms
- ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 594ms
- ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 35ms
+ ✓ tests/commits.test.ts > config-conventional > passes and fails the plan's messages with their rules 166ms
+ ✓ tests/commits.test.ts > commitsToLint > lists the single-parent commits of base..head oldest first 243ms
+ ✓ tests/commits.test.ts > lintRange > names only the invalid middle commit of three 424ms
+ ✓ tests/commits.test.ts > lintRange > skips commits with two parents whatever their message 463ms
+ ✓ tests/commits.test.ts > lintRange without commitlint's default ignores > fails one-parent commits whose header commitlint would ignore 606ms
+ ✓ tests/commits.test.ts > report > names each failing sha and rule and exits 1 44ms
 
  Test Files  6 passed (6)
       Tests  103 passed (103)
-   Start at  12:12:05
-   Duration  2.64s (tests 66%, import 32%, transform 1%, worker 1%)
+   Start at  12:12:59
+   Duration  2.67s (tests 66%, import 32%, worker 1%, transform 1%)
 ```
 
 `Run github` - exit 0
