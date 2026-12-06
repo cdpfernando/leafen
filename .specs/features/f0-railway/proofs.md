@@ -1,6 +1,6 @@
 # f0-railway proofs
 
-**HEAD**: c0138af
+**HEAD**: 837e3ac
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
 **Result**: 32 pass, 0 fail
@@ -87,6 +87,6 @@ PASS C10 the throwaway environment is deleted and the project is back to two env
      96  96 │       });
   
 
-Checked 35 files in 24ms. No fixes applied.
+Checked 35 files in 20ms. No fixes applied.
 Found 1 info.
 ```

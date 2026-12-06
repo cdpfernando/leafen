@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 19,
+  "next_id": 24,
   "lessons": [
     {
       "id": "L-001",
@@ -328,6 +328,96 @@
       ],
       "created": "2026-12-06T15:12:40Z",
       "last_seen": "2026-12-06T15:12:40Z"
+    },
+    {
+      "id": "L-019",
+      "key": "weak_test::a history proof that passes on an empty set must say so and lean on the setting that enforces the rule or observe one real case",
+      "text": "A history proof that passes on an empty set must say so and lean on the setting that enforces the rule, or observe one real case",
+      "signal": "weak_test",
+      "scope": "verify-scripts",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1 (C5) (verify-scripts)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-020",
+      "key": "weak_test::assert the platform setting that disables per pr environments not only that no environment exists for prs opened before the project",
+      "text": "Assert the platform setting that disables per-PR environments, not only that no environment exists for PRs opened before the project",
+      "signal": "weak_test",
+      "scope": "railway",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 2 (C17) (railway)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-021",
+      "key": "weak_test::detect a cli call in workflows by npx dlx path and command position forms and by job level uses not by one bare word pattern",
+      "text": "Detect a CLI call in workflows by npx, dlx, path and command-position forms and by job-level uses, not by one bare-word pattern",
+      "signal": "weak_test",
+      "scope": "github-actions",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 3 (C16) (github-actions)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-022",
+      "key": "weak_test::match a forbidden tracked file by base name in every folder not by its root path",
+      "text": "Match a forbidden tracked file by base name in every folder, not by its root path",
+      "signal": "weak_test",
+      "scope": "git",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 4 (C8) (git)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-023",
+      "key": "weak_test::time a healthcheck failure from the deployment s first deploying status and read the timeout the deployment itself carries",
+      "text": "Time a healthcheck failure from the deployment's first DEPLOYING status and read the timeout the deployment itself carries",
+      "signal": "weak_test",
+      "scope": "railway",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 5 (C10) (railway)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
     }
   ]
 }
