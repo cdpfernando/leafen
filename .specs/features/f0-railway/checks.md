@@ -84,7 +84,7 @@ Proof: `python .specs/features/f0-railway/verify_railway.py sono`
 
 ### S5 - nenhuma credencial do Railway no repositório
 
-**C16** - `gh secret list` and `gh variable list` for `cdpfernando/leafen` list no name containing `RAILWAY`; `git grep` over the tracked files finds no `RAILWAY_TOKEN` or `RAILWAY_API_TOKEN` assignment and no tracked `.railway/` path; no workflow under `.github/workflows/` mentions `railway` (AC 15)
+**C16** - `gh secret list` and `gh variable list` for `cdpfernando/leafen` list no name containing `RAILWAY`; `git grep` over the tracked files finds no `RAILWAY_TOKEN` or `RAILWAY_API_TOKEN` assignment and no tracked `.railway/` path; no workflow under `.github/workflows/`, parsed as YAML, has a step whose `run:` invokes the `railway` CLI or whose `uses:` names a Railway action (AC 15; reworded mid-build, see Settled)
 Proof: run railway | PASS C16 no Railway secret or variable in the repository
 Proof: run railway | PASS C16 no Railway token in a tracked file and no workflow calls Railway
 
@@ -125,7 +125,7 @@ Proof: run railway | PASS C18 implementador and revisor on the develop head ran 
 
 ## Handoff
 
-- **Settled mid-build:** none
+- **Settled mid-build:** 2026-12-06 - C16 lê os workflows como YAML e exige que nenhum `run:` chame a CLI `railway` e nenhum `uses:` use uma action do Railway, em vez de proibir a palavra (um comentário de `gates.yml` cita a fatia) - user: "Ajustar o check (Recommended)"; 2026-12-06 - door 3 fica em `railway.json` apesar do aviso de descontinuação (válido até 2027-01-01), AD-025 - user: "Manter railway.json e registrar (Recommended)"; 2026-12-06 - atualizar a CLI do Railway e o dono libera o app GitHub do Railway - user: "Libero o app e atualizo a CLI (Recommended)"; 2026-12-06 - criar e configurar o projeto no Railway pela CLI, com os primeiros deploys de `develop` e `master` de hoje - user: "Pode criar e deployar (Recommended)"
 - **Dispatched:** none
-- **Boundary:** none yet
+- **Boundary:** C8 green locally at `f4b77c6`. Railway (06/12/2026, CLI 5.77.2 via `railway api`): project `leafen` `f0701732-3611-4f29-8aee-8a04ef086b21`, service `leafen` `9b8ad332-803d-4bd8-9d0d-810190c1aabe` with source `cdpfernando/leafen`; `homologacao` `fb91ddd0-97f2-4241-8a6f-257f34122346` and `producao` `dfdfd2d5-43bd-48ca-bba4-826e94dd6437` (the default `production` was renamed, then deleted for having no service instance, and `producao` recreated as a duplicate of `homologacao`), both with `sleepApplication: true`, region `us-east4-eqdc4a`, `NEXT_TELEMETRY_DISABLED=1` and their domains `leafen-homologacao.up.railway.app` / `leafen.up.railway.app` (port 8080); `homologacao` deployed `7749d2d` (`develop`, #20) `SUCCESS` and answers `/api/saude` `200`; the first `producao` deployment of that `develop` commit was cancelled while building. Missing: the deployment triggers (branch + Wait for CI) - `deploymentTriggerCreate` answers "no one in the project has access to it" until the Railway GitHub app can see `cdpfernando/leafen`
 - **Abandoned:** none
