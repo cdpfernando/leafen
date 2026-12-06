@@ -1,4 +1,6 @@
 name: implementador
+# O título diz para quem a execução trabalha: o Revisor espera enquanto uma delas roda no PR.
+run-name: "${{ github.event_name == 'issues' && github.event.issue.title || github.event_name == 'workflow_dispatch' && format('rodada de revisão no PR #{0}', inputs.pr) || github.event.workflow_run.conclusion == 'failure' && format('rodada de CI em {0}', github.event.workflow_run.head_branch) || 'implementador' }}"
 
 # Issue com `ia` do dono vira PR de claude[bot] para develop; `gates` ou `commits` vermelho num PR de
 # claude[bot] e a rodada despachada pelo Revisor voltam para o agente no mesmo PR. As regras ficam
