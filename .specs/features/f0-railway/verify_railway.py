@@ -180,9 +180,10 @@ def railway_steps():
         r" if (!/\.ya?ml$/.test(f)) continue;"
         " const wf = parse(readFileSync('.github/workflows/' + f, 'utf8'));"
         " for (const [job, def] of Object.entries(wf.jobs ?? {})) {"
+        "  if (/railway/i.test(String(def.uses ?? ''))) out.push(f + ':' + job + ':' + def.uses);"
         "  for (const step of def.steps ?? []) {"
         "   const run = String(step.run ?? ''); const uses = String(step.uses ?? '');"
-        r"   if (/(^|[\s;&|(])railway(\s|$)/m.test(run) || /railway/i.test(uses))"
+        r"   if (/(^\s*|[;&|(]\s*|\/)railway(\s|$)|@railway\/cli/m.test(run) || /railway/i.test(uses))"
         "    out.push(f + ':' + job + ':' + (step.name ?? uses ?? 'run'));"
         "  }"
         " }"
@@ -243,7 +244,13 @@ def check_railway():
         live = [(name, d["meta"].get("commitHash", "")[:7], d["status"])
                 for name, env in environments().items() for d in deployments(env["id"])
                 if d["status"] in LIVE and (d.get("meta") or {}).get("commitHash") in red]
+        print(f"C5: {len(red)} commits with a red push gates on develop or master", flush=True)
         return not live, f"{len(red)} red push commits; live: {live}"
+
+    def wait_for_ci_on():
+        flags = {name: env_config(name).get("source", {}).get("checkSuites") for name in ENVS}
+        return all(flag is True for flag in flags.values()), f"{flags}"
+    proving("C5", "Wait for CI is on in both environments", wait_for_ci_on)
     proving("C5", "no SUCCESS deployment of a commit whose push gates failed", no_live_red_commit)
 
     proving("C6", "homologacao serves the home page", lambda: home_ok(DOMAINS["homologacao"]))
@@ -265,7 +272,7 @@ def check_railway():
 
     def no_config_file():
         tracked = [p for p in run(["git", "ls-files"]).splitlines()
-                   if p.lower() in ("railway.json", "railway.toml")]
+                   if os.path.basename(p).lower() in ("railway.json", "railway.toml")]
         return not tracked, f"{tracked}"
     proving("C8", "no railway.json or railway.toml is tracked", no_config_file)
 
@@ -333,8 +340,12 @@ def check_railway():
         if not open_prs:
             return False, "no open PR into develop to observe"
         now = environments()
-        ok = sorted(now) == ["homologacao", "producao"] and not any(e["isEphemeral"] for e in now.values())
-        return ok, f"{len(open_prs)} open PRs; environments {sorted(now)}"
+        flags = railway_api("query($p:String!){project(id:$p){prDeploys botPrEnvironments}}",
+                            {"p": PROJECT_ID})["project"]
+        ok = (sorted(now) == ["homologacao", "producao"]
+              and not any(e["isEphemeral"] for e in now.values())
+              and flags["prDeploys"] is False and flags["botPrEnvironments"] is False)
+        return ok, f"{len(open_prs)} open PRs; environments {sorted(now)}; {flags}"
     proving("C17", "an open PR has no Railway environment", no_pr_environment)
 
     def loop_ran_nothing():
@@ -413,6 +424,7 @@ def check_healthcheck():
             {"s": service_id(), "e": env_id, "i": {"startCommand": FAILED_START}})
         broken_id = deploy(env_id, sha)
         started = time.time()
+        deploying_at = None
         served, answers = True, 0
         status = None
         while time.time() - started < 1200:
@@ -421,12 +433,21 @@ def check_healthcheck():
             served = served and ok
             found = [d for d in deployments(env_id, 20) if d["id"] == broken_id]
             status = found[0]["status"] if found else None
+            if status == "DEPLOYING" and deploying_at is None:
+                deploying_at = time.time()
             if status in ("FAILED", "CRASHED", "SUCCESS", "REMOVED"):
                 break
             time.sleep(20)
-        elapsed = time.time() - started
+        elapsed = time.time() - (deploying_at or started)
+        broken = [d for d in deployments(env_id, 20) if d["id"] == broken_id]
+        manifest = ((broken[0].get("meta") or {}).get("serviceManifest", {}).get("deploy", {})
+                    if broken else {})
         claim("C10", "a redeploy answering 503 ends FAILED no sooner than 300 s",
-              status == "FAILED" and elapsed >= HEALTHCHECK_TIMEOUT, f"{status} after {elapsed:.0f} s")
+              status == "FAILED" and deploying_at is not None and elapsed >= HEALTHCHECK_TIMEOUT
+              and manifest.get("healthcheckPath") == HEALTHCHECK_PATH
+              and manifest.get("healthcheckTimeout") == HEALTHCHECK_TIMEOUT,
+              f"{status} {elapsed:.0f} s after DEPLOYING; manifest {manifest.get('healthcheckPath')} "
+              f"{manifest.get('healthcheckTimeout')}")
         after_ok, after_detail = saude_ok(domain)
         claim("C10", "the domain kept answering /api/saude 200 during and after the failed deploy",
               served and after_ok and answers > 0, f"{answers} probes, after: {after_detail}")
