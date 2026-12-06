@@ -1,9 +1,9 @@
 # f0-railway proofs
 
-**HEAD**: 8e21362
+**HEAD**: c0138af
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 31 pass, 0 fail
+**Result**: 32 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -15,6 +15,7 @@
 | C3 | `run railway / PASS C3 homologacao has a SUCCESS deployment of the develop head` | pass |
 | C3 | `run railway / PASS C3 homologacao answers /api/saude with 200 {"status":"ok"}` | pass |
 | C4 | `run railway / PASS C4 producao has no deployment of the develop head` | pass |
+| C5 | `run railway / PASS C5 Wait for CI is on in both environments` | pass |
 | C5 | `run railway / PASS C5 no SUCCESS deployment of a commit whose push gates failed` | pass |
 | C6 | `run railway / PASS C6 homologacao serves the home page` | pass |
 | C7 | `run railway / PASS C7 homologacao has the domain leafen-homologacao.up.railway.app` | pass |
@@ -86,6 +87,6 @@ PASS C10 the throwaway environment is deleted and the project is back to two env
      96  96 │       });
   
 
-Checked 35 files in 20ms. No fixes applied.
+Checked 35 files in 24ms. No fixes applied.
 Found 1 info.
 ```
