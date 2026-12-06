@@ -331,22 +331,22 @@ Entradas, todas consumidas por este workflow: o label `ia` numa issue; o fim de 
 
 ### Hooks
 
-> **Entrega:** os hooks do PRD §8 versionados na configuração do Claude Code do repositório.
-> **Status:** clara — 1 default assumido · **Aplica:** D6 (Gates únicos com o CI como autoridade) · **Depende de:** Gates
+> **Entrega:** os hooks do PRD §8 versionados no repositório: na configuração do Claude Code e, para a mensagem de commit, um hook `commit-msg` do git (AD-027).
+> **Status:** clara — default decidido em 06/12 (AD-028); plano em `.specs/features/f0-hooks/plan.md` · **Aplica:** D6 (Gates únicos com o CI como autoridade) · **Depende de:** Gates
 
 **Comportamento**
 
 | Situação | O que acontece |
 |---|---|
 | Edição de arquivo | Formata e linta o arquivo editado. |
-| Escrita em `.env*`, `marca/` ou arquivo de imagem | Bloqueada. |
-| Commit | Mensagem conferida contra Conventional Commits. |
+| Escrita em `.env*`, `marca/` ou arquivo de imagem | Bloqueada nas ferramentas de arquivo do Claude; `.env.example` liberado; imagem são as extensões de foto do `.gitignore` (AD-029). |
+| Commit | Mensagem conferida contra Conventional Commits pelo `commit-msg` do git, em todo commit local, de qualquer ferramenta (AD-027). |
 | Abertura de sessão | `.specs/STATE.md` é carregado, se existir. |
-| Fim de tarefa com algum gate vermelho | "Pronto" é barrado. |
+| Fim de tarefa com algum gate vermelho | "Pronto" é barrado; os gates rodam só com código mudado desde o último verde (AD-030). |
 
 **Em aberto — defaults assumidos**
 
-1. Hooks dentro do agente da nuvem. **Default: não.** Lá o CI cumpre o mesmo papel, e rodar os gates duas vezes por rodada só gasta minutos de Actions.
+1. Hooks dentro do agente da nuvem. **Default: não.** Lá o CI cumpre o mesmo papel, e rodar os gates duas vezes por rodada só gasta minutos de Actions. **Decidido em 06/12 (AD-028):** os hooks do Claude Code ficam desligados na nuvem; o `commit-msg` do git vale lá.
 
 ## Referências
 
