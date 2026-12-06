@@ -453,11 +453,65 @@ ${task}
 `;
 }
 
+export const EMPTY_REVIEW_ROUND =
+  "A rodada de revisão terminou sem commit novo. Precisa de revisão humana.";
+
+/** As saídas do step de decisão numa rodada de revisão: `head` é o head do PR antes do agente. */
+export function reviewRoundOutputs(input: {
+  pr: PullRequest;
+  prompt: string;
+}): {
+  action: "round";
+  pr: string;
+  branch: string;
+  head: string;
+  prompt: string;
+} {
+  return {
+    action: "round",
+    pr: String(input.pr.number),
+    branch: input.pr.headRef,
+    head: input.pr.headSha,
+    prompt: input.prompt,
+  };
+}
+
+/**
+ * O resultado de uma rodada. Numa rodada de revisão (`headBefore` presente) o head depois do
+ * agente vem da ref da branch, que muda no push; o head do PR é atualizado depois, sem garantia.
+ */
+export async function roundResult(input: {
+  agentOutcome: Outcome;
+  runUrl: string;
+  headBefore: string;
+  branch: string;
+  readBranchHead: (branch: string) => Promise<string | null>;
+}): Promise<{ addLabel: true; comment: string } | null> {
+  return afterRound({
+    agentOutcome: input.agentOutcome,
+    runUrl: input.runUrl,
+    review: input.headBefore
+      ? {
+          headBefore: input.headBefore,
+          headAfter: await input.readBranchHead(input.branch),
+        }
+      : undefined,
+  });
+}
+
 export function afterRound(input: {
   agentOutcome: Outcome;
   runUrl: string;
+  /** Numa rodada de revisão: o head do PR antes e depois do agente. */
+  review?: { headBefore: string; headAfter: string | null };
 }): { addLabel: true; comment: string } | null {
-  if (input.agentOutcome === "success") return null;
+  if (input.agentOutcome === "success") {
+    // Sem commit novo, gates e commits não rodam de novo e o Revisor não revisa outra vez.
+    if (input.review && input.review.headAfter === input.review.headBefore) {
+      return { addLabel: true, comment: EMPTY_REVIEW_ROUND };
+    }
+    return null;
+  }
   return {
     addLabel: true,
     comment: `A rodada do agente terminou com ${input.agentOutcome}. Precisa de revisão humana. Execução: ${input.runUrl}`,

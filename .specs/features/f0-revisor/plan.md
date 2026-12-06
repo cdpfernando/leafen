@@ -1,6 +1,7 @@
 # F0 Fundação - Revisor
 
 **Approved**: 2026-12-06 - user: "aprovado"
+**Revised**: 2026-12-06 - user: "Confirmo (Recommended)" - the Shape kept true while building: the-judge writes the review and the job `publicacao` posts it; `implementador.yml` gains a `run-name`; a review round with no new commit applies `revisao-humano`
 
 > Build this with **tlc-implement**. Every criterion becomes a check with a proof; nothing under
 > the open questions is settled while building.
@@ -43,9 +44,11 @@ resultado.
    dono, ou de `claude[bot]` com commit humano)
 3. claude-code-action (door 1) - autenticada no GitHub com o `GITHUB_TOKEN` (door 1) e na Anthropic
    com `CLAUDE_CODE_OAUTH_TOKEN`; roda a the-judge no head do PR, em português, contra o `AGENTS.md`
-   e o plano citado no corpo do PR, lido de `develop`; limite de 30 min
-4. out: uma review de `github-actions[bot]` no head (door 2 libera o `APPROVE`); no modo `comentário`
-   o evento é sempre `COMMENT`
+   e o plano citado no corpo do PR, lido de `develop`; limite de 30 min; o `GITHUB_TOKEN` dela é só
+   de leitura e a the-judge para no `findings.json` aprovado pelo gate dela, sem postar
+4. publicação (new) - o job `publicacao`, o único que escreve, roda o `review_gate.py` de `develop` e
+   posta uma review de `github-actions[bot]` no head (door 2 libera o `APPROVE`); no modo
+   `comentário` o evento é sempre `COMMENT`
 5. decisão depois da review (new) - modo `laço`, veredito diferente de `APPROVE`: na revisão 1 ou 2
    despacha `workflow_dispatch` no `implementador` (exists, door 5 dele) com `pr` e `review_id`; na
    3ª aplica `revisao-humano` e comenta; agente falhou ou estourou: comentário de handoff e
@@ -63,7 +66,7 @@ flowchart TD
   ESP -->|"estourou"| RH0["PR (exists): revisao-humano"]
   ESP --> D
   D -->|"modo laço ou comentário"| A["3. claude-code-action com GITHUB_TOKEN (door 1): the-judge, 30 min"]
-  A -->|"4. review de github-actions[bot] (door 2)"| R["PR (exists)"]
+  A -->|"4. publicacao: review de github-actions[bot] (door 2)"| R["PR (exists)"]
   A -->|"falhou ou 30 min"| H["PR (exists): handoff + revisao-humano"]
   R --> P["5. decisão depois da review (new)"]
   P -->|"APPROVE, ou modo comentário"| M["PR (exists): aguarda o merge do dono"]
@@ -79,9 +82,9 @@ flowchart TD
 | domain | **revisão** (D5) passa a ser uma review de `github-actions[bot]` num PR, de qualquer estado (`APPROVED`, `CHANGES_REQUESTED`, `COMMENTED`); o teto de 3 é contado assim por PR. **rodada de revisão** é uma revisão 1 ou 2 sem `APPROVE` num PR em modo `laço`, seguida do despacho (door 3) - a F9 conta com essa leitura |
 | domain | o veredito `COMMENT` da the-judge (🟠 sem 🔴) vale como pedido de mudanças no modo `laço` |
 | stored data | nada a migrar; o dono liga a opção do repositório que deixa o `GITHUB_TOKEN` aprovar PRs (door 2) |
-| readers | o job `rodada` do `implementador` (exists) recebe o despacho e já confere que a review é de `github-actions[bot]` e do PR (critério 23 dele); nada muda nele |
+| readers | o job `rodada` do `implementador` (exists) recebe o despacho e já confere que a review é de `github-actions[bot]` e do PR (critério 23 dele); a lógica dele não muda. O `implementador.yml` ganha um `run-name` que diz para quem cada execução trabalha (o título da issue, `rodada de revisão no PR #<n>` ou `rodada de CI em <branch>`): é por ele que a decisão de revisão sabe que o Implementador roda no PR (critério 5). Uma rodada de revisão que termina em success sem commit novo no PR passa a aplicar `revisao-humano` com um comentário, porque sem commit os checks não rodam de novo e o laço pararia sem label (decidido pelo dono na verificação: "revisao-humano (Recommended)") |
 | readers | `gates.yml` e `commits.yml` não mudam, mas o `name:` deles passa a ser lido também pelo `workflow_run` do `revisor` (critério 27) |
-| readers | `.claude/skills/the-judge/scripts/post_review.py` descobre o próprio login com `gh api user`, rota de token de usuário; com o `GITHUB_TOKEN` o builder confere se ela responde e, se não, faz a the-judge postar sem trocar o veredito (critério 13) |
+| readers | `.claude/skills/the-judge/scripts/post_review.py` descobre o próprio login com `gh api user`, rota de token de usuário que o `GITHUB_TOKEN` não tem; no CI ele não roda: o agente para no Step 6 (o `findings.json` aprovado pelo `review_gate.py`), com um `GITHUB_TOKEN` só de leitura, e o job `publicacao` do `revisor` roda o mesmo `review_gate.py` de `develop` e posta a review com o veredito da the-judge (critério 13), `commit_id` no head revisado; a skill não muda |
 | readers | a F9 lê as reviews de `github-actions[bot]` e os despachos do `implementador` para contar rodadas de revisão |
 
 Data: none - nenhum dado da aplicação; o estado do laço é o que o GitHub registra (D4): reviews,

@@ -11,7 +11,6 @@ import {
 import { join } from "node:path";
 import {
   afterIssueRun,
-  afterRound,
   agentBranch,
   runUrl as buildRunUrl,
   type CiRun,
@@ -22,8 +21,10 @@ import {
   issuePrompt,
   type PullRequest,
   type Review,
+  reviewRoundOutputs,
   roundMarker,
   roundPrompt,
+  roundResult,
   roundsDone,
 } from "./implementador-lib.ts";
 
@@ -347,17 +348,17 @@ async function rodadaDeRevisao(): Promise<void> {
     line: c.line ?? c.original_line ?? null,
     body: c.body,
   }));
-  output({
-    action: "round",
-    pr: String(pr.number),
-    branch: pr.headRef,
-    prompt: roundPrompt({
-      kind: "review",
-      pr: pr.number,
-      branch: pr.headRef,
-      review: { id: review.id, body: review.body, comments },
+  output(
+    reviewRoundOutputs({
+      pr,
+      prompt: roundPrompt({
+        kind: "review",
+        pr: pr.number,
+        branch: pr.headRef,
+        review: { id: review.id, body: review.body, comments },
+      }),
     }),
-  });
+  );
 }
 
 /** O marcador de uma rodada de CI, logo antes do agente; numa rodada de revisão não há SHA. */
@@ -371,7 +372,15 @@ async function marcaRodada(): Promise<void> {
 
 async function depoisDaRodada(): Promise<void> {
   const pr = Number(env("PR"));
-  const result = afterRound({ agentOutcome: env("AGENT_OUTCOME"), runUrl });
+  const result = await roundResult({
+    agentOutcome: env("AGENT_OUTCOME"),
+    runUrl,
+    headBefore: process.env.HEAD_BEFORE ?? "",
+    branch: process.env.BRANCH ?? "",
+    readBranchHead: async (branch) =>
+      (await get(`/repos/${repo}/git/ref/heads/${branch}`))?.object?.sha ??
+      null,
+  });
   if (!result) {
     say("ok", `rodada do PR #${pr} terminou com success`);
     return;
