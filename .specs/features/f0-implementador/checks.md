@@ -205,7 +205,7 @@ Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml >
 
 ## Handoff
 
-- **Settled mid-build:** none
+- **Settled mid-build:** go-ahead for GitHub: push `feature/f0-implementador`, open its PR into `develop`, after the owner's merge create the proof issue citing `.specs/features/f0-saude/plan.md`, apply `ia` with the owner's `gh`, and dispatch a round with a foreign `review_id`; merges stay with the owner - user: "Tudo (Recommended)". Claude GitHub app is installed on the repository - user: "Sim, instalado"
 - **Dispatched:** none
 - **Boundary:** -
 - **Abandoned:** -
