@@ -4,14 +4,15 @@
 Prints one `PASS Cn <claim>` or `FAIL Cn <claim>` line per claim and exits 1 if any fails.
 
   railway      reads the project through `railway api` and `railway environment config`, the two
-               domains over HTTPS, and the repository through `gh` and `git` (C1-C7, C9, C12-C14,
+               domains over HTTPS, and the repository through `gh` and `git` (C1-C9, C12-C14,
                C16-C18)
   healthcheck  creates the throwaway environment `prova-healthcheck` from `homologacao`, deploys the
                `develop` head, redeploys it with a start command that answers 503 on every path,
                watches the deployment fail while the domain keeps answering, and deletes the
                environment (C10, about 12 minutes)
   sono         waits 15 minutes without a request to either domain, reads both deployments as
-               SLEEPING, then wakes each one with GET /api/saude (C15, about 17 minutes)
+               SLEEPING, then wakes each one with GET /api/saude (criteria 13 and 14; proves no
+               check since the owner dropped C15; about 17 minutes)
 
 Needs: the Railway CLI (5.x) logged in as the owner, an authenticated `gh`, and `git` with the
 `origin` remote. No Railway token is read or written by this script.
@@ -179,9 +180,10 @@ def railway_steps():
         r" if (!/\.ya?ml$/.test(f)) continue;"
         " const wf = parse(readFileSync('.github/workflows/' + f, 'utf8'));"
         " for (const [job, def] of Object.entries(wf.jobs ?? {})) {"
+        "  if (/railway/i.test(String(def.uses ?? ''))) out.push(f + ':' + job + ':' + def.uses);"
         "  for (const step of def.steps ?? []) {"
         "   const run = String(step.run ?? ''); const uses = String(step.uses ?? '');"
-        r"   if (/(^|[\s;&|(])railway(\s|$)/m.test(run) || /railway/i.test(uses))"
+        r"   if (/(^\s*|[;&|(]\s*|\/)railway(\s|$)|@railway\/cli/m.test(run) || /railway/i.test(uses))"
         "    out.push(f + ':' + job + ':' + (step.name ?? uses ?? 'run'));"
         "  }"
         " }"
@@ -242,7 +244,13 @@ def check_railway():
         live = [(name, d["meta"].get("commitHash", "")[:7], d["status"])
                 for name, env in environments().items() for d in deployments(env["id"])
                 if d["status"] in LIVE and (d.get("meta") or {}).get("commitHash") in red]
+        print(f"C5: {len(red)} commits with a red push gates on develop or master", flush=True)
         return not live, f"{len(red)} red push commits; live: {live}"
+
+    def wait_for_ci_on():
+        flags = {name: env_config(name).get("source", {}).get("checkSuites") for name in ENVS}
+        return all(flag is True for flag in flags.values()), f"{flags}"
+    proving("C5", "Wait for CI is on in both environments", wait_for_ci_on)
     proving("C5", "no SUCCESS deployment of a commit whose push gates failed", no_live_red_commit)
 
     proving("C6", "homologacao serves the home page", lambda: home_ok(DOMAINS["homologacao"]))
@@ -252,6 +260,21 @@ def check_railway():
             domains = sorted(env_config(name).get("networking", {}).get("serviceDomains", {}))
             return domains == [domain], f"{domains}"
         proving("C7", f"{name} has the domain {domain}", has_domain)
+
+    for name in ENVS:
+        def service_healthcheck(name=name):
+            deploy = env_config(name).get("deploy", {})
+            return (deploy.get("healthcheckPath") == HEALTHCHECK_PATH
+                    and deploy.get("healthcheckTimeout") == HEALTHCHECK_TIMEOUT), (
+                f"{deploy.get('healthcheckPath')} {deploy.get('healthcheckTimeout')}")
+        proving("C8", f"{name} has the healthcheck /api/saude and 300 s in the service",
+                service_healthcheck)
+
+    def no_config_file():
+        tracked = [p for p in run(["git", "ls-files"]).splitlines()
+                   if os.path.basename(p).lower() in ("railway.json", "railway.toml")]
+        return not tracked, f"{tracked}"
+    proving("C8", "no railway.json or railway.toml is tracked", no_config_file)
 
     for name in ENVS:
         def healthcheck(name=name):
@@ -317,20 +340,36 @@ def check_railway():
         if not open_prs:
             return False, "no open PR into develop to observe"
         now = environments()
-        ok = sorted(now) == ["homologacao", "producao"] and not any(e["isEphemeral"] for e in now.values())
-        return ok, f"{len(open_prs)} open PRs; environments {sorted(now)}"
+        flags = railway_api("query($p:String!){project(id:$p){prDeploys botPrEnvironments}}",
+                            {"p": PROJECT_ID})["project"]
+        ok = (sorted(now) == ["homologacao", "producao"]
+              and not any(e["isEphemeral"] for e in now.values())
+              and flags["prDeploys"] is False and flags["botPrEnvironments"] is False)
+        return ok, f"{len(open_prs)} open PRs; environments {sorted(now)}; {flags}"
     proving("C17", "an open PR has no Railway environment", no_pr_environment)
 
     def loop_ran_nothing():
-        runs = [r for r in runs_on(develop) if r["name"] in ("implementador", "revisor")]
-        names = sorted({r["name"] for r in runs})
+        # A PR whose head is this commit (develop -> master) fires implementador and revisor on it
+        # too; the ones the push fired are the first of each created after the push gates ended.
+        runs = runs_on(develop)
+        pushes = [r for r in runs if r["name"] == "gates" and r["event"] == "push"]
+        if len(pushes) != 1:
+            return False, f"{len(pushes)} push gates runs on {develop[:7]}"
+        ended = pushes[0]["updated_at"]
+        fired = []
+        for name in ("implementador", "revisor"):
+            after = sorted((r for r in runs if r["name"] == name and r["event"] == "workflow_run"
+                            and r["created_at"] >= ended), key=lambda r: r["created_at"])
+            if after:
+                fired.append(after[0])
         bad = []
-        for r in runs:
+        for r in fired:
             jobs = gh_api(f"repos/{REPO}/actions/runs/{r['id']}/jobs")["jobs"]
             ran = [j["name"] for j in jobs if j["conclusion"] != "skipped"]
-            if r["event"] != "workflow_run" or r["conclusion"] not in ("success", "skipped") or ran:
-                bad.append((r["name"], r["event"], r["conclusion"], ran))
-        return names == ["implementador", "revisor"] and not bad, f"{names} {bad}"
+            if r["conclusion"] not in ("success", "skipped") or ran:
+                bad.append((r["name"], r["id"], r["conclusion"], ran))
+        names = sorted(r["name"] for r in fired)
+        return names == ["implementador", "revisor"] and not bad, f"{[(r['name'], r['id']) for r in fired]} {bad}"
     proving("C18", "implementador and revisor on the develop head ran no job", loop_ran_nothing)
 
 
@@ -385,6 +424,7 @@ def check_healthcheck():
             {"s": service_id(), "e": env_id, "i": {"startCommand": FAILED_START}})
         broken_id = deploy(env_id, sha)
         started = time.time()
+        deploying_at = None
         served, answers = True, 0
         status = None
         while time.time() - started < 1200:
@@ -393,12 +433,21 @@ def check_healthcheck():
             served = served and ok
             found = [d for d in deployments(env_id, 20) if d["id"] == broken_id]
             status = found[0]["status"] if found else None
+            if status == "DEPLOYING" and deploying_at is None:
+                deploying_at = time.time()
             if status in ("FAILED", "CRASHED", "SUCCESS", "REMOVED"):
                 break
             time.sleep(20)
-        elapsed = time.time() - started
+        elapsed = time.time() - (deploying_at or started)
+        broken = [d for d in deployments(env_id, 20) if d["id"] == broken_id]
+        manifest = ((broken[0].get("meta") or {}).get("serviceManifest", {}).get("deploy", {})
+                    if broken else {})
         claim("C10", "a redeploy answering 503 ends FAILED no sooner than 300 s",
-              status == "FAILED" and elapsed >= HEALTHCHECK_TIMEOUT, f"{status} after {elapsed:.0f} s")
+              status == "FAILED" and deploying_at is not None and elapsed >= HEALTHCHECK_TIMEOUT
+              and manifest.get("healthcheckPath") == HEALTHCHECK_PATH
+              and manifest.get("healthcheckTimeout") == HEALTHCHECK_TIMEOUT,
+              f"{status} {elapsed:.0f} s after DEPLOYING; manifest {manifest.get('healthcheckPath')} "
+              f"{manifest.get('healthcheckTimeout')}")
         after_ok, after_detail = saude_ok(domain)
         claim("C10", "the domain kept answering /api/saude 200 during and after the failed deploy",
               served and after_ok and answers > 0, f"{answers} probes, after: {after_detail}")
@@ -407,7 +456,13 @@ def check_healthcheck():
               f"{type(error).__name__}: {error}")
     finally:
         if env_id is not None:
-            run(["railway", "environment", "delete", THROWAWAY, "--yes", "--json"], check=False)
+            for attempt in range(8):
+                out = run(["railway", "environment", "delete", THROWAWAY, "--yes", "--json"],
+                          check=False)
+                if THROWAWAY not in environments():
+                    break
+                print(f"delete {THROWAWAY} attempt {attempt + 1}: {out.strip()[-200:]}", flush=True)
+                time.sleep(15)
         now = environments()
         claim("C10", "the throwaway environment is deleted and the project is back to two environments",
               sorted(now) == ["homologacao", "producao"], f"{sorted(now)}")

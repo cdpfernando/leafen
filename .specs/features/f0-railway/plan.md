@@ -27,8 +27,8 @@ Quando isto sair, um merge em `develop` com os workflows verdes põe o commit em
 Reusa a integração GitHub do Railway, o Wait for CI, o healthcheck, o Serverless e o builder
 Railpack como vêm - sem workflow de deploy, sem token do Railway no GitHub - e a rota `GET /api/saude`
 da fatia Saúde como healthcheck. As regras que decidem se um commit sobe são do Railway,
-configuradas; a parte que vive no repositório (`railway.json`) é conferida por um teste Vitest
-dentro de `pnpm gates`, e o resto da configuração é lido da API do Railway pelas provas.
+configuradas no serviço de cada ambiente (o healthcheck também, door 3b) e lidas da API do Railway
+pelas provas; o repositório não guarda configuração do Railway.
 
 1. merge de um PR em `develop` ou `master` -> GitHub (exists) - grava o commit na branch e dispara
    o `gates` de `push` (exists); `implementador` e `revisor` recebem o `workflow_run` do `gates` e
@@ -36,7 +36,7 @@ dentro de `pnpm gates`, e o resto da configuração é lido da API do Railway pe
 2. integração GitHub do Railway (door 1) - vê o push na branch de gatilho do ambiente (`develop` →
    `homologacao`, `master` → `producao`) e segura o deploy em `WAITING` até todo workflow do GitHub
    Actions no commit terminar; um `failure` marca o deploy `SKIPPED`
-3. Railpack (new) - constrói a imagem com `railway.json` (door 3): Node da faixa `engines.node`
+3. Railpack (new) - constrói a imagem: Node da faixa `engines.node`
    (24), pnpm do `packageManager`, `next build`
 4. deploy do Railway (door 1) - sobe o container no `PORT` que o Railway injeta e chama
    `GET /api/saude` (exists) até `200`, por até 300 s: com `200` o deploy fica `SUCCESS` e passa a
@@ -49,7 +49,7 @@ flowchart LR
     M["1. merge em develop ou master - GitHub (exists)"] --> G["1. gates no push (exists)"]
     G --> R{"2. Wait for CI do Railway (door 1)"}
     R -- algum failure --> S["2. deploy SKIPPED - Railway (door 1)"]
-    R -- success, skipped ou neutral --> B["3. Railpack (new) com railway.json (door 3)"]
+    R -- success, skipped ou neutral --> B["3. Railpack (new)"]
     B --> H{"4. healthcheck GET /api/saude (exists) = 200 em até 300 s?"}
     H -- não --> F["4. deploy FAILED, o anterior segue no ar - Railway (door 1)"]
     H -- sim --> A["5. domínio do ambiente (door 2)"]
@@ -65,7 +65,7 @@ flowchart LR
 | stored data | nada a migrar - o app não tem banco nem armazenamento |
 | readers | `GET /api/saude` ganha um leitor, o healthcheck do Railway (AD-023), que o plano da Saúde deixou para esta fatia; `.design/f0-fundacao.md` "Em aberto": a linha da branch por ambiente passa a verificada (emendada junto com este plano); `gates.yml` já roda no push, sem mudança |
 
-Data: none - nada guardado é lido ou escrito; a configuração do Railway vive na conta do Railway e em `railway.json`.
+Data: none - nada guardado é lido ou escrito; a configuração do Railway vive no serviço de cada ambiente, na conta do Railway (door 3b).
 
 ```mermaid
 stateDiagram-v2
@@ -98,6 +98,7 @@ stateDiagram-v2
 | 3. configuração do deploy no repositório | `railway.json` na raiz com `"$schema": "https://railway.com/railway.schema.json"` e `deploy.healthcheckPath` `"/api/saude"`, `deploy.healthcheckTimeout` `300`; build e start, se o Railpack precisar, também aqui; branch de gatilho, Wait for CI, Serverless, domínio e variáveis ficam no serviço (o config as code não os tem) | só o painel - a configuração que decide se um commit sobe fica fora do PR, invisível para o Revisor e para o dono, e muda sem rastro |
 | 4. os dois ambientes dormem (AD-024) | Serverless ligado no serviço em `homologacao` e em `producao`; variável `NEXT_TELEMETRY_DISABLED=1` nos dois, porque a telemetria do Next é pacote de saída e impede o sono; uma feature futura com conexão permanente conecta por requisição ou supersede AD-024 | sempre ligados - custo de dois Next.js ociosos o mês todo; só homologação dormindo - era a recomendação, o dono escolheu "Os dois dormem" |
 | 3a. prazo do `railway.json` (AD-025, achado no build) | o Railway descontinuou o config as code: `railway.json` vale até 2027-01-01; o healthcheck do door 3 migra para `.railway/railway.ts` antes dessa data, numa tarefa depois da v1 | migrar já para o IaC - padrão e pacote novos no meio da F0, a 7 dias da entrega; healthcheck só no serviço - some do PR e do Revisor |
+| 3b. healthcheck no serviço (AD-026, achado no build; substitui 3 e 3a) | `healthcheckPath` `/api/saude` e `healthcheckTimeout` `300` no serviço `leafen` de `homologacao` e de `producao`, gravados pela API do Railway; nenhum `railway.json` ou `railway.toml` no repositório. O Railway recusa config as code em serviço novo ("Config as Code (railway.json / railway.toml) is deprecated. Use Infrastructure as Code (.railway/railway.ts) instead") e ignorou o `railway.json` no deploy do #21 | migrar já para o IaC (`.railway/railway.ts`) - padrão e dependência novos e checks reescritos a 7 dias da entrega; fica como tarefa depois da v1 |
 
 - Nothing else in this change is hard to reverse
 
@@ -126,9 +127,9 @@ Uma versão nova só recebe tráfego depois que `GET /api/saude` responde `200`;
 
 **Acceptance Criteria**
 
-7. The file `railway.json` at the repository root SHALL set `deploy.healthcheckPath` to `"/api/saude"` and `deploy.healthcheckTimeout` to `300`, and the deployments of criteria 3 and 10 SHALL report those two values in their Railway configuration
-8. The repository SHALL have a test inside `pnpm gates` that fails if `railway.json` stops parsing as JSON, or its `deploy.healthcheckPath` is not `"/api/saude"`, or its `deploy.healthcheckTimeout` is not `300`, and `pnpm gates` SHALL exit `0`
-   - `healthcheckPath` trocado para `"/api/health"` → o teste falha e `pnpm gates` sai `1`
+7. The service SHALL have `healthcheckPath` `/api/saude` and `healthcheckTimeout` `300` in both `homologacao` and `producao`, as read from the Railway API, and the deployments of criteria 3 and 10 SHALL report those two values in their Railway configuration (reworded after AD-026: the healthcheck lives in the service, not in `railway.json`)
+8. The repository SHALL track no `railway.json` or `railway.toml`, and `pnpm gates` SHALL exit `0` (reworded after AD-026: a config-as-code file the Railway ignores would read as configuration that does nothing)
+   - um `railway.json` de volta na raiz → falha
 9. IF a new deployment's `GET /api/saude` does not answer `200` within 300 s THEN Railway SHALL mark that deployment `FAILED` and the previous `SUCCESS` deployment SHALL keep answering `200` `{"status":"ok"}` on the environment's domain
    - provado num ambiente descartável do mesmo projeto, criado e apagado pela prova, com um commit cuja `/api/saude` responde `503`: o deploy fica `FAILED` e o domínio desse ambiente segue servindo o deploy anterior; ao fim, o projeto volta a ter só os dois ambientes do critério 1
 
@@ -187,7 +188,8 @@ O deploy acontece sem que o GitHub guarde um token do Railway.
 | Região | `us-east4` (US East, Virginia) nos dois ambientes | a região do Railway mais próxima do Brasil, onde estão a fotógrafa e os clientes; o banco da F2 vai para a mesma | n |
 | Quem configura o Railway | o builder, uma vez, pelo MCP ou pela CLI do Railway com o login do dono nesta máquina; nada no GitHub fala com o Railway | sem token no repositório público (critério 15); o Railway lê o GitHub pelo próprio app | n |
 | Réplicas | 1 por ambiente | app sem estado e sem carga; o Serverless já pressupõe poucas instâncias | n |
-| Start do Next | `next start` ouvindo o `PORT` que o Railway injeta; o builder confere se o Railpack já o faz ou se o `railway.json` precisa de `startCommand` | a doc do Railway pede `--port $PORT` para o Next; é detalhe do diff, preso pelos critérios 3 e 10 | n |
+| Start do Next | `next start` ouvindo o `PORT` que o Railway injeta; o builder confere se o Railpack já o faz ou se o serviço precisa de `startCommand` | a doc do Railway pede `--port $PORT` para o Next; é detalhe do diff, preso pelos critérios 3 e 10 | n |
+| Prova dos critérios 13 e 14 (sono medido) | nenhuma nesta fatia; o critério 12 (configuração do sono) segue provado, e `verify_railway.py sono` fica disponível para rodar à mão | user: "nao vou esperar até as 21h31, pula esse check" | y |
 | Prova do critério 9 | ambiente descartável do mesmo projeto, apagado ao fim, em vez de quebrar homologação | quebrar `develop` exigiria um PR com `/api/saude` vermelha mergeado, o que os gates impedem | n |
 
 **Open questions:**
