@@ -68,6 +68,60 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md finding 3; C10, C21 (github)
 - last seen: 2026-12-05T03:25:47Z
 
+### L-010 - Set queue: max on a concurrency group whose pending runs must all run; the default single queue cancels a pending run silently
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 1 (C23) (github-actions)
+- last seen: 2026-12-06T15:12:39Z
+
+### L-011 - Dedupe work per commit with a marker the workflow writes, since a re-run or a reopened PR fires the same completed event again
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 2 (C16) (github-actions)
+- last seen: 2026-12-06T15:12:39Z
+
+### L-012 - Count a PR's CI failures from the runs linked to the PR since it was created, not from its current commits, which a force-push rewrites
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 3 (C15) (github-actions)
+- last seen: 2026-12-06T15:12:39Z
+
+### L-013 - Serialize every agent that pushes to the same branch under one lock, not one lock per trigger
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 4 (C25) (github-actions)
+- last seen: 2026-12-06T15:12:40Z
+
+### L-014 - Assert a workflow expression as the exact string, not by substrings it contains
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 5 (C23) (github-actions)
+- last seen: 2026-12-06T15:12:40Z
+
+### L-015 - Keep every rule a workflow CLI applies in the tested pure module; the CLI only reads, calls and writes
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 6 (C8 C22) (github-actions)
+- last seen: 2026-12-06T15:12:40Z
+
+### L-016 - Judge only the first marker line of a document, so a quoted example cannot satisfy it
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `specs` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md finding 7 (C1) (specs)
+- last seen: 2026-12-06T15:12:40Z
+
+### L-017 - Assert that the decision returns the marker it relies on and that the workflow step posts it
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md round 2 finding 1 (C30) (github-actions)
+- last seen: 2026-12-06T15:12:40Z
+
+### L-018 - Write a state marker only after every step that can fail before the work it marks
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-implementador
+- evidence: verification.md round 2 finding 3 (C30) (github-actions)
+- last seen: 2026-12-06T15:12:40Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.
