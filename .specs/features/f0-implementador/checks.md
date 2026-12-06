@@ -166,13 +166,16 @@ Proof: `pnpm gates`
 **C29** - Only the round agent step sets `allowed_bots: "claude[bot]"`: on `workflow_run` the action checks the actor of the upstream CI run, which on the agent's PR is `claude[bot]`, and refuses bots by default; the issue agent step has no `allowed_bots` (AC 16, door 1; appended while building - found in the action's `docs/security.md`, read via Context7 on 06/12/2026)
 Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml > lets only the round agent act on runs started by claude[bot]
 
-**C30** - A round runs once per commit even when its checks run again: before the agent, the round job comments on the PR the marker `Rodada de CI em <sha>.`; a failure event for a head whose marker exists in a `github-actions[bot]` comment (a re-run of the failed check, or the PR closed and reopened) → `skip`; the same marker text in a comment by anyone else is ignored (AC 17, AD-016; appended after Verifier finding 2)
+**C30** - A round runs once per commit even when its checks run again: in a step of its own right before the agent, after the decision has written its outputs, the round job comments on the PR the marker `Rodada de CI em <sha>.` (a failed post skips the agent and the after step labels the PR); a failure event for a head whose marker exists in a `github-actions[bot]` comment (a re-run of the failed check, or the PR closed and reopened) → `skip`; the same marker text in a comment by anyone else is ignored (AC 17, AD-016; appended after Verifier finding 2)
 Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > runs no second round for a commit whose round already ran
 Proof: run unit | ✓ tests/implementador.test.ts > roundsDone > reads round markers only from github-actions[bot] comments
+Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > carries the marker of the commit on a round
+Proof: run unit | ✓ tests/implementador-workflow.test.ts > implementador.yml > marks the round on the PR right before the round agent
 
-**C31** - The failure count also counts red heads a force-push removed from the PR (runs whose `pull_requests` include the PR): A, B, C red, the PR rewritten to D alone and D red → count 4, `revisao-humano`; the round prompt forbids force-push and rebase (AC 17, AC 18; appended after Verifier finding 3)
+**C31** - The failure count also counts red heads a force-push removed from the PR (runs whose `pull_requests` include the PR): A, B, C red, the PR rewritten to D alone and D red → count 4, `revisao-humano`; the round prompt forbids force-push and rebase; runs created before the PR (an earlier PR of a reused `feature/issue-<N>` branch) count nothing (AC 17, AC 18, AC 10; appended after Verifier finding 3, narrowed after the round-2 finding 2)
 Proof: run unit | ✓ tests/implementador.test.ts > failureCount > counts red heads a force-push removed from the PR
 Proof: run unit | ✓ tests/implementador.test.ts > roundPrompt > tells the round agent not to rewrite the branch
+Proof: run unit | ✓ tests/implementador.test.ts > failureCount > ignores red runs of an earlier PR on the same branch
 
 **C32** - While an `implementador` run from `issues` for the PR's issue is still in progress, a CI failure on the PR → `wait`, so the issue agent and a round agent never work on `feature/issue-<N>` at once (AC 25; appended after Verifier finding 4)
 Proof: run unit | ✓ tests/implementador.test.ts > decideCiRound > waits while the issue agent still runs on the PR branch

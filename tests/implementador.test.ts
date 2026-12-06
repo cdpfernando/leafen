@@ -14,6 +14,7 @@ import {
   LOOP_CLOSED,
   type PullRequest,
   planPaths,
+  roundMarker,
   roundPrompt,
   roundsDone,
   runUrl,
@@ -333,6 +334,7 @@ function pull(overrides: Partial<PullRequest> = {}): PullRequest {
     headSha: "A",
     labels: [],
     commits: [{ sha: "A", author: "claude[bot]" }],
+    createdAt: "2026-12-06T09:00:00Z",
     ...overrides,
   };
 }
@@ -379,7 +381,12 @@ describe("failureCount", () => {
     const elsewhere = { ...run("gates", "Y", "failure", 49), prNumbers: [7] };
     const d = { ...run("gates", "D", "failure", 54), prNumbers: [31] };
     const runs = [...history, elsewhere, d];
-    expect(failureCount(shas("D"), runs, 31)).toBe(4);
+    expect(
+      failureCount(shas("D"), runs, {
+        number: 31,
+        createdAt: "2026-12-06T09:00:00Z",
+      }),
+    ).toBe(4);
     const decision = decideCiRound({
       pr: pull({ headSha: "D", commits: shas("D") }),
       eventRun: d,
@@ -392,6 +399,27 @@ describe("failureCount", () => {
       action: "revisao-humano",
       comment: LOOP_CLOSED,
     });
+  });
+
+  it("ignores red runs of an earlier PR on the same branch", () => {
+    const old = ["A", "B", "C"].map((sha, i) => ({
+      ...run("gates", sha, "failure", 10 + i),
+      createdAt: "2026-12-05T10:00:00Z",
+      prNumbers: [31],
+    }));
+    const e = {
+      ...run("gates", "E", "failure", 30),
+      createdAt: "2026-12-06T10:30:00Z",
+      prNumbers: [31],
+    };
+    const pr = { number: 31, createdAt: "2026-12-06T09:00:00Z" };
+    expect(failureCount(shas("E"), [...old, e], pr)).toBe(1);
+    const decision = decideCiRound({
+      pr: pull({ headSha: "E", commits: shas("E") }),
+      eventRun: e,
+      runs: [...old, e, run("commits", "E", "success", 29)],
+    });
+    expect(decision.action).toBe("round");
   });
 
   it("counts only runs triggered by pull_request", () => {
@@ -519,6 +547,22 @@ describe("decideCiRound", () => {
         roundsDone: ["A"],
       }).action,
     ).toBe("skip");
+  });
+
+  it("carries the marker of the commit on a round", () => {
+    const gates = run("gates", "A", "failure", 66);
+    const decision = decideCiRound({
+      pr: pull(),
+      eventRun: gates,
+      runs: [gates, run("commits", "A", "success", 65)],
+    });
+    expect(decision).toMatchObject({
+      action: "round",
+      marker: "Rodada de CI em A.",
+    });
+    expect(
+      roundsDone([{ user: "github-actions[bot]", body: roundMarker("A") }]),
+    ).toEqual(["A"]);
   });
 
   it("waits while the issue agent still runs on the PR branch", () => {

@@ -130,6 +130,23 @@ describe("implementador.yml", () => {
     }
   });
 
+  it("marks the round on the PR right before the round agent", () => {
+    const mark = indexOf(roundJob, (s) =>
+      /implementador\.ts" marca-rodada$/m.test(s.run ?? ""),
+    );
+    const agent = indexOf(
+      roundJob,
+      (s) => s.uses?.startsWith("anthropics/") ?? false,
+    );
+    expect(mark).toBe(agent - 1);
+    const step = roundJob.steps[mark];
+    expect(step.if).toBe("steps.rodada.outputs.action == 'round'");
+    expect(step.env?.PR).toBe(expr("steps.rodada.outputs.pr"));
+    expect(step.env?.SHA).toBe(expr("steps.rodada.outputs.sha"));
+    const decide = indexOf(roundJob, (s) => s.id === "rodada");
+    expect(decide).toBeLessThan(mark);
+  });
+
   it("lets only the round agent act on runs started by claude[bot]", () => {
     expect(agentOf(roundJob).with?.allowed_bots).toBe("claude[bot]");
     expect(agentOf(issueJob).with).not.toHaveProperty("allowed_bots");

@@ -136,6 +136,13 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm exec playwright install --with-deps chromium
+      - name: marca a rodada no PR
+        if: steps.rodada.outputs.action == 'round'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ steps.rodada.outputs.pr }}
+          SHA: ${{ steps.rodada.outputs.sha }}
+        run: node "$RUNNER_TEMP/implementador.ts" marca-rodada
       - id: agente
         name: agente na branch do PR
         if: steps.rodada.outputs.action == 'round'

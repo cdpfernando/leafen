@@ -22,6 +22,7 @@ import {
   issuePrompt,
   type PullRequest,
   type Review,
+  roundMarker,
   roundPrompt,
   roundsDone,
 } from "./implementador-lib.ts";
@@ -123,6 +124,7 @@ async function pullRequest(number: number): Promise<PullRequest | null> {
     headRef: pr.head.ref,
     headSha: pr.head.sha,
     labels: pr.labels.map((l: Json) => l.name),
+    createdAt: pr.created_at,
     commits: commits.map((c) => ({
       sha: c.sha,
       author: c.author?.login ?? null,
@@ -138,6 +140,7 @@ const toRun = (r: Json): CiRun => ({
   status: r.status,
   conclusion: r.conclusion,
   updatedAt: r.updated_at,
+  createdAt: r.created_at,
   prNumbers: (r.pull_requests ?? []).map((p: Json) => p.number),
 });
 
@@ -273,7 +276,6 @@ async function rodadaDeCi(): Promise<void> {
       output({ action: decision.action });
       return;
     }
-    await comment(pr.number, decision.marker);
     const dir = join(env("RUNNER_TEMP"), "logs-ci");
     mkdirSync(dir, { recursive: true });
     const logs: string[] = [];
@@ -295,6 +297,7 @@ async function rodadaDeCi(): Promise<void> {
     output({
       action: "round",
       pr: String(pr.number),
+      sha: decision.sha,
       branch: pr.headRef,
       prompt: roundPrompt({
         kind: "ci",
@@ -357,6 +360,15 @@ async function rodadaDeRevisao(): Promise<void> {
   });
 }
 
+/** O marcador de uma rodada de CI, logo antes do agente; numa rodada de revisão não há SHA. */
+async function marcaRodada(): Promise<void> {
+  const sha = process.env.SHA ?? "";
+  if (!sha) return;
+  const pr = Number(env("PR"));
+  await comment(pr, roundMarker(sha));
+  say("marcador", roundMarker(sha));
+}
+
 async function depoisDaRodada(): Promise<void> {
   const pr = Number(env("PR"));
   const result = afterRound({ agentOutcome: env("AGENT_OUTCOME"), runUrl });
@@ -376,6 +388,7 @@ const commands: Record<string, () => Promise<void>> = {
     process.env.GITHUB_EVENT_NAME === "workflow_dispatch"
       ? rodadaDeRevisao()
       : rodadaDeCi(),
+  "marca-rodada": marcaRodada,
   "depois-da-rodada": depoisDaRodada,
 };
 

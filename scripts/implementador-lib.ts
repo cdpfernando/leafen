@@ -184,6 +184,8 @@ export type CiRun = {
   status: string;
   conclusion: string | null;
   updatedAt: string;
+  /** Quando a execução foi criada; sem ele, vale `updatedAt`. */
+  createdAt?: string;
   /** Os PRs que o GitHub liga à execução (`pull_requests`). */
   prNumbers?: number[];
 };
@@ -196,6 +198,7 @@ export type PullRequest = {
   headSha: string;
   labels: string[];
   commits: { sha: string; author: string | null }[];
+  createdAt: string;
 };
 
 const isCiCheck = (run: CiRun) =>
@@ -204,12 +207,13 @@ const isCiCheck = (run: CiRun) =>
 
 /**
  * Commits distintos do PR com `gates` ou `commits` (de pull_request) em failure (AD-016),
- * contando também os que um force-push tirou do PR, pelas execuções que o GitHub liga a ele.
+ * contando também os que um force-push tirou do PR, pelas execuções que o GitHub liga a ele
+ * criadas depois do PR (a branch `feature/issue-<N>` pode ter tido um PR anterior).
  */
 export function failureCount(
   commits: { sha: string }[],
   runs: CiRun[],
-  pr?: number,
+  pr?: { number: number; createdAt: string },
 ): number {
   const prShas = new Set(commits.map((c) => c.sha));
   const failed = runs.filter(
@@ -217,7 +221,9 @@ export function failureCount(
       isCiCheck(r) &&
       r.conclusion === "failure" &&
       (prShas.has(r.headSha) ||
-        (pr !== undefined && (r.prNumbers ?? []).includes(pr))),
+        (pr !== undefined &&
+          (r.prNumbers ?? []).includes(pr.number) &&
+          (r.createdAt ?? r.updatedAt) >= pr.createdAt)),
   );
   return new Set(failed.map((r) => r.headSha)).size;
 }
@@ -329,7 +335,7 @@ export function decideCiRound(input: {
       reason: `a falha de ${decider.name} em ${pr.headSha} decide a rodada`,
     };
   }
-  const count = failureCount(pr.commits, [...input.runs, eventRun], pr.number);
+  const count = failureCount(pr.commits, [...input.runs, eventRun], pr);
   if (count > MAX_CI_ROUNDS) {
     return {
       action: "revisao-humano",
