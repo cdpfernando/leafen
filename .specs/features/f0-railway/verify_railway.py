@@ -4,7 +4,7 @@
 Prints one `PASS Cn <claim>` or `FAIL Cn <claim>` line per claim and exits 1 if any fails.
 
   railway      reads the project through `railway api` and `railway environment config`, the two
-               domains over HTTPS, and the repository through `gh` and `git` (C1-C7, C9, C12-C14,
+               domains over HTTPS, and the repository through `gh` and `git` (C1-C9, C12-C14,
                C16-C18)
   healthcheck  creates the throwaway environment `prova-healthcheck` from `homologacao`, deploys the
                `develop` head, redeploys it with a start command that answers 503 on every path,
@@ -254,6 +254,21 @@ def check_railway():
         proving("C7", f"{name} has the domain {domain}", has_domain)
 
     for name in ENVS:
+        def service_healthcheck(name=name):
+            deploy = env_config(name).get("deploy", {})
+            return (deploy.get("healthcheckPath") == HEALTHCHECK_PATH
+                    and deploy.get("healthcheckTimeout") == HEALTHCHECK_TIMEOUT), (
+                f"{deploy.get('healthcheckPath')} {deploy.get('healthcheckTimeout')}")
+        proving("C8", f"{name} has the healthcheck /api/saude and 300 s in the service",
+                service_healthcheck)
+
+    def no_config_file():
+        tracked = [p for p in run(["git", "ls-files"]).splitlines()
+                   if p.lower() in ("railway.json", "railway.toml")]
+        return not tracked, f"{tracked}"
+    proving("C8", "no railway.json or railway.toml is tracked", no_config_file)
+
+    for name in ENVS:
         def healthcheck(name=name):
             env_id = environments()[name]["id"]
             live = [d for d in deployments(env_id, 20) if d["status"] in ("SUCCESS", "SLEEPING")]
@@ -322,15 +337,27 @@ def check_railway():
     proving("C17", "an open PR has no Railway environment", no_pr_environment)
 
     def loop_ran_nothing():
-        runs = [r for r in runs_on(develop) if r["name"] in ("implementador", "revisor")]
-        names = sorted({r["name"] for r in runs})
+        # A PR whose head is this commit (develop -> master) fires implementador and revisor on it
+        # too; the ones the push fired are the first of each created after the push gates ended.
+        runs = runs_on(develop)
+        pushes = [r for r in runs if r["name"] == "gates" and r["event"] == "push"]
+        if len(pushes) != 1:
+            return False, f"{len(pushes)} push gates runs on {develop[:7]}"
+        ended = pushes[0]["updated_at"]
+        fired = []
+        for name in ("implementador", "revisor"):
+            after = sorted((r for r in runs if r["name"] == name and r["event"] == "workflow_run"
+                            and r["created_at"] >= ended), key=lambda r: r["created_at"])
+            if after:
+                fired.append(after[0])
         bad = []
-        for r in runs:
+        for r in fired:
             jobs = gh_api(f"repos/{REPO}/actions/runs/{r['id']}/jobs")["jobs"]
             ran = [j["name"] for j in jobs if j["conclusion"] != "skipped"]
-            if r["event"] != "workflow_run" or r["conclusion"] not in ("success", "skipped") or ran:
-                bad.append((r["name"], r["event"], r["conclusion"], ran))
-        return names == ["implementador", "revisor"] and not bad, f"{names} {bad}"
+            if r["conclusion"] not in ("success", "skipped") or ran:
+                bad.append((r["name"], r["id"], r["conclusion"], ran))
+        names = sorted(r["name"] for r in fired)
+        return names == ["implementador", "revisor"] and not bad, f"{[(r['name'], r['id']) for r in fired]} {bad}"
     proving("C18", "implementador and revisor on the develop head ran no job", loop_ran_nothing)
 
 

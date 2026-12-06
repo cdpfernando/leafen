@@ -1,21 +1,20 @@
 # F0 Fundação - Railway - checks
 
 Build: `pnpm exec biome ci`; `pnpm exec tsc --noEmit`
-Run unit: `pnpm exec vitest run --reporter=verbose`
 Run railway: `python .specs/features/f0-railway/verify_railway.py railway`
 Plan: `.specs/features/f0-railway/plan.md`
 
-18 checks in 6 slices · 4 one-way doors · 2 open, of which 1 blocks (Railway access, checked as the first build action) and 1 blocks go-live (the `develop` → `master` merge)
+18 checks in 6 slices · 6 one-way doors (3 and 3a superseded by 3b) · 2 open, both resolved during the build (Railway access granted; `develop` → `master` merged in #22)
 
-The repository part is `railway.json` at the root, guarded by `tests/railway.test.ts` inside the
-`vitest` gate. Everything else lives in the Railway account and is read live:
+Nothing of the Railway configuration lives in the repository (AD-026): it is in the service of each
+environment and is read live:
 `verify_railway.py railway` reads the project through the Railway CLI (`--json`, the owner's login
 on this machine), the domains over HTTPS and the repository through `gh`, and prints
 `PASS Cn <claim>` or `FAIL Cn <claim>`. Two claims need their own run, because each changes or
 waits on the live project: `healthcheck` creates a throwaway environment, breaks its
 `/api/saude` and deletes it; `sono` waits 15 minutes without a request. The live claims pass only
 after this slice's PR is merged into `develop` (C3-C6) and after the owner merges `develop` into
-`master` (C11, C12).
+`master` (C12, C13).
 
 ## Checks
 
@@ -49,9 +48,10 @@ Proof: run railway | PASS C7 producao has the domain leafen.up.railway.app
 
 ### S2 - um deploy sem `/api/saude` verde nunca tira o anterior do ar
 
-**C8** - `railway.json` at the root parses as JSON with `$schema` `https://railway.com/railway.schema.json`, `deploy.healthcheckPath` exactly `"/api/saude"` and `deploy.healthcheckTimeout` exactly `300`; `"/api/health"` as the path, `"/api/saude/"`, `299`, `"300"` or an unparsable file each fail the test (AC 7, AC 8, door 3)
-Proof: run unit | ✓ tests/railway.test.ts > railway.json > sets the healthcheck to /api/saude with 300 s
-Proof: run unit | ✓ tests/railway.test.ts > railway.json > rejects any other path or timeout
+**C8** - In both `homologacao` and `producao` the service has `deploy.healthcheckPath` `/api/saude` and `deploy.healthcheckTimeout` `300`, as `railway environment config --json` reports each, and the repository tracks no `railway.json` or `railway.toml` (AC 7, AC 8, door 3b; reworded after AD-026, see Settled)
+Proof: run railway | PASS C8 homologacao has the healthcheck /api/saude and 300 s in the service
+Proof: run railway | PASS C8 producao has the healthcheck /api/saude and 300 s in the service
+Proof: run railway | PASS C8 no railway.json or railway.toml is tracked
 
 **C9** - The latest `SUCCESS` deployment in `homologacao` and in `producao` carries `healthcheckPath` `/api/saude` and `healthcheckTimeout` `300` in its Railway configuration (AC 7)
 Proof: run railway | PASS C9 homologacao deploys with the healthcheck /api/saude and 300 s
@@ -106,14 +106,14 @@ Proof: run railway | PASS C18 implementador and revisor on the develop head ran 
 | AC 5 example: push `gates` red after a stale merge (1) | C5, over every push `gates` failure in the history | - |
 | `GET https://leafen-homologacao.up.railway.app/...` statuses (2) | `200` on `/api/saude` C3 · `200` on `/` C6; `404` is Next's own, unchanged and covered by no claim of this slice | - |
 | `GET https://leafen.up.railway.app/...` statuses (2) | `200` on `/api/saude` C12 · `200` on `/` C12; `404` as above | - |
-| Landing doors (4) | 1 project, environments, trigger C1 C2 C17 · 2 domains C7 · 3 `railway.json` C8 C9 · 4 sleep C14 C15 | - |
-| `railway.json` rejected values, AC 8 (5) | `"/api/health"` C8 · `"/api/saude/"` C8 · `299` C8 · `"300"` C8 · unparsable C8 | - |
+| Landing doors (6) | 1 project, environments, trigger C1 C2 C17 · 2 domains C7 · 3 `railway.json`, superseded by 3b C8 · 3a its deadline, superseded by 3b C8 · 3b healthcheck in the service C8 C9 · 4 sleep C14 C15 | - |
+| healthcheck values per environment, AC 7 (2) | `homologacao` C8 C9 · `producao` C8 C9 | - |
 | deployment states drawn in the plan (8) | `WAITING` C2 · `SKIPPED` C5 · `BUILDING` C3 · `DEPLOYING` C3 · `SUCCESS` C3 C12 · `FAILED` C10 · `SLEEPING` C15 · `REMOVED` C10 | - |
 | GitHub credentials surfaces (3) | Actions secrets C16 · Actions variables C16 · tracked files and workflows C16 | - |
 
 ## Swept
 
-- validation: C8 - the only input in the repo is `railway.json`
+- validation: n/a - the slice takes no input; the healthcheck values are exact strings read by C8
 - failure modes: C10 (a broken deploy keeps the previous), C5 (a red workflow skips)
 - idempotency: n/a - the verification only reads, except C10, which creates and deletes its own throwaway environment and fails if one by that name already exists
 - authorization: C16, C17 - no Railway credential in the public repo, no PR deploys; the app has no authentication to keep (unchanged)
@@ -125,7 +125,7 @@ Proof: run railway | PASS C18 implementador and revisor on the develop head ran 
 
 ## Handoff
 
-- **Settled mid-build:** 2026-12-06 - C16 lê os workflows como YAML e exige que nenhum `run:` chame a CLI `railway` e nenhum `uses:` use uma action do Railway, em vez de proibir a palavra (um comentário de `gates.yml` cita a fatia) - user: "Ajustar o check (Recommended)"; 2026-12-06 - door 3 fica em `railway.json` apesar do aviso de descontinuação (válido até 2027-01-01), AD-025 - user: "Manter railway.json e registrar (Recommended)"; 2026-12-06 - atualizar a CLI do Railway e o dono libera o app GitHub do Railway - user: "Libero o app e atualizo a CLI (Recommended)"; 2026-12-06 - criar e configurar o projeto no Railway pela CLI, com os primeiros deploys de `develop` e `master` de hoje - user: "Pode criar e deployar (Recommended)"
+- **Settled mid-build:** 2026-12-06 - o Railway ignorou o `railway.json` no deploy do #21 e recusa config as code em serviço novo; o healthcheck vai para o serviço pela API, o `railway.json` e `tests/railway.test.ts` saem, C8 passa a ler o serviço (AD-026, supersede AD-025) - user: "Healthcheck no serviço (Recommended)"; 2026-12-06 - C16 lê os workflows como YAML e exige que nenhum `run:` chame a CLI `railway` e nenhum `uses:` use uma action do Railway, em vez de proibir a palavra (um comentário de `gates.yml` cita a fatia) - user: "Ajustar o check (Recommended)"; 2026-12-06 - door 3 fica em `railway.json` apesar do aviso de descontinuação (válido até 2027-01-01), AD-025 - user: "Manter railway.json e registrar (Recommended)"; 2026-12-06 - atualizar a CLI do Railway e o dono libera o app GitHub do Railway - user: "Libero o app e atualizo a CLI (Recommended)"; 2026-12-06 - criar e configurar o projeto no Railway pela CLI, com os primeiros deploys de `develop` e `master` de hoje - user: "Pode criar e deployar (Recommended)"
 - **Dispatched:** none
 - **Boundary:** C8 green locally at `f4b77c6`. Railway (06/12/2026, CLI 5.77.2 via `railway api`): project `leafen` `f0701732-3611-4f29-8aee-8a04ef086b21`, service `leafen` `9b8ad332-803d-4bd8-9d0d-810190c1aabe` with source `cdpfernando/leafen`; `homologacao` `fb91ddd0-97f2-4241-8a6f-257f34122346` and `producao` `dfdfd2d5-43bd-48ca-bba4-826e94dd6437` (the default `production` was renamed, then deleted for having no service instance, and `producao` recreated as a duplicate of `homologacao`), both with `sleepApplication: true`, region `us-east4-eqdc4a`, `NEXT_TELEMETRY_DISABLED=1` and their domains `leafen-homologacao.up.railway.app` / `leafen.up.railway.app` (port 8080); `homologacao` deployed `7749d2d` (`develop`, #20) `SUCCESS` and answers `/api/saude` `200`; the first `producao` deployment of that `develop` commit was cancelled while building. Missing: the deployment triggers (branch + Wait for CI) - `deploymentTriggerCreate` answers "no one in the project has access to it" until the Railway GitHub app can see `cdpfernando/leafen`
 - **Abandoned:** `railway environment edit --service-config` (answers "No changes to apply" in CLI 4.62.0 and 5.77.2) - the settings went through `railway api` (GraphQL) and `railway service source connect`; `--branch` on `railway add` (absent in 4.62.0)
