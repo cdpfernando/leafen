@@ -12,6 +12,8 @@ export const ENTRY_REFUSAL =
   "Esta issue precisa citar exatamente um .specs/features/<feature>/plan.md que exista em develop com a linha **Approved**.";
 export const LOOP_CLOSED =
   "Laço encerrado: 4ª falha de CI. Precisa de revisão humana.";
+export const WAIT_EXPIRED =
+  "A decisão da rodada de CI esperou o limite sem que os checks ou o agente da issue terminassem. Precisa de revisão humana.";
 
 const APPROVAL_LINE = /^\*\*Approved\*\*: \d{4}-\d{2}-\d{2} - user: ".+"$/;
 const PLAN_PATH =
@@ -21,9 +23,34 @@ export function agentBranch(issue: number): string {
   return `feature/issue-${issue}`;
 }
 
-/** Um plano está aprovado quando uma das suas linhas é a linha `**Approved**:` datada. */
+/** Um plano está aprovado quando a sua primeira linha `**Approved**:` é a linha datada. */
 export function isApproved(plan: string): boolean {
-  return plan.split(/\r?\n/).some((line) => APPROVAL_LINE.test(line));
+  const first = plan
+    .split(/\r?\n/)
+    .find((line) => line.startsWith("**Approved**:"));
+  return first !== undefined && APPROVAL_LINE.test(first);
+}
+
+/** O link da execução do workflow, citado nos comentários de `revisao-humano`. */
+export function runUrl(server: string, repo: string, runId: string): string {
+  return `${server}/${repo}/actions/runs/${runId}`;
+}
+
+const MARKER = /^Rodada de CI em ([0-9a-zA-Z]+)\.$/;
+
+/** O comentário que o job de rodada deixa no PR antes do agente: uma rodada por commit. */
+export function roundMarker(sha: string): string {
+  return `Rodada de CI em ${sha}.`;
+}
+
+/** Os commits que já tiveram rodada de CI, lidos só dos comentários de github-actions[bot]. */
+export function roundsDone(
+  comments: { user: string; body: string }[],
+): string[] {
+  return comments
+    .filter((c) => c.user === REVIEWER_LOGIN)
+    .map((c) => MARKER.exec(c.body.trim())?.[1])
+    .filter((sha): sha is string => sha !== undefined);
 }
 
 /** Os caminhos de plano distintos citados no corpo da issue, na ordem em que aparecem. */
@@ -157,6 +184,8 @@ export type CiRun = {
   status: string;
   conclusion: string | null;
   updatedAt: string;
+  /** Os PRs que o GitHub liga à execução (`pull_requests`). */
+  prNumbers?: number[];
 };
 
 export type PullRequest = {
@@ -173,14 +202,22 @@ const isCiCheck = (run: CiRun) =>
   (CI_CHECKS as readonly string[]).includes(run.name) &&
   run.event === "pull_request";
 
-/** Commits distintos do PR com `gates` ou `commits` (de pull_request) em failure (AD-016). */
+/**
+ * Commits distintos do PR com `gates` ou `commits` (de pull_request) em failure (AD-016),
+ * contando também os que um force-push tirou do PR, pelas execuções que o GitHub liga a ele.
+ */
 export function failureCount(
   commits: { sha: string }[],
   runs: CiRun[],
+  pr?: number,
 ): number {
   const prShas = new Set(commits.map((c) => c.sha));
   const failed = runs.filter(
-    (r) => isCiCheck(r) && r.conclusion === "failure" && prShas.has(r.headSha),
+    (r) =>
+      isCiCheck(r) &&
+      r.conclusion === "failure" &&
+      (prShas.has(r.headSha) ||
+        (pr !== undefined && (r.prNumbers ?? []).includes(pr))),
   );
   return new Set(failed.map((r) => r.headSha)).size;
 }
@@ -229,7 +266,13 @@ const completedOrder = (a: CiRun, b: CiRun) =>
 export type CiDecision =
   | { action: "skip"; reason: string }
   | { action: "wait"; reason: string }
-  | { action: "round"; sha: string; failed: CiRun[]; reason: string }
+  | {
+      action: "round";
+      sha: string;
+      failed: CiRun[];
+      marker: string;
+      reason: string;
+    }
   | { action: "revisao-humano"; comment: string; reason: string };
 
 /**
@@ -240,6 +283,12 @@ export function decideCiRound(input: {
   pr: PullRequest;
   eventRun: CiRun;
   runs: CiRun[];
+  /** Commits do PR que já têm o marcador de rodada (roundsDone). */
+  roundsDone?: string[];
+  /** Uma execução de `issues` do implementador para a issue do PR ainda roda. */
+  issueRunActive?: boolean;
+  /** O decisor já esperou o limite. */
+  waitedOut?: boolean;
 }): CiDecision {
   const { pr, eventRun } = input;
   const blocked = guard(pr);
@@ -253,12 +302,19 @@ export function decideCiRound(input: {
       reason: `${eventRun.headSha} não é mais o head do PR #${pr.number}`,
     };
   }
+  if (input.roundsDone?.includes(pr.headSha)) {
+    return { action: "skip", reason: `${pr.headSha} já teve sua rodada de CI` };
+  }
   const latest = latestOn(pr.headSha, [...input.runs, eventRun]);
-  const pending = CI_CHECKS.filter(
+  const pending: string[] = CI_CHECKS.filter(
     (name) => latest.get(name)?.status !== "completed",
   );
+  if (input.issueRunActive) pending.push("o agente da issue");
   if (pending.length > 0) {
-    return { action: "wait", reason: `${pending.join(" e ")} ainda roda` };
+    const reason = `${pending.join(" e ")} ainda roda`;
+    return input.waitedOut
+      ? { action: "revisao-humano", comment: WAIT_EXPIRED, reason }
+      : { action: "wait", reason };
   }
   const failed = [...latest.values()]
     .filter((r) => r.conclusion === "failure")
@@ -273,7 +329,7 @@ export function decideCiRound(input: {
       reason: `a falha de ${decider.name} em ${pr.headSha} decide a rodada`,
     };
   }
-  const count = failureCount(pr.commits, [...input.runs, eventRun]);
+  const count = failureCount(pr.commits, [...input.runs, eventRun], pr.number);
   if (count > MAX_CI_ROUNDS) {
     return {
       action: "revisao-humano",
@@ -285,6 +341,7 @@ export function decideCiRound(input: {
     action: "round",
     sha: pr.headSha,
     failed,
+    marker: roundMarker(pr.headSha),
     reason: `falha ${count} de CI em ${pr.headSha}`,
   };
 }
@@ -384,6 +441,7 @@ Você está na branch \`${input.branch}\`, que é a branch desse PR.
 ${task}
 
 - Faça commits em Conventional Commits e dê push com \`git push origin ${input.branch}\`. Não abra outro PR.
+- Não use force-push nem rebase: o histórico do PR é a contagem das rodadas.
 - Não altere o autor nem o committer configurados no git.
 - ${ASK_RULE(`no PR com \`gh pr comment ${input.pr}\``).replace(/\n/g, "\n  ")}
 `;

@@ -43,8 +43,9 @@ resultado.
    execução se o agente falhou
 5. `gates` ou `commits` (exists) concluem `failure` num PR -> `workflow_run` (door 6) no
    `implementador`; decisão de rodada (new) - PR de `claude[bot]`, aberto, sem `revisao-humano`,
-   todos os commits de `claude[bot]`, contagem de falhas ≤ 3 - despacha a rodada ou aplica
-   `revisao-humano`
+   todos os commits de `claude[bot]`, contagem de falhas ≤ 3 - espera os dois checks do commit e
+   o agente da issue terminarem, comenta no PR `Rodada de CI em <sha>.` (uma rodada por commit) e
+   despacha a rodada, ou aplica `revisao-humano`
 6. o Revisor (fatia seguinte) despacha `workflow_dispatch` com `pr` e `review_id` (door 5) ->
    mesma decisão de rodada, sem a contagem de CI
 7. claude-code-action (door 1) - roda na branch do PR com o log da falha ou com a review; limite de

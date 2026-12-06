@@ -98,13 +98,15 @@ describe("implementador.yml", () => {
   });
 
   it("queues rounds per PR without cancelling", () => {
-    const group = roundJob.concurrency?.group ?? "";
-    expect(group).toMatch(/^implementador-pr-\$\{\{ .+ \}\}$/);
-    expect(group).toContain("inputs.pr");
-    expect(group).toContain(
-      "github.event.workflow_run.pull_requests[0].number",
-    );
-    expect(roundJob.concurrency?.["cancel-in-progress"]).toBe(false);
+    expect(roundJob.concurrency).toEqual({
+      group:
+        "implementador-pr-" +
+        expr(
+          "inputs.pr || github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_branch",
+        ),
+      "cancel-in-progress": false,
+      queue: "max",
+    });
     const decide = indexOf(roundJob, (s) => s.id === "rodada");
     expect(decide).toBeLessThan(
       indexOf(roundJob, (s) => s.uses?.startsWith("anthropics/") ?? false),
