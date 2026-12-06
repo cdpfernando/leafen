@@ -1,6 +1,6 @@
 # f0-saude proofs
 
-**HEAD**: d7f95c1
+**HEAD**: 1f9f3fd
 **Tree**: clean
 **Shell**: /bin/sh
 **Result**: 12 pass, 0 fail
@@ -31,11 +31,11 @@ Running 9 tests using 1 worker
   ✓  2 [chromium] › e2e/saude.spec.ts:14:3 › GET /api/saude › ignora a query e não pede autenticação (17ms)
   ✓  3 [chromium] › e2e/saude.spec.ts:25:3 › GET /api/saude › manda Cache-Control com no-store (10ms)
   ✓  4 [chromium] › e2e/saude.spec.ts:30:3 › GET /api/saude › não é pré-renderizada no build (2ms)
-  ✓  5 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a POST (17ms)
+  ✓  5 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a POST (15ms)
   ✓  6 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a PUT (9ms)
-  ✓  7 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a PATCH (17ms)
-  ✓  8 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a DELETE (8ms)
-  ✓  9 [chromium] › e2e/saude.spec.ts:48:3 › GET /api/saude › responde HEAD com 200 sem corpo (9ms)
+  ✓  7 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a PATCH (16ms)
+  ✓  8 [chromium] › e2e/saude.spec.ts:39:5 › GET /api/saude › responde 405 a DELETE (7ms)
+  ✓  9 [chromium] › e2e/saude.spec.ts:48:3 › GET /api/saude › responde HEAD com 200 sem corpo (7ms)
 
   9 passed (2.7s)
 ```
@@ -56,6 +56,6 @@ Running 9 tests using 1 worker
      96  96 │       });
   
 
-Checked 30 files in 50ms. No fixes applied.
+Checked 30 files in 33ms. No fixes applied.
 Found 1 info.
 ```
