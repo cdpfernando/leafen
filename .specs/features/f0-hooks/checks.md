@@ -189,6 +189,6 @@ Proof: run unit | ✓ tests/hooks-io.test.ts > escrita > only traces when LEAFEN
 ## Handoff
 
 - **Settled mid-build:** none
-- **Dispatched:** Verifier at `cecbcdc` (range `828e4fc..cecbcdc`, `proofs.md` 47 pass 0 fail); no screens sub-agent - no criterion cites a capture
+- **Dispatched:** Verifier at `cecbcdc` (range `828e4fc..cecbcdc`, `proofs.md` 47 pass 0 fail); no screens sub-agent - no criterion cites a capture - returned (FAIL, 5 findings), all closed at `6cd48ac` with C27-C30 appended and a second C12 proof
 - **Boundary:** C1-C26 closed at `52e1eac` (`pnpm gates` green; the hook refused `atualiza coisas` in this clone)
 - **Abandoned:** deciding in TypeScript which files Biome skips: the `formato` hook passes `--files-ignore-unknown=true --no-errors-on-unmatched` and lets `biome.json` decide (AC 3), and `--error-on-warnings` so a warning such as `noUnusedVariables` counts as a diagnostic left (AC 2)
