@@ -1,9 +1,9 @@
 # f0-hooks proofs
 
-**HEAD**: d29d7e7
+**HEAD**: 894bbae
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 59 pass, 0 fail
+**Result**: 64 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -35,6 +35,11 @@
 | C14 | `run unit / ✓ tests/hooks-config.test.ts > .claude/settings.json > gives the Stop hook a 900 second timeout` | pass |
 | C15 | `run unit / ✓ tests/hooks-config.test.ts > .claude/settings.json > loads the session hook on startup resume cle` | pass |
 | C15 | `run unit / ✓ tests/hooks-io.test.ts > sessao > prints STATE.md exactly` | pass |
+| C15 | `run unit / ✓ tests/hooks.test.ts > sessionContext > prints the whole file under 10000 characters` | pass |
+| C15 | `run unit / ✓ tests/hooks.test.ts > sessionContext > keeps only active decisions with ID and Decision when the ` | pass |
+| C15 | `run unit / ✓ tests/hooks.test.ts > sessionContext > compacts a file of exactly 10000 characters` | pass |
+| C15 | `run unit / ✓ tests/hooks.test.ts > sessionContext > keeps the newest active decisions that fit and counts the ` | pass |
+| C15 | `run unit / ✓ tests/hooks-io.test.ts > sessao > puts every active decision of the repository's STATE.md under t` | pass |
 | C16 | `run unit / ✓ tests/hooks-io.test.ts > sessao > prints nothing without STATE.md` | pass |
 | C17 | `run unit / ✓ tests/hooks-config.test.ts > workflows > passes disableAllHooks to every claude-code-action step` | pass |
 | C17 | `python .specs/features/f0-hooks/verify_hooks.py claude` | pass |
@@ -85,7 +90,7 @@ warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
-(node:37388) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:39704) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 ```
 
@@ -96,13 +101,13 @@ warning: You appear to have cloned an empty repository.
 ✓ 1 project script ran: . prepare
 · Lockfile is up to date, resolution step is skipped
 
-Done in 198ms using pnpm v12.26.0
+Done in 188ms using pnpm v12.26.0
 
 ✓ Lockfile passes supply-chain policies
 ✓ 1 project script ran: . prepare
 · Lockfile is up to date, resolution step is skipped
 
-Done in 187ms using pnpm v12.26.0
+Done in 183ms using pnpm v12.26.0
 ```
 
 `python .specs/features/f0-hooks/verify_hooks.py claude` - exit 0
