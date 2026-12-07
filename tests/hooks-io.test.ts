@@ -153,6 +153,18 @@ describe("formato", () => {
   );
 
   it(
+    "leaves a file outside the project untouched",
+    () => {
+      const file = join(temp("hooks-fora-"), "fora.ts");
+      const content = "export   const fora=1\n";
+      writeFileSync(file, content);
+      expect(post(file)).toEqual({ code: 0, stdout: "", stderr: "" });
+      expect(readFileSync(file, "utf8")).toBe(content);
+    },
+    SLOW,
+  );
+
+  it(
     "leaves a markdown a .specs python and an unknown extension untouched",
     () => {
       const specs = temp("hooks-teste-", join(root, ".specs", "features"));
@@ -203,6 +215,50 @@ describe("escrita", () => {
       permissionDecisionReason:
         "bloqueado: marca/a.ipynb é protegido - .env*, marca/ e fotos ficam fora do Claude (PRD §8)",
     });
+  });
+
+  it("denies .ENV in upper case", () => {
+    const run = pre("Write", { file_path: join(root, ".ENV"), content: "x" });
+    expect(JSON.parse(run.stdout).hookSpecificOutput).toMatchObject({
+      permissionDecision: "deny",
+      permissionDecisionReason:
+        "bloqueado: .ENV é protegido - .env*, marca/ e fotos ficam fora do Claude (PRD §8)",
+    });
+  });
+
+  it("judges a path outside the project as given", () => {
+    const outside = temp("hooks-fora-");
+    const marca = join(outside, "marca", "a.ts").replaceAll("\\", "/");
+    const denied = pre("Write", { file_path: marca });
+    expect(JSON.parse(denied.stdout).hookSpecificOutput).toMatchObject({
+      permissionDecision: "deny",
+      permissionDecisionReason: `bloqueado: ${marca} é protegido - .env*, marca/ e fotos ficam fora do Claude (PRD §8)`,
+    });
+    const allowed = pre("Write", { file_path: join(outside, "a.ts") });
+    expect(allowed).toEqual({ code: 0, stdout: "", stderr: "" });
+  });
+
+  it("only traces when LEAFEN_HOOKS_TRACE is set and guards when it is not", () => {
+    const trace = join(temp("hooks-trace-"), "trace.txt");
+    const input = {
+      hook_event_name: "PreToolUse",
+      tool_name: "Write",
+      tool_input: { file_path: join(root, ".env") },
+    };
+    const traced = hook("escrita", input, { LEAFEN_HOOKS_TRACE: trace });
+    expect(traced).toEqual({ code: 0, stdout: "", stderr: "" });
+    expect(readFileSync(trace, "utf8")).toBe("escrita\n");
+    const env = { ...process.env };
+    delete env.LEAFEN_HOOKS_TRACE;
+    const run = spawnSync(process.execPath, [cli, "escrita"], {
+      cwd: root,
+      input: JSON.stringify(input),
+      encoding: "utf8",
+      env: { ...env, CLAUDE_PROJECT_DIR: root },
+    });
+    expect(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision).toBe(
+      "deny",
+    );
   });
 
   it("prints nothing and exits 0 for an allowed path", () => {
@@ -341,6 +397,48 @@ describe("commit-msg", () => {
 
       expect(hookVerdicts).toEqual([false, false, false, false, true]);
       expect(hookVerdicts).toEqual(ciVerdicts);
+    },
+    SLOW,
+  );
+
+  it(
+    "gives the same verdict as pnpm commits for messages with # lines",
+    () => {
+      const messages = [
+        `feat: x\n\n# ${"n".repeat(110)}`,
+        "#wip\n\nfeat: x",
+        "feat: x\n\n# nota curta",
+      ];
+      const hooked = hookedRepo();
+      const hookVerdicts = messages.map((m) => attempt(hooked, m).created);
+      const plain = newRepo();
+      write(plain, "a.txt", "a\n");
+      git(plain, "add", ".");
+      git(plain, "commit", "-q", "-m", "chore: início");
+      const ciVerdicts = messages.map((message) => {
+        const base = git(plain, "rev-parse", "HEAD");
+        git(plain, "commit", "-q", "--allow-empty", "-m", message);
+        const head = git(plain, "rev-parse", "HEAD");
+        return (
+          spawnSync(
+            process.execPath,
+            [join(root, "scripts", "commits.ts"), base, head],
+            { cwd: plain, encoding: "utf8" },
+          ).status === 0
+        );
+      });
+      expect(hookVerdicts).toEqual([false, false, true]);
+      expect(hookVerdicts).toEqual(ciVerdicts);
+
+      const before = git(hooked, "rev-parse", "HEAD");
+      const editor = spawnSync("git", ["commit", "--allow-empty"], {
+        cwd: hooked,
+        encoding: "utf8",
+        env: { ...process.env, GIT_EDITOR: 'sed -i "1s/^/feat: editor/"' },
+      });
+      expect(editor.status, `${editor.stdout}${editor.stderr}`).toBe(0);
+      expect(git(hooked, "rev-parse", "HEAD")).not.toBe(before);
+      expect(git(hooked, "log", "-1", "--format=%B")).toBe("feat: editor");
     },
     SLOW,
   );
@@ -486,6 +584,14 @@ describe("fim", () => {
     },
     SLOW,
   );
+
+  it("lets the turn end outside a git work tree", () => {
+    const dir = temp("hooks-semgit-");
+    write(dir, "a.ts", "export const a = 1;\n");
+    const deps = fakeDeps(1);
+    expect(endOfTurn(dir, END, deps)).toBeNull();
+    expect(deps.calls.gates).toBe(0);
+  });
 
   it(
     "blocks again while the gates stay red with stop_hook_active",
@@ -659,6 +765,25 @@ describe("plano", () => {
       expect(out?.decision).toBe("block");
       expect(deps.calls.gh).toEqual([]);
       expect(snapshot(dir)).toEqual(before);
+    },
+    SLOW,
+  );
+
+  it(
+    "opens no PR for a template or pending Approved line",
+    () => {
+      for (const line of [
+        '**Approved**: <written when the user approves - YYYY-MM-DD - user: "their words">',
+        "**Approved**: pending",
+      ]) {
+        const { dir } = planRepo();
+        write(dir, PLAN, `# Plano\n\n${line}\n\n## Problem\n`);
+        const before = snapshot(dir);
+        const deps = fakeDeps(0);
+        expect(endOfTurn(dir, END, deps), line).toBeNull();
+        expect(deps.calls.gh, line).toEqual([]);
+        expect(snapshot(dir), line).toEqual(before);
+      }
     },
     SLOW,
   );

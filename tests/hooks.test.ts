@@ -64,6 +64,20 @@ describe("isProtected", () => {
     }
   });
 
+  it("protects .env and marca in any case", () => {
+    for (const path of [
+      ".ENV",
+      ".Env.local",
+      "app/.ENV.production",
+      "MARCA/logo.svg",
+      "public/Marca/cores.json",
+    ]) {
+      expect(isProtected(path), path).toBe(true);
+    }
+    expect(isProtected(".ENV.EXAMPLE")).toBe(false);
+    expect(isProtected("app/Marca.ts")).toBe(false);
+  });
+
   it("writes the reason with the path", () => {
     expect(protectedReason(".env")).toBe(
       "bloqueado: .env é protegido - .env*, marca/ e fotos ficam fora do Claude (PRD §8)",
@@ -97,6 +111,17 @@ describe("newlyApproved", () => {
     );
   });
 
+  it("finds nothing for a template or pending Approved line", () => {
+    for (const line of [
+      '**Approved**: <written when the user approves - YYYY-MM-DD - user: "their words">',
+      "**Approved**: pending",
+      '**Approved**: 2026-12-07 - user: ""',
+      "**Approved**: 2026-12-07",
+    ]) {
+      expect(newlyApproved(`# P\n\n${line}\n`, "# P\n"), line).toBeNull();
+    }
+  });
+
   it("finds nothing when the line is already at HEAD or absent", () => {
     expect(newlyApproved(`${approved}mais\n`, approved)).toBeNull();
     expect(newlyApproved("# P\n\n## X\n", null)).toBeNull();
@@ -106,6 +131,27 @@ describe("newlyApproved", () => {
 });
 
 describe("blockReason", () => {
+  it("keeps gate lines that fall before the last 80 lines", () => {
+    const output = [
+      "biome: falhou",
+      "tsc: ok",
+      ...Array.from({ length: 90 }, (_, i) => `depois ${i + 1}`),
+      "vitest: ok",
+      "playwright: falhou",
+    ].join("\n");
+    const lines = blockReason(output).split("\n");
+    for (const gate of [
+      "biome: falhou",
+      "tsc: ok",
+      "vitest: ok",
+      "playwright: falhou",
+    ]) {
+      expect(lines, gate).toContain(gate);
+    }
+    expect(lines).not.toContain("depois 12");
+    expect(lines).toContain("depois 13");
+  });
+
   it("holds every gate line and the last 80 lines", () => {
     const body = Array.from({ length: 96 }, (_, i) => `linha ${i + 1}`);
     const output = [
@@ -134,6 +180,21 @@ describe("blockReason", () => {
 });
 
 describe("cleanCommitMessage", () => {
+  it("keeps # lines of a message given with -m", () => {
+    expect(cleanCommitMessage("feat: x\n\n# nota\n")).toBe(
+      "feat: x\n\n# nota\n",
+    );
+    expect(cleanCommitMessage("#wip\n\nfeat: x\n")).toBe("#wip\n\nfeat: x\n");
+  });
+
+  it("drops git's comment block from the editor", () => {
+    expect(
+      cleanCommitMessage(
+        "feat: x\n\n# Please enter the commit message for your changes. Lines starting\n# with '#' will be ignored, and an empty message aborts the commit.\n#\n# On branch master\n",
+      ),
+    ).toBe("feat: x\n\n");
+  });
+
   it("drops comment lines and everything below the scissors", () => {
     expect(
       cleanCommitMessage(

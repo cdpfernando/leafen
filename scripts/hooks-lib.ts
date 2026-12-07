@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { GATES } from "./gates-lib.ts";
+import { APPROVAL_LINE } from "./implementador-lib.ts";
 
 // As regras dos hooks locais (PRD §8): o que é protegido da escrita, quando o fim de turno roda os
 // gates, e o PR do plano aprovado. scripts/hooks.ts liga cada evento a estas funções.
@@ -24,14 +25,21 @@ const PHOTO_EXTENSIONS = new Set([
   "arw",
 ]);
 
-/** `.env*` except `.env.example`, anything under a `marca` directory, and the photo extensions (AD-029). */
+/**
+ * `.env*` except `.env.example`, anything under a `marca` directory, and the photo extensions
+ * (AD-029), in any case: on a case-insensitive disk `.ENV` is `.env`.
+ */
 export function isProtected(path: string): boolean {
-  const parts = path.replaceAll("\\", "/").split("/").filter(Boolean);
+  const parts = path
+    .replaceAll("\\", "/")
+    .toLowerCase()
+    .split("/")
+    .filter(Boolean);
   const name = parts.at(-1) ?? "";
   if (name.startsWith(".env") && name !== ".env.example") return true;
   if (parts.slice(0, -1).includes("marca")) return true;
   const dot = name.lastIndexOf(".");
-  return dot >= 0 && PHOTO_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
+  return dot >= 0 && PHOTO_EXTENSIONS.has(name.slice(dot + 1));
 }
 
 export function protectedReason(path: string): string {
@@ -58,15 +66,11 @@ export function planBranch(feature: string): string {
     : `feature/plano-${feature}`;
 }
 
+/** Lines of a real approval, `**Approved**: YYYY-MM-DD - user: "..."`, as the implementador reads them. */
 const approvedLines = (text: string) =>
-  text
-    .split(/\r?\n/)
-    .filter(
-      (line) =>
-        line.startsWith("**Approved**: ") && line.trim() !== "**Approved**:",
-    );
+  text.split(/\r?\n/).filter((line) => APPROVAL_LINE.test(line));
 
-/** The first `**Approved**: ` line of the plan that the plan at HEAD (null: not at HEAD) lacks. */
+/** The first approval line of the plan that the plan at HEAD (null: not at HEAD) lacks. */
 export function newlyApproved(
   current: string,
   atHead: string | null,
@@ -75,10 +79,17 @@ export function newlyApproved(
   return approvedLines(current).find((line) => !before.has(line)) ?? null;
 }
 
-/** The message as git will store it: comment lines and everything under the scissors dropped. */
+/**
+ * The message as git will store it. From the editor git adds a comment block that quotes `'#'` in
+ * every language, or a scissors line with `-v`, and strips `#` lines; from `-m` or `-F` it keeps
+ * them, so the message is linted as written, as the `commits` check reads it.
+ */
 export function cleanCommitMessage(raw: string): string {
   const lines = raw.replace(/\r\n/g, "\n").split("\n");
   const scissors = lines.findIndex((l) => /^# -+ >8 -+$/.test(l));
+  const fromEditor =
+    scissors >= 0 || lines.some((l) => l.startsWith("#") && l.includes("'#'"));
+  if (!fromEditor) return lines.join("\n");
   const kept = (scissors >= 0 ? lines.slice(0, scissors) : lines)
     .filter((l) => !l.startsWith("#"))
     .join("\n");

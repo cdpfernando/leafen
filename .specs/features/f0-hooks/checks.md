@@ -4,7 +4,7 @@ Build: `pnpm exec biome ci`; `pnpm exec tsc --noEmit`
 Run unit: `pnpm exec vitest run --reporter=verbose`
 Plan: `.specs/features/f0-hooks/plan.md`
 
-26 checks in 6 slices · 3 one-way doors · 0 open
+30 checks in 6 slices · 3 one-way doors · 0 open
 
 The rules live in `scripts/hooks-lib.ts`: the pure decisions (protected path, plan branch, newly
 approved line, gates needed, block reason, commit message clean-up) and the git work of the `Stop`
@@ -69,6 +69,7 @@ Proof: run unit | ✓ tests/hooks-io.test.ts > fim > skips the gates when only m
 
 **C12** - Gates exiting `1` with 100 lines of output → `{"decision":"block"}` whose reason holds every `<gate>: ok` / `<gate>: falhou` line (`vitest: falhou` among them) and output lines 21-100, not line 20; a second end of turn with `stop_hook_active` `true` and the gates still red is blocked again (AC 12)
 Proof: run unit | ✓ tests/hooks.test.ts > blockReason > holds every gate line and the last 80 lines
+Proof: run unit | ✓ tests/hooks.test.ts > blockReason > keeps gate lines that fall before the last 80 lines
 Proof: run unit | ✓ tests/hooks-io.test.ts > fim > blocks again while the gates stay red with stop_hook_active
 
 **C13** - Gates exiting `0` → the state is recorded under the clone's git dir, the turn ends with no `decision`, and the next end of turn with no change does not run the gates (AC 13)
@@ -129,6 +130,27 @@ Proof: run unit | ✓ tests/hooks-config.test.ts > .githooks > runs commit-msg t
 **C26** - A `Stop` input with a non-empty `background_tasks` or `session_crons` ends the turn without running the gates or opening a plan PR (assumption "Fim de turno com tarefa em segundo plano")
 Proof: run unit | ✓ tests/hooks-io.test.ts > fim > lets the turn end without gates while background work is pending
 
+### Appended after the Verifier
+
+**C27** - Only a line matching the implementador's approval pattern, `**Approved**: YYYY-MM-DD - user: "<words>"`, counts as newly approved: the tlc-plan template line, `**Approved**: pending`, an empty quote and a date alone open no PR and leave the clone as it was (AC 19, AC 21; Verifier finding 1)
+Proof: run unit | ✓ tests/hooks.test.ts > newlyApproved > finds nothing for a template or pending Approved line
+Proof: run unit | ✓ tests/hooks-io.test.ts > plano > opens no PR for a template or pending Approved line
+
+**C28** - `.ENV`, `.Env.local`, `app/.ENV.production`, `MARCA/logo.svg` and `public/Marca/cores.json` are protected, `.ENV.EXAMPLE` and `app/Marca.ts` are not; the `escrita` hook on `.ENV` denies with `bloqueado: .ENV é protegido - ...` (AC 4; Verifier finding 3)
+Proof: run unit | ✓ tests/hooks.test.ts > isProtected > protects .env and marca in any case
+Proof: run unit | ✓ tests/hooks-io.test.ts > escrita > denies .ENV in upper case
+
+**C29** - A message given with `-m` is linted as written, `#` lines included: `feat: x` with a `# ` body line of 112 characters and `#wip` before `feat: x` are refused by the hook and by `scripts/commits.ts`, `feat: x` with a short `# nota curta` body accepted by both; a message from the editor has git's comment block dropped and `feat: editor` is created (AC 8; Verifier finding 2)
+Proof: run unit | ✓ tests/hooks.test.ts > cleanCommitMessage > keeps # lines of a message given with -m
+Proof: run unit | ✓ tests/hooks.test.ts > cleanCommitMessage > drops git's comment block from the editor
+Proof: run unit | ✓ tests/hooks-io.test.ts > commit-msg > gives the same verdict as pnpm commits for messages with # lines
+
+**C30** - The edges the diff decides (Verifier finding 5): the `escrita` hook judges a path outside the project as given (`<outside>/marca/a.ts` denied, `<outside>/a.ts` allowed); `formato` leaves a file outside the project untouched with exit `0`; the `Stop` work outside a git work tree ends the turn with no gates; `LEAFEN_HOOKS_TRACE` is a proof-only mode - set, a hook writes its event and does nothing else; unset, the guard denies `.env`
+Proof: run unit | ✓ tests/hooks-io.test.ts > escrita > judges a path outside the project as given
+Proof: run unit | ✓ tests/hooks-io.test.ts > formato > leaves a file outside the project untouched
+Proof: run unit | ✓ tests/hooks-io.test.ts > fim > lets the turn end outside a git work tree
+Proof: run unit | ✓ tests/hooks-io.test.ts > escrita > only traces when LEAFEN_HOOKS_TRACE is set and guards when it is not
+
 ## Coverage
 
 | Set (size) | Member -> proof | Unproven |
@@ -137,6 +159,9 @@ Proof: run unit | ✓ tests/hooks-io.test.ts > fim > lets the turn end without g
 | hook events (5) | `SessionStart` C15 C16 · `PreToolUse` C4 C5 · `PostToolUse` C1 C2 C3 · `Stop` C10-C13 C19-C24 C26 · git `commit-msg` C7-C9 | - |
 | write tools in the guard (4) | `Write` C4 · `Edit` C25 · `MultiEdit` C25 · `NotebookEdit` C4 (`notebook_path`) | - |
 | denied paths, AC 4 (7) | `.env` C4 · `.env.local` C4 · `app/.env.production` C4 · `marca/logo.svg` C4 · `public/marca/cores.json` C4 · `e2e/fixtures/foto.JPG` C4 · `x.Cr3` C4 | - |
+| case of `.env` and `marca` (5) | `.ENV` C28 · `.Env.local` C28 · `app/.ENV.production` C28 · `MARCA/` C28 · `Marca/` C28 | - |
+| approval lines (5) | dated with words C19 · template C27 · `pending` C27 · empty quote C27 · date alone C27 | - |
+| commit message sources (2) | `-m` with `#` lines C29 · editor with git's comment block C29 | - |
 | photo extensions (14) | C4, table-driven over all 14 in lower and upper case | - |
 | allowed paths, AC 4 (9) | `.env.example` C5 · `env.ts` C5 · `docs/env.md` C5 · `app/marca.ts` C5 · `marcador/a.ts` C5 · `public/icon.svg` C5 · `public/favicon.ico` C5 · `e2e/fixtures/a.avif` C5 · `foto.jpg.md` C5 | - |
 | files Biome does not process, AC 3 (3 examples) | `*.md` C3 · `.specs/**/*.py` C3 · unknown extension C3 | - |
@@ -164,6 +189,6 @@ Proof: run unit | ✓ tests/hooks-io.test.ts > fim > lets the turn end without g
 ## Handoff
 
 - **Settled mid-build:** none
-- **Dispatched:** none
+- **Dispatched:** Verifier at `cecbcdc` (range `828e4fc..cecbcdc`, `proofs.md` 47 pass 0 fail); no screens sub-agent - no criterion cites a capture
 - **Boundary:** C1-C26 closed at `52e1eac` (`pnpm gates` green; the hook refused `atualiza coisas` in this clone)
 - **Abandoned:** deciding in TypeScript which files Biome skips: the `formato` hook passes `--files-ignore-unknown=true --no-errors-on-unmatched` and lets `biome.json` decide (AC 3), and `--error-on-warnings` so a warning such as `noUnusedVariables` counts as a diagnostic left (AC 2)
