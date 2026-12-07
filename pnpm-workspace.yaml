@@ -1,5 +1,9 @@
 allowBuilds:
   sharp: false
   unrs-resolver: false
+  # argon2 traz binários prontos (prebuilds) para linux-x64 e win32-x64; o script só os confere.
+  argon2: false
+  # esbuild vem do drizzle-kit e acha o binário pelo pacote opcional da plataforma.
+  esbuild: false
 # O prepare liga o commit-msg (AD-027); sem isto, um pnpm install com node_modules em dia o pula.
 optimisticRepeatInstall: false

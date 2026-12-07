@@ -16,6 +16,7 @@
       "!.windsurf",
       "!.agents",
       "!.specs",
+      "!drizzle",
       "!**/*.md"
     ]
   },
