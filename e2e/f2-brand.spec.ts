@@ -144,6 +144,11 @@ test.describe("marca", () => {
 
     const message = page.locator("#logo-error");
     await expect(message).toHaveText("Envie um PNG de até 2 MB.");
+    // the refused file left the field, and its name left the logo area
+    await expect(page.getByText("grande.png")).toHaveCount(0);
+    await expect(
+      page.getByText("PNG de até 2 MB.", { exact: true }),
+    ).toBeVisible();
     const previewBox = await page
       .getByRole("img", { name: "Prévia do logo" })
       .boundingBox();

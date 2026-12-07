@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { type FormEvent, useActionState, useState } from "react";
+import { type FormEvent, useActionState, useEffect, useState } from "react";
 import { SubmitCompact } from "@/components/studio/buttons.tsx";
 import { TextField } from "@/components/studio/fields.tsx";
 import { ImageIcon } from "@/components/studio/icons.tsx";
@@ -26,6 +26,11 @@ export function BrandForm({
   const [chosen, setChosen] = useState<string>();
   const [tooLarge, setTooLarge] = useState(false);
   const logoError = tooLarge ? LOGO_MESSAGE : state.fieldErrors?.logo;
+
+  // React empties the file field when the action returns: the name shown goes with it.
+  useEffect(() => {
+    if (state) setChosen(undefined);
+  }, [state]);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     const file = new FormData(event.currentTarget).get("logo");

@@ -6,7 +6,7 @@ Run e2e: `CI=1 pnpm exec playwright test e2e/f2- --reporter=list`
 Run railway: `python .specs/features/f2-conta-e-marca/verify_f2_railway.py railway`
 Plan: `.specs/features/f2-conta-e-marca/plan.md`
 
-67 checks in 7 slices · 10 one-way doors · 1 open, which blocks go-live (C1 and C2 in `producao` wait for the next `develop` → `master` PR)
+68 checks in 7 slices · 10 one-way doors · 1 open, which blocks go-live (C1 and C2 in `producao` wait for the next `develop` → `master` PR)
 
 The rules live in TypeScript modules under `lib/` and are proven by `vitest` (`tests/f2-*.test.ts`)
 against PGlite with the migrations of `drizzle/`. The screens and the HTTP contract are proven by
@@ -281,6 +281,9 @@ Proof: browser - reach the state, save `captures/login-mobile.running.png`
 
 **C67** - `.gitignore` lets through the Login photo with its origin noted ("gerada pelo Google via Stitch, C2PA trainedAlgorithmicMedia") and `.specs/features/*/captures/*.png`, and still ignores any other `.jpg` and `.png` (door 10, AD-035)
 Proof: run unit | ✓ tests/f2-config.test.ts > repositório > o .gitignore deixa passar só a foto do login e as capturas
+
+**C68** - After a refused send the file field is empty, and the logo area no longer shows the name of the file chosen before it, only "PNG de até 2 MB." (found while saving the pictures: the name stayed after React emptied the field)
+Proof: run e2e | ✓ marca › 2097153 bytes mostram a mensagem sob o logo e mantêm o logo anterior
 
 ## Coverage
 
