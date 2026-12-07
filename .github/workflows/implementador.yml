@@ -83,6 +83,7 @@ jobs:
           prompt: ${{ steps.entrada.outputs.prompt }}
           claude_args: >-
             --model claude-opus-5-5
+            --settings '{"disableAllHooks":true}'
             --allowedTools "Bash,Read,Write,Edit,MultiEdit,Glob,Grep,Task,TodoWrite,WebFetch,WebSearch"
       - name: resultado do agente na issue
         if: always() && steps.entrada.outputs.action == 'run'
@@ -162,6 +163,7 @@ jobs:
           prompt: ${{ steps.rodada.outputs.prompt }}
           claude_args: >-
             --model claude-opus-5-5
+            --settings '{"disableAllHooks":true}'
             --allowedTools "Bash,Read,Write,Edit,MultiEdit,Glob,Grep,Task,TodoWrite,WebFetch,WebSearch"
       - name: resultado da rodada no PR
         if: always() && steps.rodada.outputs.action == 'round'

@@ -15,7 +15,8 @@ export const LOOP_CLOSED =
 export const WAIT_EXPIRED =
   "A decisão da rodada de CI esperou o limite sem que os checks ou o agente da issue terminassem. Precisa de revisão humana.";
 
-const APPROVAL_LINE = /^\*\*Approved\*\*: \d{4}-\d{2}-\d{2} - user: ".+"$/;
+export const APPROVAL_LINE =
+  /^\*\*Approved\*\*: \d{4}-\d{2}-\d{2} - user: ".+"$/;
 const PLAN_PATH =
   /(?<![\w-])\.specs\/features\/[a-z0-9][a-z0-9-]*\/plan\.md(?![\w-])/g;
 

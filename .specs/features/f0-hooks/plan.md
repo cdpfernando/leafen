@@ -88,8 +88,8 @@ flowchart TD
 | Front | What changes |
 | --- | --- |
 | domain | "hooks" do PRD §8 passam a ser duas coisas: os hooks do Claude Code em `.claude/settings.json` (sessão, escrita, formato, fim de turno) e o hook `commit-msg` do git (AD-027); o desenho F0 é emendado junto com este plano |
-| stored data | nada a migrar; o último estado verde fica dentro de `.git/` de cada clone, fora do versionamento, e um clone sem ele roda os gates no primeiro fim de turno com mudança |
-| readers | o PR de plano é um PR do dono para `develop`: `gates`, `commits` e o Revisor rodam nele como em #18 e #20 (o Revisor comenta e não despacha, AD-020); `package.json` ganha `prepare`: o `pnpm install` do build do Railway (Railpack, sem `.git`) passa a executá-lo (critério 6); `gates.yml`, `commits.yml` e os dois jobs do `implementador.yml` o executam no `pnpm install` e ligam o `commit-msg` no checkout do runner, onde os commits do agente passam por ele (critério 18); `implementador.yml` e `revisor.yml` ganham `disableAllHooks` (critério 17), o que também impede que um `.claude/settings.json` trazido por um PR rode no checkout do head que o Revisor faz; toda sessão local do Claude Code do dono passa pelos hooks |
+| stored data | nada a migrar; o último estado verde fica em `leafen-hooks-verde.json` dentro de `.git/` de cada clone (`git rev-parse --git-path`), fora do versionamento, e um clone sem ele roda os gates no primeiro fim de turno com mudança |
+| readers | o PR de plano é um PR do dono para `develop`: `gates`, `commits` e o Revisor rodam nele como em #18 e #20 (o Revisor comenta e não despacha, AD-020); `package.json` ganha `prepare`, e `pnpm-workspace.yaml` ganha `optimisticRepeatInstall: false` para o `prepare` rodar também num install repetido em dia (critério 6): o `pnpm install` do build do Railway (Railpack, sem `.git`) passa a executá-lo (critério 6); `gates.yml`, `commits.yml` e os dois jobs do `implementador.yml` o executam no `pnpm install` e ligam o `commit-msg` no checkout do runner, onde os commits do agente passam por ele (critério 18); `implementador.yml` e `revisor.yml` ganham `disableAllHooks` (critério 17), o que também impede que um `.claude/settings.json` trazido por um PR rode no checkout do head que o Revisor faz; toda sessão local do Claude Code do dono passa pelos hooks |
 
 Data: none - nada guardado pelo app é lido ou escrito; o único estado é o último verde de cada
 clone, dentro de `.git/`.
@@ -180,7 +180,8 @@ O dono abre o Claude Code no repositório e o Claude já tem `.specs/STATE.md` s
 
 **Acceptance Criteria**
 
-15. WHEN a local Claude Code session starts, resumes, is cleared or is compacted THEN the `SessionStart` hook SHALL print the full content of `.specs/STATE.md` to stdout and exit `0`, so Claude Code adds it to the context
+15. WHEN a local Claude Code session starts, resumes, is cleared or is compacted THEN the `SessionStart` hook SHALL print `.specs/STATE.md` to stdout and exit `0`, so Claude Code adds it to the context: the full content when it has fewer than 10 000 characters; otherwise the `active` decisions with only their ID and Decision and a line pointing to the file, the newest that fit under 10 000 with the count omitted when not all fit (amended after approval, AD-032 - user: "Compact when large (Recommended)")
+   - `STATE.md` de 9 999 caracteres → inteiro; o de 15 478 caracteres (30 ativas) → as 30 ativas com ID e decisão, sem Rationale, menos de 10 000; 80 ativas longas → as mais recentes que cabem e `N decisões ativas mais antigas omitidas`
 16. IF `.specs/STATE.md` does not exist THEN the `SessionStart` hook SHALL print nothing and exit `0`
 
 ### S5: na nuvem só o `commit-msg` vale (P1)

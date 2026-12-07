@@ -1,0 +1,3 @@
+#!/bin/sh
+# Confere a mensagem com o commitlint.config.js do check `commits` (AD-027); commit de merge passa.
+exec node "$(dirname "$0")/../scripts/hooks.ts" commit-msg "$1"
