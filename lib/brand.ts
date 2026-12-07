@@ -3,8 +3,7 @@ import type { FieldErrors } from "./account.ts";
 import type { Db } from "./db/client.ts";
 import { photographer, photographerLogo } from "./db/schema.ts";
 import { MESSAGES } from "./messages.ts";
-import { isUuid } from "./session.ts";
-import { businessNameError } from "./validation.ts";
+import { businessNameError, isUuid } from "./validation.ts";
 
 /** 2 MB, read as 2 MiB (plan, Assumptions). */
 export const LOGO_MAX_BYTES = 2_097_152;

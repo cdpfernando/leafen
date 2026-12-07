@@ -3,6 +3,7 @@ import { sealData, unsealData } from "iron-session";
 import type { Db } from "./db/client.ts";
 import { photographer } from "./db/schema.ts";
 import { sessionSecretProblem } from "./session-secret.ts";
+import { isUuid } from "./validation.ts";
 
 export { sessionSecretProblem };
 
@@ -50,12 +51,6 @@ export async function unsealSession(
     photographerId: data.photographerId,
     sessionVersion: data.sessionVersion,
   };
-}
-
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-export function isUuid(value: string): boolean {
-  return UUID.test(value);
 }
 
 /**

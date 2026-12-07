@@ -6,9 +6,9 @@ import { SubmitCompact } from "@/components/studio/buttons.tsx";
 import { TextField } from "@/components/studio/fields.tsx";
 import { ImageIcon } from "@/components/studio/icons.tsx";
 import { FieldError } from "@/components/studio/messages.tsx";
+import { MESSAGES } from "@/lib/messages.ts";
 import { type FormState, saveBrandAction } from "../../actions.ts";
 
-const LOGO_MESSAGE = "Envie um PNG de até 2 MB.";
 // What the Server Action can receive (`bodySizeLimit` 3 MB) minus room for the multipart overhead.
 const LARGEST_SENDABLE = 3 * 1024 * 1024 - 64 * 1024;
 
@@ -25,7 +25,7 @@ export function BrandForm({
   );
   const [chosen, setChosen] = useState<string>();
   const [tooLarge, setTooLarge] = useState(false);
-  const logoError = tooLarge ? LOGO_MESSAGE : state.fieldErrors?.logo;
+  const logoError = tooLarge ? MESSAGES.logo : state.fieldErrors?.logo;
 
   // React empties the file field when the action returns: the name shown goes with it.
   useEffect(() => {
