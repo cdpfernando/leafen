@@ -6,6 +6,7 @@ import {
   newlyApproved,
   planBranch,
   protectedReason,
+  sessionContext,
 } from "../scripts/hooks-lib.ts";
 
 const PHOTO_EXTENSIONS = [
@@ -201,5 +202,74 @@ describe("cleanCommitMessage", () => {
         "feat: x\n\ncorpo\n# Please enter the commit message\n# ------------------------ >8 ------------------------\ndiff --git a b\n",
       ),
     ).toBe("feat: x\n\ncorpo\n");
+  });
+});
+
+/** A `|` escaped inside a markdown table cell. */
+const ESCAPED_PIPE = String.fromCharCode(92, 124);
+const decisionRow = (n: number, status: string, decision: string) =>
+  `| AD-${String(n).padStart(3, "0")} | ${decision} | razão ${n} ${"r".repeat(200)} | ${status} | 2026-12-07 |`;
+const stateOf = (rows: string[]) =>
+  `# Project state\n\n## Decisions\n\n| ID | Decision | Rationale | Status | Date |\n| --- | --- | --- | --- | --- |\n${rows.join("\n")}\n`;
+
+describe("sessionContext", () => {
+  it("prints the whole file under 10000 characters", () => {
+    const base = stateOf([decisionRow(1, "active", "uma")]);
+    const state = base + "x".repeat(9_999 - base.length);
+    expect(state).toHaveLength(9_999);
+    expect(sessionContext(state)).toBe(state);
+  });
+
+  it("keeps only active decisions with ID and Decision when the file is large", () => {
+    const rows = Array.from({ length: 40 }, (_, i) =>
+      decisionRow(
+        i + 1,
+        i === 3 || i === 7 ? `superseded by AD-0${i + 20}` : "active",
+        `decisão ${i + 1} com a ${ESCAPED_PIPE} barra`,
+      ),
+    );
+    const state = stateOf(rows);
+    expect(state.length).toBeGreaterThanOrEqual(10_000);
+    const out = sessionContext(state);
+    expect(out.length).toBeLessThan(10_000);
+    for (let n = 1; n <= 40; n++) {
+      const id = `AD-${String(n).padStart(3, "0")}`;
+      if (n === 4 || n === 8) {
+        expect(out, id).not.toContain(`| ${id} |`);
+      } else {
+        expect(out, id).toContain(
+          `| ${id} | decisão ${n} com a ${ESCAPED_PIPE} barra |`,
+        );
+      }
+    }
+    expect(out).not.toContain("razão");
+    expect(out).toContain(".specs/STATE.md");
+    expect(out).not.toContain("omitidas");
+  });
+
+  it("compacts a file of exactly 10000 characters", () => {
+    const base = stateOf([decisionRow(1, "active", "uma")]);
+    const state = base + "x".repeat(10_000 - base.length);
+    expect(state).toHaveLength(10_000);
+    expect(sessionContext(state)).not.toBe(state);
+    expect(sessionContext(state)).toContain("| AD-001 | uma |");
+  });
+
+  it("keeps the newest active decisions that fit and counts the omitted", () => {
+    const rows = Array.from({ length: 80 }, (_, i) =>
+      decisionRow(i + 1, "active", `decisão ${i + 1} ${"d".repeat(300)}`),
+    );
+    const out = sessionContext(stateOf(rows));
+    expect(out.length).toBeLessThan(10_000);
+    const omitted = Number(
+      /(\d+) decisões ativas mais antigas omitidas/.exec(out)?.[1],
+    );
+    expect(omitted).toBeGreaterThan(0);
+    const kept = out.split("\n").filter((l) => l.startsWith("| AD-"));
+    expect(kept).toHaveLength(80 - omitted);
+    expect(kept[0]).toContain(`| AD-${String(omitted + 1).padStart(3, "0")} |`);
+    expect(kept.at(-1)).toContain("| AD-080 |");
+    const oneMore = `| AD-${String(omitted).padStart(3, "0")} | decisão ${omitted} ${"d".repeat(300)} |`;
+    expect(out.length + oneMore.length + 1).toBeGreaterThanOrEqual(10_000);
   });
 });

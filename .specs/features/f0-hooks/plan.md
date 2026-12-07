@@ -180,7 +180,8 @@ O dono abre o Claude Code no repositório e o Claude já tem `.specs/STATE.md` s
 
 **Acceptance Criteria**
 
-15. WHEN a local Claude Code session starts, resumes, is cleared or is compacted THEN the `SessionStart` hook SHALL print the full content of `.specs/STATE.md` to stdout and exit `0`, so Claude Code adds it to the context
+15. WHEN a local Claude Code session starts, resumes, is cleared or is compacted THEN the `SessionStart` hook SHALL print `.specs/STATE.md` to stdout and exit `0`, so Claude Code adds it to the context: the full content when it has fewer than 10 000 characters; otherwise the `active` decisions with only their ID and Decision and a line pointing to the file, the newest that fit under 10 000 with the count omitted when not all fit (amended after approval, AD-032 - user: "Compact when large (Recommended)")
+   - `STATE.md` de 9 999 caracteres → inteiro; o de 15 478 caracteres (30 ativas) → as 30 ativas com ID e decisão, sem Rationale, menos de 10 000; 80 ativas longas → as mais recentes que cabem e `N decisões ativas mais antigas omitidas`
 16. IF `.specs/STATE.md` does not exist THEN the `SessionStart` hook SHALL print nothing and exit `0`
 
 ### S5: na nuvem só o `commit-msg` vale (P1)

@@ -46,16 +46,55 @@ export function protectedReason(path: string): string {
   return `bloqueado: ${path} é protegido - .env*, marca/ e fotos ficam fora do Claude (PRD §8)`;
 }
 
+/** The path relative to the project, or null when it is the project itself or outside it. */
+function relativeInside(projectDir: string, path: string): string | null {
+  const rel = relative(projectDir, resolve(projectDir, path));
+  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel) ? rel : null;
+}
+
 /** The path relative to the project, with `/`; a path outside the project stays as given. */
 export function projectPath(projectDir: string, path: string): string {
-  const rel = relative(projectDir, resolve(projectDir, path));
-  const inside = rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
-  return (inside ? rel : path).replaceAll("\\", "/");
+  return (relativeInside(projectDir, path) ?? path).replaceAll("\\", "/");
 }
 
 export function isInsideProject(projectDir: string, path: string): boolean {
-  const rel = relative(projectDir, resolve(projectDir, path));
-  return rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  return relativeInside(projectDir, path) !== null;
+}
+
+/** Claude Code replaces a hook output of 10 000 characters or more with a file path and a preview. */
+export const HOOK_OUTPUT_LIMIT = 10_000;
+
+/**
+ * What the `SessionStart` hook prints (AD-032): the whole `STATE.md` when it fits under the hook
+ * output limit; otherwise the `active` decisions with ID and Decision only, the newest that fit.
+ */
+export function sessionContext(state: string): string {
+  if (state.length < HOOK_OUTPUT_LIMIT) return state;
+  const rows = state
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith("| AD-"))
+    .map((line) => line.split(/(?<!\\)\|/).map((cell) => cell.trim()))
+    .filter((cells) => cells[4] === "active")
+    .map((cells) => `| ${cells[1]} | ${cells[2]} |`);
+  const render = (kept: string[], omitted: number) =>
+    [
+      `Decisões ativas de .specs/STATE.md, só ID e decisão: o arquivo inteiro tem ${state.length} caracteres, acima do limite de saída de um hook. O Rationale e as decisões substituídas estão em .specs/STATE.md.`,
+      ...(omitted
+        ? [
+            `${omitted} decisões ativas mais antigas omitidas; leia .specs/STATE.md.`,
+          ]
+        : []),
+      "",
+      "| ID | Decision |",
+      "| --- | --- |",
+      ...kept,
+      "",
+    ].join("\n");
+  for (let omitted = 0; omitted < rows.length; omitted++) {
+    const text = render(rows.slice(omitted), omitted);
+    if (text.length < HOOK_OUTPUT_LIMIT) return text;
+  }
+  return render([], rows.length);
 }
 
 /** `f0-hooks` → `feature/f0-plano-hooks`; `retencao` → `feature/plano-retencao`. */

@@ -80,9 +80,14 @@ Proof: run unit | ✓ tests/hooks-config.test.ts > .claude/settings.json > gives
 
 ### S4 - a sessão abre com as decisões do projeto no contexto
 
-**C15** - The `SessionStart` matcher is `startup|resume|clear|compact`; the `sessao` hook with `CLAUDE_PROJECT_DIR` at a directory holding `.specs/STATE.md` prints exactly its content and exits `0` (AC 15)
+**C15** - The `SessionStart` matcher is `startup|resume|clear|compact`; the `sessao` hook with `CLAUDE_PROJECT_DIR` at a directory holding a short `.specs/STATE.md` prints exactly its content and exits `0`; `sessionContext` returns a 9 999-character file unchanged, and for a file of 10 000 characters or more returns under 10 000 characters only the `active` rows as `| <ID> | <Decision> |` (escaped `\|` kept), no Rationale, no superseded row, a line pointing to `.specs/STATE.md`, and, when not all fit, the newest that fit with `<N> decisões ativas mais antigas omitidas`; on this repository's `STATE.md` the hook prints under 10 000 characters with every active ID (AC 15 as amended, AD-032; Revisor F1 on PR #26)
 Proof: run unit | ✓ tests/hooks-config.test.ts > .claude/settings.json > loads the session hook on startup resume clear and compact
 Proof: run unit | ✓ tests/hooks-io.test.ts > sessao > prints STATE.md exactly
+Proof: run unit | ✓ tests/hooks.test.ts > sessionContext > prints the whole file under 10000 characters
+Proof: run unit | ✓ tests/hooks.test.ts > sessionContext > keeps only active decisions with ID and Decision when the file is large
+Proof: run unit | ✓ tests/hooks.test.ts > sessionContext > compacts a file of exactly 10000 characters
+Proof: run unit | ✓ tests/hooks.test.ts > sessionContext > keeps the newest active decisions that fit and counts the omitted
+Proof: run unit | ✓ tests/hooks-io.test.ts > sessao > puts every active decision of the repository's STATE.md under the hook limit
 
 **C16** - With no `.specs/STATE.md` the `sessao` hook prints nothing and exits `0` (AC 16)
 Proof: run unit | ✓ tests/hooks-io.test.ts > sessao > prints nothing without STATE.md
@@ -161,6 +166,7 @@ Proof: run unit | ✓ tests/hooks-io.test.ts > escrita > only traces when LEAFEN
 | denied paths, AC 4 (7) | `.env` C4 · `.env.local` C4 · `app/.env.production` C4 · `marca/logo.svg` C4 · `public/marca/cores.json` C4 · `e2e/fixtures/foto.JPG` C4 · `x.Cr3` C4 | - |
 | case of `.env` and `marca` (5) | `.ENV` C28 · `.Env.local` C28 · `app/.ENV.production` C28 · `MARCA/` C28 · `Marca/` C28 | - |
 | approval lines (5) | dated with words C19 · template C27 · `pending` C27 · empty quote C27 · date alone C27 | - |
+| `STATE.md` size, AC 15 (4) | 9 999 chars whole C15 · 10 000 chars compact C15 · large, all active fit C15 · more than fit, newest kept C15 |
 | commit message sources (2) | `-m` with `#` lines C29 · editor with git's comment block C29 | - |
 | photo extensions (14) | C4, table-driven over all 14 in lower and upper case | - |
 | allowed paths, AC 4 (9) | `.env.example` C5 · `env.ts` C5 · `docs/env.md` C5 · `app/marca.ts` C5 · `marcador/a.ts` C5 · `public/icon.svg` C5 · `public/favicon.ico` C5 · `e2e/fixtures/a.avif` C5 · `foto.jpg.md` C5 | - |
@@ -188,7 +194,7 @@ Proof: run unit | ✓ tests/hooks-io.test.ts > escrita > only traces when LEAFEN
 
 ## Handoff
 
-- **Settled mid-build:** go-ahead to push `feature/f0-hooks` and open its PR into `develop` - user: "Pode"
+- **Settled mid-build:** go-ahead to push `feature/f0-hooks` and open its PR into `develop` - user: "Pode". The Revisor's F1 on PR #26 (STATE.md over Claude Code's 10 000-character hook cap): criterion 15 amended to print the full file under 10 000 characters, otherwise the active decisions (ID + Decision) with a pointer, newest first that fit, AD-032 - user: "Compact when large (Recommended)"
 - **Dispatched:** Verifier at `cecbcdc` (range `828e4fc..cecbcdc`, `proofs.md` 47 pass 0 fail); no screens sub-agent - no criterion cites a capture - returned (FAIL, 5 findings), all closed at `6cd48ac` with C27-C30 appended and a second C12 proof. Same Verifier resumed at `f6895dc` for the rows of C27-C30 and the second C12 proof only - returned (PASS, no new finding)
 - **Boundary:** C1-C26 closed at `52e1eac` (`pnpm gates` green; the hook refused `atualiza coisas` in this clone)
 - **Abandoned:** deciding in TypeScript which files Biome skips: the `formato` hook passes `--files-ignore-unknown=true --no-errors-on-unmatched` and lets `biome.json` decide (AC 3), and `--error-on-warnings` so a warning such as `noUnusedVariables` counts as a diagnostic left (AC 2)

@@ -286,6 +286,22 @@ describe("sessao", () => {
     expect(run).toEqual({ code: 0, stdout: state, stderr: "" });
   });
 
+  it("puts every active decision of the repository's STATE.md under the hook limit", () => {
+    const state = readFileSync(join(root, ".specs", "STATE.md"), "utf8");
+    const run = hook("sessao", {
+      hook_event_name: "SessionStart",
+      source: "compact",
+    });
+    expect(run.code).toBe(0);
+    expect(run.stdout.length).toBeLessThan(10_000);
+    const active = state
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith("| AD-") && l.includes("| active |"))
+      .map((l) => l.split("|")[1].trim());
+    expect(active.length).toBeGreaterThan(0);
+    for (const id of active) expect(run.stdout, id).toContain(`| ${id} |`);
+  });
+
   it("prints nothing without STATE.md", () => {
     const dir = temp("hooks-sessao-");
     const run = hook(

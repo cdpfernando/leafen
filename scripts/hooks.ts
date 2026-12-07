@@ -13,6 +13,7 @@ import {
   isProtected,
   projectPath,
   protectedReason,
+  sessionContext,
 } from "./hooks-lib.ts";
 
 // Um comando por hook: os quatro do Claude Code em .claude/settings.json (sessao, escrita, formato,
@@ -53,7 +54,9 @@ const projectDir = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd();
 switch (event) {
   case "sessao": {
     const state = join(projectDir, ".specs", "STATE.md");
-    if (existsSync(state)) process.stdout.write(readFileSync(state, "utf8"));
+    if (existsSync(state)) {
+      process.stdout.write(sessionContext(readFileSync(state, "utf8")));
+    }
     process.exit(0);
     break;
   }
