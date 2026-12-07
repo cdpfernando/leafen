@@ -7,7 +7,7 @@ do PRD §8. O produto está descrito em [PRD.md](PRD.md).
 
 | Dia | Feature | Entrega |
 |---|---|---|
-| 1–2 | [ ] **F0 Fundação** | Next.js + TypeScript, Biome, Vitest, Playwright; hooks e skills do projeto; CI; Railway homologação (`develop`) e produção (`master`); automação Issue → PR → revisão |
+| 1–2 | [x] **F0 Fundação** | Next.js + TypeScript, Biome, Vitest, Playwright; hooks e skills do projeto; CI; Railway homologação (`develop`) e produção (`master`); automação Issue → PR → revisão |
 | 1–2 | [ ] **F1 Spike de pré-triagem** | Jev × LLM de visão em ~30 fotos livres: acerto, tempo e custo; decisão registrada em ADR |
 | 3 | [ ] **F2 Conta e marca** | Login do fotógrafo; logo e cores como dado |
 | 4–5 | [ ] **F3 Trabalho e upload** | Criar trabalho; upload direto ao R2; prévias com orientação corrigida e marca d'água |
