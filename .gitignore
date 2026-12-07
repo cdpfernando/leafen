@@ -34,6 +34,8 @@ dados/
 *.cr3
 *.nef
 *.arw
+# capturas das telas do Stitch: HTML exportado do projeto Stitch e renderizado pelo Playwright (AD-035)
+!.specs/features/*/captures/*.png
 *.zip
 
 # marca de fotógrafo é dado, nunca código
