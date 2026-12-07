@@ -122,6 +122,66 @@ Seen once or not yet corroborated. Tracked, not trusted.
 - evidence: verification.md round 2 finding 3 (C30) (github-actions)
 - last seen: 2026-12-06T15:12:40Z
 
+### L-019 - A history proof that passes on an empty set must say so and lean on the setting that enforces the rule, or observe one real case
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `verify-scripts` · harmful: 0
+- features: f0-railway
+- evidence: verification.md finding 1 (C5) (verify-scripts)
+- last seen: 2026-12-06T21:50:15Z
+
+### L-020 - Assert the platform setting that disables per-PR environments, not only that no environment exists for PRs opened before the project
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `railway` · harmful: 0
+- features: f0-railway
+- evidence: verification.md finding 2 (C17) (railway)
+- last seen: 2026-12-06T21:50:15Z
+
+### L-021 - Detect a CLI call in workflows by npx, dlx, path and command-position forms and by job-level uses, not by one bare-word pattern
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `github-actions` · harmful: 0
+- features: f0-railway
+- evidence: verification.md finding 3 (C16) (github-actions)
+- last seen: 2026-12-06T21:50:15Z
+
+### L-022 - Match a forbidden tracked file by base name in every folder, not by its root path
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `git` · harmful: 0
+- features: f0-railway
+- evidence: verification.md finding 4 (C8) (git)
+- last seen: 2026-12-06T21:50:15Z
+
+### L-023 - Time a healthcheck failure from the deployment's first DEPLOYING status and read the timeout the deployment itself carries
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `railway` · harmful: 0
+- features: f0-railway
+- evidence: verification.md finding 5 (C10) (railway)
+- last seen: 2026-12-06T21:50:15Z
+
+### L-024 - Detect plan approval with the same dated pattern the implementador uses, never with a line prefix: the tlc-plan template line starts with the same prefix
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `hooks` · harmful: 0
+- features: f0-hooks
+- evidence: verification.md finding 1; scripts/hooks-lib.ts newlyApproved (hooks)
+- last seen: 2026-12-07T03:26:02Z
+
+### L-025 - Lint a commit message as git will store it: strip comment lines only when git's editor template or scissors line is present, since -m keeps them
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `hooks` · harmful: 0
+- features: f0-hooks
+- evidence: verification.md finding 2; scripts/hooks-lib.ts cleanCommitMessage (hooks)
+- last seen: 2026-12-07T03:26:02Z
+
+### L-026 - Match protected file and directory names case-insensitively: on Windows and macOS disks .ENV and MARCA are .env and marca
+- signal: `ac_gap` · recurrence: 1 feature(s) · scope: `hooks` · harmful: 0
+- features: f0-hooks
+- evidence: verification.md finding 3; scripts/hooks-lib.ts isProtected (hooks)
+- last seen: 2026-12-07T03:26:02Z
+
+### L-027 - When output keeps a tail plus filtered lines, put the filtered lines outside the tail in the test, or the filter is never exercised
+- signal: `weak_test` · recurrence: 1 feature(s) · scope: `hooks` · harmful: 0
+- features: f0-hooks
+- evidence: verification.md finding 4; tests/hooks.test.ts blockReason (hooks)
+- last seen: 2026-12-07T03:26:02Z
+
+### L-028 - Name in a check every edge a hook decides silently: paths outside the project, missing tools, no git repository, and any proof-only environment switch
+- signal: `spec_precision_gap` · recurrence: 1 feature(s) · scope: `hooks` · harmful: 0
+- features: f0-hooks
+- evidence: verification.md finding 5; scripts/hooks.ts (hooks)
+- last seen: 2026-12-07T03:26:02Z
+
 ## Quarantined (failed when applied - ignore)
 
 A confirmed lesson that recurred alongside failure. Kept for the maintainer to review.

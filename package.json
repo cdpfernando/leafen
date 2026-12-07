@@ -12,7 +12,8 @@
     "build": "next build",
     "start": "next start",
     "gates": "node scripts/gates.ts",
-    "commits": "node scripts/commits.ts"
+    "commits": "node scripts/commits.ts",
+    "prepare": "node scripts/hooks.ts prepare"
   },
   "dependencies": {
     "next": "16.5.0",

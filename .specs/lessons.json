@@ -3,7 +3,7 @@
   "promote_threshold": 2,
   "window_days": 45,
   "quarantine_threshold": 2,
-  "next_id": 19,
+  "next_id": 29,
   "lessons": [
     {
       "id": "L-001",
@@ -328,6 +328,186 @@
       ],
       "created": "2026-12-06T15:12:40Z",
       "last_seen": "2026-12-06T15:12:40Z"
+    },
+    {
+      "id": "L-019",
+      "key": "weak_test::a history proof that passes on an empty set must say so and lean on the setting that enforces the rule or observe one real case",
+      "text": "A history proof that passes on an empty set must say so and lean on the setting that enforces the rule, or observe one real case",
+      "signal": "weak_test",
+      "scope": "verify-scripts",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1 (C5) (verify-scripts)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-020",
+      "key": "weak_test::assert the platform setting that disables per pr environments not only that no environment exists for prs opened before the project",
+      "text": "Assert the platform setting that disables per-PR environments, not only that no environment exists for PRs opened before the project",
+      "signal": "weak_test",
+      "scope": "railway",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 2 (C17) (railway)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-021",
+      "key": "weak_test::detect a cli call in workflows by npx dlx path and command position forms and by job level uses not by one bare word pattern",
+      "text": "Detect a CLI call in workflows by npx, dlx, path and command-position forms and by job-level uses, not by one bare-word pattern",
+      "signal": "weak_test",
+      "scope": "github-actions",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 3 (C16) (github-actions)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-022",
+      "key": "weak_test::match a forbidden tracked file by base name in every folder not by its root path",
+      "text": "Match a forbidden tracked file by base name in every folder, not by its root path",
+      "signal": "weak_test",
+      "scope": "git",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 4 (C8) (git)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-023",
+      "key": "weak_test::time a healthcheck failure from the deployment s first deploying status and read the timeout the deployment itself carries",
+      "text": "Time a healthcheck failure from the deployment's first DEPLOYING status and read the timeout the deployment itself carries",
+      "signal": "weak_test",
+      "scope": "railway",
+      "status": "candidate",
+      "features": [
+        "f0-railway"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 5 (C10) (railway)"
+      ],
+      "created": "2026-12-06T21:50:15Z",
+      "last_seen": "2026-12-06T21:50:15Z"
+    },
+    {
+      "id": "L-024",
+      "key": "ac_gap::detect plan approval with the same dated pattern the implementador uses never with a line prefix the tlc plan template line starts with the same prefix",
+      "text": "Detect plan approval with the same dated pattern the implementador uses, never with a line prefix: the tlc-plan template line starts with the same prefix",
+      "signal": "ac_gap",
+      "scope": "hooks",
+      "status": "candidate",
+      "features": [
+        "f0-hooks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 1; scripts/hooks-lib.ts newlyApproved (hooks)"
+      ],
+      "created": "2026-12-07T03:26:02Z",
+      "last_seen": "2026-12-07T03:26:02Z"
+    },
+    {
+      "id": "L-025",
+      "key": "ac_gap::lint a commit message as git will store it strip comment lines only when git s editor template or scissors line is present since m keeps them",
+      "text": "Lint a commit message as git will store it: strip comment lines only when git's editor template or scissors line is present, since -m keeps them",
+      "signal": "ac_gap",
+      "scope": "hooks",
+      "status": "candidate",
+      "features": [
+        "f0-hooks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 2; scripts/hooks-lib.ts cleanCommitMessage (hooks)"
+      ],
+      "created": "2026-12-07T03:26:02Z",
+      "last_seen": "2026-12-07T03:26:02Z"
+    },
+    {
+      "id": "L-026",
+      "key": "ac_gap::match protected file and directory names case insensitively on windows and macos disks env and marca are env and marca",
+      "text": "Match protected file and directory names case-insensitively: on Windows and macOS disks .ENV and MARCA are .env and marca",
+      "signal": "ac_gap",
+      "scope": "hooks",
+      "status": "candidate",
+      "features": [
+        "f0-hooks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 3; scripts/hooks-lib.ts isProtected (hooks)"
+      ],
+      "created": "2026-12-07T03:26:02Z",
+      "last_seen": "2026-12-07T03:26:02Z"
+    },
+    {
+      "id": "L-027",
+      "key": "weak_test::when output keeps a tail plus filtered lines put the filtered lines outside the tail in the test or the filter is never exercised",
+      "text": "When output keeps a tail plus filtered lines, put the filtered lines outside the tail in the test, or the filter is never exercised",
+      "signal": "weak_test",
+      "scope": "hooks",
+      "status": "candidate",
+      "features": [
+        "f0-hooks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 4; tests/hooks.test.ts blockReason (hooks)"
+      ],
+      "created": "2026-12-07T03:26:02Z",
+      "last_seen": "2026-12-07T03:26:02Z"
+    },
+    {
+      "id": "L-028",
+      "key": "spec_precision_gap::name in a check every edge a hook decides silently paths outside the project missing tools no git repository and any proof only environment switch",
+      "text": "Name in a check every edge a hook decides silently: paths outside the project, missing tools, no git repository, and any proof-only environment switch",
+      "signal": "spec_precision_gap",
+      "scope": "hooks",
+      "status": "candidate",
+      "features": [
+        "f0-hooks"
+      ],
+      "recurrence": 1,
+      "harmful": 0,
+      "evidence": [
+        "verification.md finding 5; scripts/hooks.ts (hooks)"
+      ],
+      "created": "2026-12-07T03:26:02Z",
+      "last_seen": "2026-12-07T03:26:02Z"
     }
   ]
 }
