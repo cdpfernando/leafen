@@ -8,7 +8,7 @@ código, revisão, CI/CD) — o processo faz parte do produto e fica registrado 
 
 | Onde | O quê |
 | --- | --- |
-| `docs/` | PRD, roadmap e ADRs |
+| `docs/` | PRD, roadmap, ADRs e dívida técnica (`DIVIDA-TECNICA.md`) |
 | `.specs/` | Specs por feature (spec-driven development) |
 
 ## Idioma
