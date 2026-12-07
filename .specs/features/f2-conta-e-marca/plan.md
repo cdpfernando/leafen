@@ -192,8 +192,8 @@ Login.
     - e-mail digitado com maiúsculas e espaço nas pontas → entra
 20. IF the email has no account or the password is wrong THEN `/login` SHALL show "E-mail ou senha incorretos.", the same text in both cases, and set no cookie
 21. IF one IP and email pair has 5 failed attempts within 15 minutes on `/login`, `/signup` or `/reset-password` THEN the 6th attempt SHALL be refused without checking the password or the invite and show "Muitas tentativas. Tente de novo em 15 minutos."; a successful attempt SHALL reset the count for that pair
-    - 5 falhas e depois a senha certa → entra; 6 falhas → a 6ª mostra a mensagem mesmo com a senha certa; outro e-mail do mesmo IP → não bloqueado
-22. WHEN a logged-in request reaches `/dashboard` or `/dashboard/*` THEN the system SHALL reissue `leafen_session` with `Max-Age` 2592000 s
+    - 4 falhas e depois a senha certa → entra (o exemplo dizia 5, contra a regra; user: "Bloqueia após 5 (Recommended)"); 6 falhas → a 6ª mostra a mensagem mesmo com a senha certa; outro e-mail do mesmo IP → não bloqueado
+22. WHEN a logged-in page load (a request that accepts `text/html`) or form send (`POST`) reaches `/dashboard` or `/dashboard/*` THEN the system SHALL reissue `leafen_session` with `Max-Age` 2592000 s; a prefetch does not reissue it, so one still in flight cannot write the cookie back after "Sair" (user: "Carga de página e envio (Recommended)", AD-039)
 23. IF a request to `/dashboard` or `/dashboard/*` has no `leafen_session`, a cookie that does not unseal, a cookie whose `sessionVersion` differs from the account's `session_version`, or the account no longer exists THEN the system SHALL answer `303` to `/login`
 24. WHEN a logged-in photographer opens `/login` or `/signup` THEN the system SHALL answer `303` to `/dashboard`
 25. WHEN a logged-in photographer opens `/dashboard` THEN the system SHALL redirect to `/dashboard/brand`
@@ -308,7 +308,7 @@ As telas da F2 usam o tema do projeto Stitch; a home segue como está.
 | Prazo do pre-deploy | 300 s, o mesmo do healthcheck (AD-023) | sem prazo, uma migração presa segura o deploy para sempre | n |
 | Marca "Leafen" nas telas | o texto das capturas ("Leafen", "Gestão e entrega de galerias fotográficas") vale nas telas da F2; a home segue com "leafen" | as capturas vinculam as telas; a home tem o próprio teste | n |
 | Postgres dormindo sem tráfego | não: o Postgres fica ligado nos dois ambientes; só o `leafen` dorme (AD-037) | user: "postgres dormindo: não considere isso, antes do lançamento oficial haverá um rehost" | y |
-| Status de `/dashboard` → `/dashboard/brand` | redirect do Next.js (`307` numa página) | o desenho não dá o status; nada consome esse redirect | n |
+| Status de `/dashboard` → `/dashboard/brand` | `303` do `proxy.ts`, como em `## Surface` (no build: o redirect de uma página não move quem está sem JavaScript) | o desenho não dá o status; nada consome esse redirect | n |
 
 **Open questions:**
 
