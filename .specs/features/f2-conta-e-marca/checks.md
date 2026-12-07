@@ -342,4 +342,4 @@ Proof: run e2e | ✓ marca › 2097153 bytes mostram a mensagem sob o logo e man
 - **Dispatched:** none
 - **Boundary:** none closed yet
 - **Abandoned:** none
-- **Walked:** not yet
+- **Walked:** at `eece2db`, `next start` on a PGlite by socket, Chromium at each capture's size, mouse off the controls: `/login` at 1280 and 390 (photo panel, no checkbox, no client-access or Privacidade links); `/signup` at 1280; `/reset-password` at 1280 after sending an unknown pair (the banner); logged in as "Helena Viana Fotografia": `/dashboard/password`, `/dashboard/brand` with no logo, after sending a file that is not a PNG (dashed red box, message under it, file name gone - C68, found here), and after saving a 96 px HV monogram PNG (preview, "Trocar logo", "Marca salva.", the logo beside the name in the header). How she reaches each state: Login from any `/dashboard` link without a session; sign-up and reset from the Login links; the dashboard pages from the header. Pictures: `captures/*.running.png`
