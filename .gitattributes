@@ -8,3 +8,5 @@
 *.yaml text eol=lf
 *.yml text eol=lf
 .githooks/* text eol=lf
+# o hash de cada migração é do conteúdo: CRLF num clone do Windows faria o db:migrate zerar o banco (AD-033)
+*.sql text eol=lf
