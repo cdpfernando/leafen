@@ -1,9 +1,9 @@
 # f0-hooks proofs
 
-**HEAD**: cecbcdc
+**HEAD**: f6895dc
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 47 pass, 0 fail
+**Result**: 59 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -29,6 +29,7 @@
 | C10 | `run unit / ✓ tests/hooks-io.test.ts > fim > runs the gates with no green state recorded` | pass |
 | C11 | `run unit / ✓ tests/hooks-io.test.ts > fim > skips the gates when only md changed or the content is the green o` | pass |
 | C12 | `run unit / ✓ tests/hooks.test.ts > blockReason > holds every gate line and the last 80 lines` | pass |
+| C12 | `run unit / ✓ tests/hooks.test.ts > blockReason > keeps gate lines that fall before the last 80 lines` | pass |
 | C12 | `run unit / ✓ tests/hooks-io.test.ts > fim > blocks again while the gates stay red with stop_hook_active` | pass |
 | C13 | `run unit / ✓ tests/hooks-io.test.ts > fim > records the green state and skips the gates on the next turn` | pass |
 | C14 | `run unit / ✓ tests/hooks-config.test.ts > .claude/settings.json > gives the Stop hook a 900 second timeout` | pass |
@@ -52,6 +53,17 @@
 | C25 | `run unit / ✓ tests/hooks-config.test.ts > .claude/settings.json > wires the four events to scripts/hooks.ts` | pass |
 | C25 | `run unit / ✓ tests/hooks-config.test.ts > .githooks > runs commit-msg through scripts/hooks.ts as an executabl` | pass |
 | C26 | `run unit / ✓ tests/hooks-io.test.ts > fim > lets the turn end without gates while background work is pending` | pass |
+| C27 | `run unit / ✓ tests/hooks.test.ts > newlyApproved > finds nothing for a template or pending Approved line` | pass |
+| C27 | `run unit / ✓ tests/hooks-io.test.ts > plano > opens no PR for a template or pending Approved line` | pass |
+| C28 | `run unit / ✓ tests/hooks.test.ts > isProtected > protects .env and marca in any case` | pass |
+| C28 | `run unit / ✓ tests/hooks-io.test.ts > escrita > denies .ENV in upper case` | pass |
+| C29 | `run unit / ✓ tests/hooks.test.ts > cleanCommitMessage > keeps # lines of a message given with -m` | pass |
+| C29 | `run unit / ✓ tests/hooks.test.ts > cleanCommitMessage > drops git's comment block from the editor` | pass |
+| C29 | `run unit / ✓ tests/hooks-io.test.ts > commit-msg > gives the same verdict as pnpm commits for messages with # ` | pass |
+| C30 | `run unit / ✓ tests/hooks-io.test.ts > escrita > judges a path outside the project as given` | pass |
+| C30 | `run unit / ✓ tests/hooks-io.test.ts > formato > leaves a file outside the project untouched` | pass |
+| C30 | `run unit / ✓ tests/hooks-io.test.ts > fim > lets the turn end outside a git work tree` | pass |
+| C30 | `run unit / ✓ tests/hooks-io.test.ts > escrita > only traces when LEAFEN_HOOKS_TRACE is set and guards when it ` | pass |
 | Build | `pnpm exec biome ci` | pass |
 | Build | `pnpm exec tsc --noEmit` | pass |
 
@@ -60,7 +72,6 @@
 `Run unit` - exit 0
 
 ```
-
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
@@ -73,7 +84,8 @@ warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
-(node:16296) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+warning: You appear to have cloned an empty repository.
+(node:7776) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 ```
 
@@ -84,13 +96,13 @@ warning: You appear to have cloned an empty repository.
 ✓ 1 project script ran: . prepare
 · Lockfile is up to date, resolution step is skipped
 
-Done in 197ms using pnpm v12.26.0
+Done in 188ms using pnpm v12.26.0
 
 ✓ Lockfile passes supply-chain policies
 ✓ 1 project script ran: . prepare
 · Lockfile is up to date, resolution step is skipped
 
-Done in 198ms using pnpm v12.26.0
+Done in 187ms using pnpm v12.26.0
 ```
 
 `python .specs/features/f0-hooks/verify_hooks.py claude` - exit 0
