@@ -1,6 +1,6 @@
 # f0-hooks proofs
 
-**HEAD**: f6895dc
+**HEAD**: d29d7e7
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
 **Result**: 59 pass, 0 fail
@@ -85,7 +85,7 @@ warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
 warning: You appear to have cloned an empty repository.
-(node:7776) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:37388) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 ```
 
@@ -96,7 +96,7 @@ warning: You appear to have cloned an empty repository.
 ✓ 1 project script ran: . prepare
 · Lockfile is up to date, resolution step is skipped
 
-Done in 188ms using pnpm v12.26.0
+Done in 198ms using pnpm v12.26.0
 
 ✓ Lockfile passes supply-chain policies
 ✓ 1 project script ran: . prepare
