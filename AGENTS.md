@@ -11,11 +11,22 @@ código, revisão, CI/CD) — o processo faz parte do produto e fica registrado 
 | `docs/` | PRD, roadmap e ADRs |
 | `.specs/` | Specs por feature (spec-driven development) |
 
+## Idioma
+
+- **Domínio da aplicação em inglês**: tabelas, colunas, rotas, variáveis de ambiente, campos de
+  formulário, tipos, classes e funções. Os termos do glossário do PRD §4 viram nomes em inglês
+  (Fotógrafo → `photographer`, Marca → `brand`, Convite → `invite`).
+- **Texto de tela em pt-BR**, o que a fotógrafa e o cliente leem.
+- **Documentação em português**: PRD, roadmap, desenhos e specs; identificadores citados nela
+  aparecem como estão no código.
+- Nomes em português anteriores a esta regra (`/api/saude`, ambientes `homologacao` e `producao`
+  do Railway) ficam como estão até uma feature decidir renomeá-los.
+
 ## Repositório público
 
 Este repositório é aberto. Tudo que identifica um fotógrafo ou um cliente é **dado**, não código:
 
-- Marca de cada fotógrafo (nome comercial, logo, cores, domínio) vive no banco e no
+- Marca de cada fotógrafo (nome comercial, logo, domínio) vive no banco e no
   armazenamento, cadastrada pela aplicação.
 - Imagens de exemplo, seed e teste vêm de fontes livres ou são geradas. Fotos de clientes ficam
   só no armazenamento de produção.

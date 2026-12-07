@@ -33,7 +33,7 @@ versão 1 (§7).
 
 ## 4. Glossário
 
-- **Fotógrafo**: conta com marca própria (nome comercial, logo, cores).
+- **Fotógrafo**: conta com marca própria (nome comercial e logo).
 - **Trabalho**: um ensaio/evento de um cliente; contém as fotos, o tamanho do pacote e o estado.
 - **Pacote (N)**: quantidade de fotos incluídas no contrato do trabalho.
 - **Prévia**: versão reduzida (≤ 1600 px) com marca d'água, usada na seleção e na pré-triagem.
@@ -50,9 +50,10 @@ Estados do trabalho: `rascunho` → `em-selecao` → `selecao-concluida` → `en
 ### 5.1 Conta e marca do fotógrafo
 
 - Login por e-mail e senha (hash `argon2`, sessão em cookie selado).
-- Marca como **dado**: nome comercial, logo e cores, cadastrados na aplicação e guardados no banco
-  e no armazenamento. Nenhuma marca vive no código.
-- A galeria do cliente aplica logo e cores; a marca d'água das prévias é gerada a partir do logo.
+- Marca como **dado**: nome comercial e logo, cadastrados na aplicação e guardados no banco.
+  Nenhuma marca vive no código.
+- As cores da galeria são o tema padrão da aplicação, iguais para todos os fotógrafos na versão 1.
+- A galeria do cliente aplica o logo; a marca d'água das prévias é gerada a partir do logo.
 
 ### 5.2 Trabalho e upload
 
@@ -165,7 +166,7 @@ Bibliotecas e APIs são conferidas na documentação atual na configuração de 
 
 ## 10. Critérios de aceite da versão 1
 
-1. Uma fotógrafa entra, cadastra logo e cores, cria um trabalho com N = 30 e sobe 50 fotos pelo
+1. Uma fotógrafa entra, cadastra o logo, cria um trabalho com N = 30 e sobe 50 fotos pelo
    celular ou computador.
 2. Cada foto ganha prévia com marca d'água e sinais de pré-triagem; a fotógrafa filtra as
    sinalizadas e publica o trabalho.
