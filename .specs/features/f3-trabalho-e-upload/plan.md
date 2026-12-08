@@ -344,6 +344,8 @@ grande sai rápido.
 | --- | --- | --- |
 | Desenho F3, Key decision 6: o nome do arquivo sozinho é a chave de retomada; reenviar um nome `ready` ou `failed` pula | o nome e o tamanho: mesmo nome e outro tamanho não é enviado e entra em "Não enviados" com "Outra foto com este nome já está no trabalho" | y - AD-040 |
 | As 8 telas da F3: "Helena Viana Fotografia" e a caixa "HV" no cabeçalho | o `business_name` e o logo quando existe; sem logo, nenhuma imagem | y - AD-041 |
+| `Trabalho (Vazio)` e `Trabalho (Enviando)`: a área de soltar só no trabalho vazio, e nenhum seletor com a grade na tela | com pelo menos 1 foto, "Selecionar fotos" e "Selecionar pasta" numa faixa compacta acima da grade (critério 37) | y - AD-042 |
+| `Trabalho (Enviando)`: "Apagar" só nos cartões "Prévia falhou" e "Envio não terminou" | "Apagar" em todo cartão de foto registrada, também no pronto (critério 33); nunca num cartão "Enviando" | y - AD-042 |
 
 ## Sources
 

@@ -233,7 +233,7 @@ function previews() {
   report(
     "C66",
     "the owner's approval is recorded in their words",
-    /prévias/i.test(settled) && /user: "[^"]+"/.test(settled) ? undefined : "no approval of the previews on the Settled mid-build line",
+    /AC 46/.test(settled) && /user: "[^"]+"/.test(settled) ? undefined : "no approval of the previews on the Settled mid-build line",
   );
 }
 
