@@ -41,7 +41,11 @@ function migrationsFolder(
   cpSync(join(root, "drizzle"), folder, { recursive: true });
   const journalPath = join(folder, "meta", "_journal.json");
   const journal = JSON.parse(readFileSync(journalPath, "utf8")) as Journal;
+  // The F2 migration alone: later features' migrations are not what these tests are about.
   const first = journal.entries[0];
+  for (const later of journal.entries.slice(1))
+    rmSync(join(folder, `${later.tag}.sql`));
+  journal.entries = [first];
   if (options.rewriteFirst) {
     const file = join(folder, `${first.tag}.sql`);
     writeFileSync(
@@ -228,6 +232,7 @@ describe("banco", () => {
       client,
       `select table_name, column_name, data_type, is_nullable, column_default
          from information_schema.columns where table_schema = 'public'
+          and table_name in ('consumed_invite', 'photographer', 'photographer_logo')
         order by table_name, ordinal_position`,
     );
     expect(
@@ -272,7 +277,8 @@ describe("banco", () => {
     }>(
       client,
       `select conrelid::regclass::text as table, contype as type, pg_get_constraintdef(oid) as definition
-         from pg_constraint where connamespace = 'public'::regnamespace and contype in ('c', 'f', 'p', 'u') order by 1, 2, 3`,
+         from pg_constraint where connamespace = 'public'::regnamespace and contype in ('c', 'f', 'p', 'u')
+          and conrelid::regclass::text in ('consumed_invite', 'photographer', 'photographer_logo') order by 1, 2, 3`,
     );
     expect(constraints).toEqual([
       {

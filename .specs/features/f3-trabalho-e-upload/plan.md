@@ -39,7 +39,9 @@ telas a 360 px.
 
 1. página do trabalho (new) - lê os arquivos escolhidos, confere no navegador o tipo pelos primeiros
    bytes e o tamanho (cortesia), e manda cada arquivo aceito a
-   `POST /dashboard/jobs/<id>/photos` (new); antes, `proxy.ts` (exists) confere a sessão
+   `POST /dashboard/jobs/<id>/photos` (new); antes, `proxy.ts` (exists) confere a sessão e, em
+   toda rota sob `/dashboard/jobs/<id>`, que o trabalho é da sessão e está em `draft`, ou responde
+   `404`
 2. módulo de fotos (new) - numa transação com o `job` travado, confere que o trabalho é da sessão e
    está em `draft`, aplica a AD-040 (pular, reaproveitar ou recusar pelo nome e tamanho) e o teto de
    1000 fotos, e grava `photo` em `uploading` (door 3)
@@ -69,7 +71,10 @@ sequenceDiagram
     participant R as R2 bucket (door 1)
     participant V as módulo de prévia (new)
     B->>P: 1. POST /dashboard/jobs/<id>/photos
-    P->>F: 1. sessão válida
+    alt sem trabalho dela em draft
+        P-->>B: 1. 404
+    end
+    P->>F: 1. sessão válida e trabalho dela em draft
     F->>DB: 2. trava o job, confere posse, draft, AD-040, teto
     alt não é dela, não é draft ou não existe
         F-->>B: 2. 404

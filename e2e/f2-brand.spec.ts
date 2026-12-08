@@ -294,11 +294,18 @@ test.describe("cabeçalho", () => {
       businessName: "Ateliê Norte",
     });
     await logInAs(context, account);
-    for (const path of ["/dashboard/brand", "/dashboard/password"]) {
+    for (const path of [
+      "/dashboard",
+      "/dashboard/brand",
+      "/dashboard/password",
+    ]) {
       await page.goto(path);
       const header = page.getByRole("banner");
       await expect(
         header.getByRole("link", { name: "Leafen, painel" }),
+      ).toBeVisible();
+      await expect(
+        header.getByRole("link", { name: "Trabalhos" }),
       ).toBeVisible();
       await expect(header.getByRole("link", { name: "Marca" })).toBeVisible();
       await expect(header.getByRole("link", { name: "Senha" })).toBeVisible();
@@ -337,6 +344,6 @@ test.describe("cabeçalho", () => {
     await logInAs(context, account);
     await page.goto("/dashboard/password");
     await page.getByRole("link", { name: "Leafen, painel" }).click();
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
   });
 });

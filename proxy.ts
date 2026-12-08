@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { getDb } from "@/lib/db/client.ts";
 import { hasInvites } from "@/lib/invites.ts";
+import { findDraftJob } from "@/lib/jobs.ts";
 import {
   loadSession,
   SESSION_COOKIE,
@@ -37,14 +38,19 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
       if (seal) response.cookies.delete(SESSION_COOKIE);
       return response;
     }
-    // Until F3 lists the jobs, the dashboard opens on the brand. A page load (it accepts HTML) gets
-    // the HTTP 303; the client router's own fetches follow the page's redirect() instead, since a
-    // 303 under them leaves the address bar on /dashboard.
+    // A job of another photographer, one that does not exist, an id that is not a uuid or a job
+    // past `draft` answer 404 on every route under it, pages, actions and JSON alike (F3, AC 20).
+    // The page's own notFound() would arrive after the layout started streaming, with a 200.
+    const jobId = /^\/dashboard\/jobs\/([^/]+)/.exec(path)?.[1];
+    if (
+      jobId &&
+      jobId !== "new" &&
+      !(await findDraftJob(getDb(), session.photographerId, jobId))
+    ) {
+      return new NextResponse("Página não encontrada", { status: 404 });
+    }
     const accepts = request.headers.get("accept") ?? "";
-    const isDocument = path === "/dashboard" && accepts.includes("text/html");
-    const response = isDocument
-      ? seeOther(request, "/dashboard/brand")
-      : NextResponse.next();
+    const response = NextResponse.next();
     // Renewed on a page load and on a form send, never on a prefetch: a prefetch still in flight
     // when she uses "Sair" would write the cookie back (AC 22, settled mid-build).
     const renews = accepts.includes("text/html") || request.method === "POST";

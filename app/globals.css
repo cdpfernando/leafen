@@ -11,6 +11,12 @@
   --color-error: #a53a32;
   --color-error-container: #ffedea;
   --color-on-error-container: #650909;
+  --color-on-error: #ffffff;
+  --color-warning: #855300;
+  --color-warning-container: #ffeede;
+  --color-on-warning-container: #472a00;
+  --color-light-primary-container: #ffdbcf;
+  --color-light-on-primary-container: #5c1a00;
   --color-light-primary: #994626;
   --color-light-on-primary: #ffffff;
   --color-light-surface: #f4efea;
@@ -41,6 +47,9 @@
   --text-title-lg: 22px;
   --text-title-lg--line-height: 28px;
   --text-title-lg--font-weight: 600;
+  --text-title-md: 16px;
+  --text-title-md--line-height: 24px;
+  --text-title-md--font-weight: 600;
   --text-body-md: 14px;
   --text-body-md--line-height: 21px;
   --text-body-md--font-weight: 400;

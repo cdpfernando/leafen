@@ -2,6 +2,7 @@ import { type ChildProcess, spawn } from "node:child_process";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { SESSION_SECRET } from "./f2-env.ts";
+import { R2_ENV } from "./f3-env.ts";
 
 const PORT = 3101;
 const root = join(import.meta.dirname, "..");
@@ -22,6 +23,8 @@ async function startWithoutInvites(): Promise<ChildProcess> {
       cwd: root,
       env: {
         ...process.env,
+        // since F3, `next start` also needs the R2 variables to serve
+        ...R2_ENV,
         INVITES: "",
         SESSION_SECRET,
         // port 9 (discard): any query would fail, so a 404 here proves none ran

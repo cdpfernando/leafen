@@ -7,3 +7,7 @@ allowBuilds:
   esbuild: false
 # O prepare liga o commit-msg (AD-027); sem isto, um pnpm install com node_modules em dia o pula.
 optimisticRepeatInstall: false
+# O multiplexador do pglite-server (e2e, door 8 da F2) intercalava Parse/Bind/Execute de conexões
+# diferentes; o patch junta cada lote até o Sync antes de enfileirar (achado no build da F3).
+patchedDependencies:
+  "@electric-sql/pglite-socket@0.3.1": patches/@electric-sql__pglite-socket@0.3.1.patch

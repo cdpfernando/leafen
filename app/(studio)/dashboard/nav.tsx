@@ -10,20 +10,23 @@ const other = `${item} text-light-on-surface-variant hover:bg-light-surface-cont
 
 export function DashboardNav() {
   const path = usePathname();
-  const link = (href: string, label: string) => (
+  const link = (href: string, label: string, isCurrent = path === href) => (
     <Link
       href={href}
-      aria-current={path === href ? "page" : undefined}
-      className={path === href ? current : other}
+      aria-current={isCurrent ? "page" : undefined}
+      className={isCurrent ? current : other}
     >
       {label}
     </Link>
   );
+  // The list and every page of a job sit under "Trabalhos" (AC 21).
+  const onJobs = path === "/dashboard" || path.startsWith("/dashboard/jobs");
   return (
     <nav
       aria-label="Navegação principal"
       className="order-3 flex w-full items-center gap-1 sm:order-2 sm:w-auto"
     >
+      {link("/dashboard", "Trabalhos", onJobs)}
       {link("/dashboard/brand", "Marca")}
       {link("/dashboard/password", "Senha")}
       <form action="/logout" method="post">

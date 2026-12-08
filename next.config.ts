@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { PHASE_PRODUCTION_SERVER } from "next/constants";
+import { r2EnvProblem } from "./lib/r2-env.ts";
 import { sessionSecretProblem } from "./lib/session-secret.ts";
 
 const nextConfig: NextConfig = {
@@ -31,7 +32,10 @@ const nextConfig: NextConfig = {
 export default function config(phase: string): NextConfig {
   // Sessions are sealed with SESSION_SECRET: without a usable one, `next start` serves nothing (AC 28).
   if (phase === PHASE_PRODUCTION_SERVER) {
-    const problem = sessionSecretProblem(process.env.SESSION_SECRET);
+    // The photos live in R2: without its four variables, it serves nothing either (AC 6 of F3).
+    const problem =
+      sessionSecretProblem(process.env.SESSION_SECRET) ??
+      r2EnvProblem(process.env);
     if (problem) {
       console.error(problem);
       process.exit(1);
