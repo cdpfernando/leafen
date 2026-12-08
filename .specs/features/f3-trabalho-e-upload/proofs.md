@@ -1,9 +1,9 @@
 # f3-trabalho-e-upload proofs
 
-**HEAD**: bcd465f
+**HEAD**: cc819da
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 103 pass, 22 fail
+**Result**: 108 pass, 17 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -45,7 +45,7 @@
 | C20 | `run unit / ✓ tests/f3-jobs.test.ts > criar > grava em draft com nome e e-mail aparados e o e-mail em minúscula` | pass |
 | C20 | `run unit / ✓ tests/f3-jobs.test.ts > criar > pacote 1 e 1000 são aceitos` | pass |
 | C21 | `run e2e / ✓ novo trabalho › campos válidos respondem 303 para a página do trabalho` | pass |
-| C22 | `browser - reach the state, save captures/job-empty-desktop.running.png` | **diverges** (screens.md) |
+| C22 | `browser - reach the state, save captures/job-empty-desktop.running.png` | pass |
 | C23 | `run unit / ✓ tests/f3-jobs.test.ts > criar > pacote fora de 1 a 1000 ou que não é inteiro não grava nada` | pass |
 | C24 | `browser - reach the state, save captures/job-new-error-desktop.running.png` | pass |
 | C25 | `run e2e / ✓ novo trabalho › pacote recusado mostra a mensagem sob o campo e mantém os outros campos` | pass |
@@ -58,7 +58,7 @@
 | C30 | `run e2e / ✓ editar › recusa mostra a mensagem e Cancelar e Voltar não mudam nada` | pass |
 | C31 | `run unit / ✓ tests/f3-upload-rules.test.ts > textos > caixa de apagar o trabalho com 0, 1 e 48 fotos` | pass |
 | C31 | `run e2e / ✓ apagar trabalho › Apagar trabalho abre a caixa com o nome e as fotos e Cancelar não muda nada` | pass |
-| C32 | `browser - reach the state, save captures/job-confirm-job-desktop.running.png` | **diverges** (screens.md) |
+| C32 | `browser - reach the state, save captures/job-confirm-job-desktop.running.png` | pass |
 | C33 | `run unit / ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de out` | pass |
 | C33 | `run e2e / ✓ apagar trabalho › confirmar apaga os objetos e as linhas e responde 303 para a lista` | pass |
 | C34 | `run unit / ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova ten` | pass |
@@ -75,7 +75,7 @@
 | C38 | `run e2e / ✓ envio › arquivos soltos na área são enviados como selecionados` | pass |
 | C38 | `run unit / ✓ tests/f3-upload-rules.test.ts > arquivo no navegador > pasta solta é lida com as subpastas` | pass |
 | C39 | `run e2e / ✓ envio › 3 JPEGs novos viram 3 fotos ready e a barra termina em 3 de 3` | pass |
-| C40 | `browser - reach the state, save captures/job-uploading-desktop.running.png` | **diverges** (screens.md) |
+| C40 | `browser - reach the state, save captures/job-uploading-desktop.running.png` | pass |
 | C41 | `run e2e / ✓ envio › durante o lote mostra o aviso, a barra e Enviando nos cartões` | pass |
 | C42 | `run unit / ✓ tests/f3-upload-rules.test.ts > arquivo no navegador > tipo pelos primeiros bytes e tamanho de 1 ` | pass |
 | C43 | `run e2e / ✓ envio › arquivos que não servem ficam em Não enviados e o resto do lote segue` | pass |
@@ -94,13 +94,13 @@
 | C51 | `run unit / ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e ` | pass |
 | C52 | `run unit / ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha` | pass |
 | C52 | `run e2e / ✓ apagar foto › Apagar em cada cartão abre a caixa e Apagar foto tira o cartão e os objetos` | pass |
-| C53 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | **diverges** (screens.md) |
+| C53 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | pass |
 | C54 | `run unit / ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha` | pass |
 | C54 | `run e2e / ✓ apagar foto › falha do armazenamento mantém a caixa com a faixa` | pass |
 | C55 | `run unit / ✓ tests/f3-upload-rules.test.ts > ordem natural > IMG_2 antes de IMG_10 e img_3 entre eles sem dife` | pass |
 | C55 | `run e2e / ✓ página do trabalho › a grade segue a ordem natural ao carregar e durante o lote` | pass |
 | C56 | `run e2e / ✓ página do trabalho › linha do pacote conta as enviadas fora do lote` | pass |
-| C56 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | **diverges** (screens.md) |
+| C56 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | pass |
 | C57 | `run e2e / ✓ página do trabalho › com fotos a faixa compacta mantém Selecionar fotos e Selecionar pasta` | pass |
 | C58 | `run e2e / ✓ envio › no fim do lote some o aviso e ficam a barra cheia e Não enviados` | pass |
 | C59 | `run unit / ✓ tests/f3-preview.test.ts > prévia > lado maior de até 1600 px sem ampliar` | pass |
@@ -142,7 +142,7 @@
   To continue without logging in, rerun this command with `--temporary`. Wrangler will use a temporary account and print a claim URL.
 
 
-🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-08_09-56-18_452.log"
+🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-08_10-04-04_590.log"
 file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55
     throw new Error(
           ^
@@ -167,29 +167,29 @@ Environment is deleted. Run `railway environment` to connect to an environment.
 `Run unit` - exit 0
 
 ```
- ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 1120ms
- ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1150ms
- ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1151ms
- ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1427ms
- ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1189ms
- ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 1195ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 1161ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 893ms
- ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 910ms
- ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 1015ms
+ ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 1118ms
+ ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1160ms
+ ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1208ms
+ ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1329ms
+ ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1233ms
+ ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 1148ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 1058ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 959ms
+ ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 881ms
+ ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 1036ms
 
  Test Files  7 passed (7)
       Tests  46 passed (46)
-   Start at  06:56:21
-   Duration  16.40s (tests 94%, import 6%)
+   Start at  07:04:06
+   Duration  16.25s (tests 94%, import 6%)
 ```
 
 `Run e2e` - exit 0
 
 ```
-  ✓  77 [chromium] › e2e\f3-upload.spec.ts:807:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (325ms)
+  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (316ms)
 
-  77 passed (24.3s)
+  77 passed (26.2s)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
 [WebServer]     at D:\workspace\leafen\node_modules\.pnpm\next@16.5.0_@playwright+tes_a22172fd8b0de3d04930fbdcacb35b9f\node_modules\next\dist\compiled\next-server\app-page-turbo.runtime.prod.js:18:1252
@@ -222,7 +222,7 @@ FAIL C68 the preview of a 15 MB JPEG answered within 5 s in homologacao: no timi
 
 ```
 warning: You appear to have cloned an empty repository.
-(node:29520) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:42780) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
