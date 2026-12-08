@@ -529,7 +529,7 @@ export function JobWorkspace({
                 {`Não enviados (${notSent.length})`}
               </span>
             </div>
-            <ExpandMoreIcon className="size-5 text-light-on-surface-variant transition-transform group-open:rotate-180" />
+            <ExpandMoreIcon className="size-5 text-light-on-surface-variant" />
           </summary>
           <ul className="flex flex-col gap-2 border-light-outline-variant/60 border-t px-5 pt-2 pb-4">
             {notSent.map((entry) => (
