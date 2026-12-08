@@ -1,4 +1,10 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, type Page, type Route, test } from "@playwright/test";
@@ -817,9 +823,16 @@ test.describe("regras do lote", () => {
     writeFileSync(join(dir, "b", "IMG_0001.JPG"), same);
     writeFileSync(join(dir, "c", "IMG_0002.JPG"), await jpeg(64, 48));
     writeFileSync(join(dir, "d", "IMG_0002.JPG"), await jpeg(640, 480));
+    // the files of a folder with subfolders, in a known order: the first of each name decides
+    const first = join(dir, "c", "IMG_0002.JPG");
     const chooser = page.waitForEvent("filechooser");
-    await page.getByText("Selecionar pasta", { exact: true }).click();
-    await (await chooser).setFiles(dir);
+    await page.getByText("Selecionar fotos", { exact: true }).click();
+    await (await chooser).setFiles([
+      join(dir, "a", "IMG_0001.JPG"),
+      join(dir, "b", "IMG_0001.JPG"),
+      first,
+      join(dir, "d", "IMG_0002.JPG"),
+    ]);
     await expect(page.getByTestId("progress")).toHaveText("2 de 2");
     await expect(page.getByText("1 já estavam no trabalho")).toBeVisible();
     await expect(notSent(page).getByRole("listitem")).toHaveText([
@@ -829,5 +842,13 @@ test.describe("regras do lote", () => {
       ["IMG_0001.JPG", "ready"],
       ["IMG_0002.JPG", "ready"],
     ]);
+    const [kept] = await query<{ byte_size: string }>(
+      "select byte_size from photo where job_id = $1 and file_name = 'IMG_0002.JPG'",
+      [job],
+    );
+    expect(Number(kept.byte_size)).toBe(statSync(first).size);
+    expect(Number(kept.byte_size)).not.toBe(
+      statSync(join(dir, "d", "IMG_0002.JPG")).size,
+    );
   });
 });
