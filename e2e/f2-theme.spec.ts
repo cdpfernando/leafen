@@ -149,6 +149,7 @@ test.describe("360 px", () => {
       mimeType: "image/png",
       buffer: pngOfSize(2_000),
     });
+    await expect(page.getByText("logo.png")).toBeVisible();
     await page.getByRole("button", { name: "Salvar marca" }).click();
     await expect(page.getByRole("status")).toHaveText("Marca salva.");
     await noHorizontalScroll(page, "marca com logo");
@@ -169,6 +170,8 @@ test.describe("360 px", () => {
       mimeType: "image/png",
       buffer: Buffer.from("isto não é um png"),
     });
+    // The file name only shows once the form is hydrated; a click before that is a native submit.
+    await expect(page.getByText("foto.png")).toBeVisible();
     await page.getByRole("button", { name: "Salvar marca" }).click();
     await expect(page.locator("#logo-error")).toBeVisible();
     await noHorizontalScroll(page, "marca com erro");
