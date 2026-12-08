@@ -31,7 +31,7 @@ function readRegistration(body: unknown): Registration | undefined {
     typeof fileName !== "string" ||
     typeof contentType !== "string" ||
     typeof byteSize !== "number" ||
-    !Number.isSafeInteger(byteSize)
+    !Number.isInteger(byteSize)
   )
     return undefined;
   return { fileName, byteSize, contentType };

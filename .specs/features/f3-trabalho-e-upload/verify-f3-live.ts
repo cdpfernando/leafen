@@ -2,6 +2,9 @@
 //   node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts r2
 //   node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts railway
 //   node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts previews
+//   node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts homologacao
+// `homologacao` reads homologacao.md, written by whoever walks S5 in homologacao (C67, C68): one
+// row per job of the 50-photo batches with its counts, and the preview timing of a 15 MB JPEG.
 // `r2` reads the buckets with `wrangler` (logged in to the owner's account) and probes them with
 // each environment's key, from R2_ACCOUNT_ID and R2_{HOMOLOGACAO,PRODUCAO}_{ACCESS_KEY_ID,SECRET_ACCESS_KEY}.
 // `railway` reads the variables with the Railway CLI, linked to the project `leafen`.
@@ -237,12 +240,47 @@ function previews() {
   );
 }
 
+function homologacao() {
+  const file = join(here, "homologacao.md");
+  const text = existsSync(file) ? readFileSync(file, "utf8") : "";
+  const cells = (id: string) =>
+    text
+      .split(/\r?\n/)
+      .filter((l) => l.startsWith(`| ${id} |`))
+      .map((l) => l.split("|").map((c) => c.trim()));
+  // | C67 | <phone or desktop> | <ready> | <uploading> | <upright with watermark: yes/no> |
+  const batches = cells("C67");
+  report(
+    "C67",
+    "100 photos ready in homologacao, upright with the watermark, none uploading",
+    !text
+      ? "no homologacao.md: the walk in homologacao has not happened"
+      : batches.length !== 2
+        ? `${batches.length} batches recorded, 2 expected (phone at 360 px, desktop at 1280 px)`
+        : batches.some((b) => b[3] !== "50" || b[4] !== "0" || b[5] !== "yes")
+          ? "a batch is not 50 ready, 0 uploading, upright with the watermark"
+          : undefined,
+  );
+  // | C68 | <milliseconds> |
+  const timing = cells("C68")[0];
+  report(
+    "C68",
+    "the preview of a 15 MB JPEG answered within 5 s in homologacao",
+    !timing
+      ? "no timing recorded in homologacao.md"
+      : Number(timing[2]) > 5000 || !Number.isFinite(Number(timing[2]))
+        ? `${timing[2]} ms`
+        : undefined,
+  );
+}
+
 const mode = process.argv[2];
 if (mode === "r2") await r2();
 else if (mode === "railway") railway();
 else if (mode === "previews") previews();
+else if (mode === "homologacao") homologacao();
 else {
-  console.error("use: r2 | railway | previews");
+  console.error("use: r2 | railway | previews | homologacao");
   process.exit(2);
 }
 process.exit(failed ? 1 : 0);

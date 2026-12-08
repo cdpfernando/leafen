@@ -732,3 +732,102 @@ test.describe("api", () => {
     expect((await photos(job)).map((p) => p.status)).toEqual(["uploading"]);
   });
 });
+
+test.describe("regras do lote", () => {
+  test("no máximo 3 arquivos ficam em voo ao mesmo tempo", async ({
+    page,
+    context,
+  }) => {
+    const { job } = await openJob(page, context, "em-voo");
+    let registered = 0;
+    page.on("response", (response) => {
+      if (
+        response.request().method() === "POST" &&
+        new URL(response.url()).pathname === `/dashboard/jobs/${job}/photos`
+      )
+        registered += 1;
+    });
+    const gate = await holdUploads(page);
+    const files = [];
+    for (const n of [1, 2, 3, 4, 5])
+      files.push(asJpeg(`IMG_000${n}.JPG`, await jpeg()));
+    await selectPhotos(page, files);
+    await expect.poll(() => gate.held.length).toBe(3);
+    // the other two wait for a place: nothing more is registered while three are held
+    await page.waitForTimeout(800);
+    expect(registered).toBe(3);
+    expect(gate.held.length).toBe(3);
+    await gate.release();
+    await expect(page.getByTestId("progress")).toHaveText("5 de 5");
+    expect(registered).toBe(5);
+  });
+
+  test("sair no meio do lote pede confirmação e depois do lote não", async ({
+    page,
+    context,
+  }) => {
+    await openJob(page, context, "sair");
+    const dialogs: string[] = [];
+    page.on("dialog", (dialog) => {
+      dialogs.push(dialog.type());
+      void dialog.dismiss();
+    });
+    const gate = await holdUploads(page);
+    await selectPhotos(page, [asJpeg("IMG_0001.JPG", await jpeg())]);
+    await expect.poll(() => gate.held.length).toBe(1);
+    await page.close({ runBeforeUnload: true });
+    await expect.poll(() => dialogs).toEqual(["beforeunload"]);
+    // dismissed: the page stays, and the batch ends
+    await gate.release();
+    await expect(page.getByTestId("progress")).toHaveText("1 de 1");
+    // with no batch running, the page closes with no question
+    await page.close({ runBeforeUnload: true });
+    await expect.poll(() => page.isClosed()).toBe(true);
+    expect(dialogs).toEqual(["beforeunload"]);
+  });
+
+  test("sessão vencida no meio do lote leva ao login", async ({
+    page,
+    context,
+  }) => {
+    const account = await createAccount("vencida");
+    const job = await createJob(account.id);
+    await logInAs(context, account);
+    await page.goto(`/dashboard/jobs/${job}`);
+    // a password change elsewhere: this cookie's version is no longer the account's
+    await query(
+      "update photographer set session_version = session_version + 1 where id = $1",
+      [account.id],
+    );
+    await selectPhotos(page, [asJpeg("IMG_0001.JPG", await jpeg())]);
+    await expect(page).toHaveURL(`${BASE_URL}/login`);
+    expect(await photos(job)).toEqual([]);
+  });
+
+  test("o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro", async ({
+    page,
+    context,
+  }) => {
+    const { job } = await openJob(page, context, "repetido");
+    const dir = mkdtempSync(join(tmpdir(), "leafen-repetido-"));
+    cleanups.push(() => rmSync(dir, { recursive: true, force: true }));
+    const same = await jpeg(64, 48);
+    for (const sub of ["a", "b", "c", "d"]) mkdirSync(join(dir, sub));
+    writeFileSync(join(dir, "a", "IMG_0001.JPG"), same);
+    writeFileSync(join(dir, "b", "IMG_0001.JPG"), same);
+    writeFileSync(join(dir, "c", "IMG_0002.JPG"), await jpeg(64, 48));
+    writeFileSync(join(dir, "d", "IMG_0002.JPG"), await jpeg(640, 480));
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByText("Selecionar pasta", { exact: true }).click();
+    await (await chooser).setFiles(dir);
+    await expect(page.getByTestId("progress")).toHaveText("2 de 2");
+    await expect(page.getByText("1 já estavam no trabalho")).toBeVisible();
+    await expect(notSent(page).getByRole("listitem")).toHaveText([
+      "IMG_0002.JPG — Outra foto com este nome já está no trabalho",
+    ]);
+    expect((await photos(job)).map((p) => [p.file_name, p.status])).toEqual([
+      ["IMG_0001.JPG", "ready"],
+      ["IMG_0002.JPG", "ready"],
+    ]);
+  });
+});

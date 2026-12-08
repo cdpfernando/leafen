@@ -327,6 +327,22 @@ describe("prévia", () => {
     const before = stored(`${first.base}preview.jpg`);
     const textOnly = await watermarkBox(before);
 
+    // a new name alone reaches the next preview: a longer name is flatter at the same width
+    await rows(
+      client,
+      "update photographer set business_name = 'Estúdio Viana Fotografia de Casamentos' where id = $1",
+      [owner],
+    );
+    const renamed = await upload(
+      "r.jpg",
+      await photoOf(1600, 1000).jpeg().toBuffer(),
+    );
+    await preview(renamed.photoId);
+    const longer = await watermarkBox(stored(`${renamed.base}preview.jpg`));
+    expect(longer.darkened).toBe(false);
+    expect(longer.heightShare).toBeLessThan(textOnly.heightShare * 0.7);
+    expect(stored(`${first.base}preview.jpg`).equals(before)).toBe(true);
+
     await setLogo(
       await sharp({
         create: {
@@ -382,6 +398,31 @@ describe("marca d'água", () => {
     expect(box.centreX).toBeCloseTo(0.5, 1);
     expect(box.centreY).toBeCloseTo(0.5, 1);
     // black at 40% over grey 128 moves it by 51
+    expect(Math.abs(box.typical - 51)).toBeLessThanOrEqual(4);
+  });
+
+  it("logo alto encolhe até caber em 80% da altura sem cortar", async () => {
+    // 35% of 1600 is 560 px wide: a 1:4 logo would be 2240 px tall on a 1000 px photo
+    const tall = await sharp({
+      create: {
+        width: 100,
+        height: 400,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 1 },
+      },
+    })
+      .png()
+      .toBuffer();
+    const out = await makePreview(await photoOf(1600, 1000).jpeg().toBuffer(), {
+      businessName: "Estúdio Viana",
+      logo: tall,
+    });
+    const box = await watermarkBox(out);
+    // the whole logo, 800 px tall (80%), and as wide as that height allows: 200 px
+    expect(box.heightShare).toBeCloseTo(0.8, 2);
+    expect(box.share).toBeCloseTo(200 / 1600, 2);
+    expect(box.centreX).toBeCloseTo(0.5, 1);
+    expect(box.centreY).toBeCloseTo(0.5, 1);
     expect(Math.abs(box.typical - 51)).toBeLessThanOrEqual(4);
   });
 

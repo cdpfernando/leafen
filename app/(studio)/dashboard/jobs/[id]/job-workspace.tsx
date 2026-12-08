@@ -504,6 +504,7 @@ export function JobWorkspace({
           </section>
           <section
             aria-label="Fotografias do trabalho"
+            data-dims
             className="grid grid-cols-2 items-stretch gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"
           >
             {cards.map((card) => (

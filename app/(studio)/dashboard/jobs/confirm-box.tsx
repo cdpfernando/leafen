@@ -5,9 +5,10 @@ import { ErrorIcon } from "@/components/studio/icons.tsx";
 import type { DeleteState } from "../../job-actions.ts";
 
 /**
- * A delete confirmation of `job-confirm-desktop` (AC 17, AC 19, AC 33, AC 34): a popover over a
- * dimmed page, opened by a button with `popoverTarget={id}`, with the refusal above the box. It works
- * as plain HTML too: the form posts to the Server Action and gets its 303.
+ * A delete confirmation of `job-confirm-desktop` (AC 17, AC 19, AC 33, AC 34): a popover opened by a
+ * button with `popoverTarget={id}`, the refusal above the box, and the region marked `data-dims`
+ * that holds it (the grid, or the edit card) dimmed as in the capture. It works as plain HTML too:
+ * the form posts to the Server Action and gets its 303.
  */
 export function ConfirmBox({
   id,
@@ -36,7 +37,7 @@ export function ConfirmBox({
       popover="auto"
       role="dialog"
       aria-labelledby={`${id}-title`}
-      className="m-auto w-[calc(100%-2rem)] max-w-[436px] bg-transparent p-0 backdrop:bg-barro-escuro/60 backdrop:backdrop-blur-[2px]"
+      className="m-auto w-[calc(100%-2rem)] max-w-[436px] bg-transparent p-0 backdrop:bg-transparent"
     >
       <div className="flex flex-col gap-5">
         {state.error ? (

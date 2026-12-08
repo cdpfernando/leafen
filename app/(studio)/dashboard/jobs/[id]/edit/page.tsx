@@ -27,34 +27,36 @@ export default async function EditJobPage({
   const photos = await countPhotos(db, job.id);
   return (
     <JobFormPage title="Editar trabalho">
-      <JobForm
-        action={updateJobAction.bind(null, job.id)}
-        initial={{
-          clientName: job.clientName,
-          clientEmail: job.clientEmail,
-          packageSize: String(job.packageSize),
-        }}
-        submitLabel="Salvar"
-        cancelHref={`/dashboard/jobs/${job.id}`}
-        footer={
-          <button
-            type="button"
-            popoverTarget="delete-job"
-            className="inline-flex items-center justify-center gap-2 rounded border border-error/30 bg-error-container/50 px-4 py-2 font-label text-error text-label-lg transition-colors duration-[120ms] ease-state-change hover:bg-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
-          >
-            <DeleteIcon className="size-[18px]" />
-            <span>Apagar trabalho</span>
-          </button>
-        }
-      />
-      <ConfirmBox
-        id="delete-job"
-        icon={<WarningIcon className="size-5" />}
-        title={`Apagar o trabalho de ${job.clientName}?`}
-        text={deleteJobWarning(photos)}
-        confirmLabel="Apagar trabalho"
-        action={deleteJobAction.bind(null, job.id)}
-      />
+      <div data-dims>
+        <JobForm
+          action={updateJobAction.bind(null, job.id)}
+          initial={{
+            clientName: job.clientName,
+            clientEmail: job.clientEmail,
+            packageSize: String(job.packageSize),
+          }}
+          submitLabel="Salvar"
+          cancelHref={`/dashboard/jobs/${job.id}`}
+          footer={
+            <button
+              type="button"
+              popoverTarget="delete-job"
+              className="inline-flex items-center justify-center gap-2 rounded border border-error/30 bg-error-container/50 px-4 py-2 font-label text-error text-label-lg transition-colors duration-[120ms] ease-state-change hover:bg-error-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error"
+            >
+              <DeleteIcon className="size-[18px]" />
+              <span>Apagar trabalho</span>
+            </button>
+          }
+        />
+        <ConfirmBox
+          id="delete-job"
+          icon={<WarningIcon className="size-5" />}
+          title={`Apagar o trabalho de ${job.clientName}?`}
+          text={deleteJobWarning(photos)}
+          confirmLabel="Apagar trabalho"
+          action={deleteJobAction.bind(null, job.id)}
+        />
+      </div>
     </JobFormPage>
   );
 }

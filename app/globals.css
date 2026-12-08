@@ -86,3 +86,17 @@
   --font-body: var(--font-inter), system-ui, sans-serif;
   --font-label: var(--font-inter), system-ui, sans-serif;
 }
+
+/* A confirmation open in a region dims that region only, as `job-confirm-desktop` draws it. */
+[data-dims] {
+  position: relative;
+}
+[data-dims]:has(:popover-open)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--color-barro-escuro) 60%, transparent);
+  backdrop-filter: blur(2px);
+}

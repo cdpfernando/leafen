@@ -1,10 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
+import { formatJobDate } from "../lib/upload-rules.ts";
 import { createAccount, logInAs } from "./f2-helpers.ts";
 import {
   addPhoto,
   asJpeg,
+  clearFaults,
   createJob,
+  failDeletes,
   heic,
+  jobPrefix,
   jpeg,
   readyPhoto,
   selectPhotos,
@@ -67,6 +71,8 @@ test.describe("360 px", () => {
       "Rascunho",
       "Pacote: 30 fotos",
       /^1 foto$/,
+      formatJobDate(new Date()),
+      "Criar trabalho",
     ]);
 
     await page.goto("/dashboard/jobs/new");
@@ -94,8 +100,11 @@ test.describe("360 px", () => {
     await page.goto(`/dashboard/jobs/${job}/edit`);
     await fitsAt360(page, "editar");
     await shows(page, "editar", [
+      "Voltar para trabalhos",
       "Editar trabalho",
       "Nome do cliente",
+      "E-mail do cliente",
+      "Tamanho do pacote (fotos incluídas)",
       "Salvar",
       "Cancelar",
       "Apagar trabalho",
@@ -154,28 +163,51 @@ test.describe("360 px", () => {
       "Não enviados (1)",
       "IMG_0412.HEIC — Exporte em JPEG",
       "IMG_0408.JPG",
+      "Editar",
+      "Voltar para trabalhos",
     ]);
     await expect.poll(() => held.length).toBe(1);
     open = true;
     for (const release of held.splice(0)) await release();
     await expect(page.getByText("1 de 1")).toBeVisible();
 
-    await page
-      .locator('[data-name="IMG_0408.JPG"]')
-      .getByRole("button", { name: "Apagar" })
-      .click();
-    await fitsAt360(page, "caixa da foto");
-    await shows(page, "caixa da foto", [
-      "Apagar esta foto?",
-      "A foto e a prévia serão apagadas.",
-      "Apagar foto",
-    ]);
-    await page.keyboard.press("Escape");
+    await failDeletes(jobPrefix(account.id, job));
+    try {
+      const photoCard = page.locator('[data-name="IMG_0408.JPG"]');
+      await photoCard.getByRole("button", { name: "Apagar" }).click();
+      await photoCard
+        .getByRole("dialog")
+        .getByRole("button", { name: "Apagar foto" })
+        .click();
+      await expect(
+        photoCard.getByRole("dialog").getByRole("alert"),
+      ).toBeVisible();
+      await fitsAt360(page, "caixa da foto");
+      await shows(page, "caixa da foto", [
+        "Não foi possível apagar agora. Tente de novo.",
+        "Apagar esta foto?",
+        "A foto e a prévia serão apagadas.",
+        "Apagar foto",
+      ]);
+      await expect(
+        photoCard.getByRole("dialog").getByRole("button", { name: "Cancelar" }),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
 
-    await page.goto(`/dashboard/jobs/${job}/edit`);
-    await page.getByRole("button", { name: "Apagar trabalho" }).click();
+      await page.goto(`/dashboard/jobs/${job}/edit`);
+      await page.getByRole("button", { name: "Apagar trabalho" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Apagar trabalho" })
+        .click();
+      await expect(page.getByRole("dialog").getByRole("alert")).toBeVisible();
+    } finally {
+      await clearFaults();
+    }
+
     await fitsAt360(page, "caixa do trabalho");
     await shows(page, "caixa do trabalho", [
+      "Não foi possível apagar agora. Tente de novo.",
       "Apagar o trabalho de Clara Mendes?",
       "As 4 fotos serão apagadas. Isso não pode ser desfeito.",
     ]);

@@ -1,6 +1,8 @@
 import type { PGlite } from "@electric-sql/pglite";
+import { drizzle } from "drizzle-orm/pglite";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { Db } from "../lib/db/client.ts";
+import * as schema from "../lib/db/schema.ts";
 import { createJob } from "../lib/jobs.ts";
 import { deletePhoto, registerPhoto } from "../lib/photos.ts";
 import type { Storage } from "../lib/storage.ts";
@@ -92,6 +94,8 @@ describe("registro", () => {
       ],
       [jpeg("zero.jpg", 0), 422, "too_large"],
       [jpeg("grande.jpg", 52_428_801), 422, "too_large"],
+      [jpeg("enorme.jpg", 1e20), 422, "too_large"],
+      [jpeg("negativo.jpg", -1), 422, "too_large"],
       [jpeg(""), 422, "invalid_name"],
       [jpeg(`${"a".repeat(252)}.jpg`), 422, "invalid_name"],
       [jpeg("pasta/a.jpg"), 422, "invalid_name"],
@@ -221,6 +225,29 @@ describe("registro", () => {
     });
     expect((await register(jpeg("novo-c.jpg"))).status).toBe(201);
     expect((await photoRows()).length).toBe(1000);
+  });
+
+  it("o registro trava a linha do trabalho antes de contar as fotos", async () => {
+    // PGlite runs one transaction at a time, so a race cannot show the lock; the SQL can.
+    const queries: string[] = [];
+    const logged = drizzle(client, {
+      schema,
+      logger: { logQuery: (query) => queries.push(query.toLowerCase()) },
+    }) as unknown as Db;
+    expect(
+      (await registerPhoto(logged, storage, owner, jobId, jpeg("trava.jpg")))
+        .status,
+    ).toBe(201);
+    const lock = queries.findIndex(
+      (q) => /from "job"/.test(q) && /for update$/.test(q.trim()),
+    );
+    const counted = queries.findIndex((q) => /count\(\*\)/.test(q));
+    const insert = queries.findIndex((q) =>
+      q.startsWith('insert into "photo"'),
+    );
+    expect(lock).toBeGreaterThanOrEqual(0);
+    expect(counted).toBeGreaterThan(lock);
+    expect(insert).toBeGreaterThan(counted);
   });
 
   it("a URL de envio aponta para a chave do original com 3600 s e o tipo assinado", async () => {

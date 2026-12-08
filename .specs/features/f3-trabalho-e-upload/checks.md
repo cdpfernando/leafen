@@ -5,10 +5,11 @@ Run unit: `pnpm exec vitest run tests/f3- --reporter=verbose`
 Run e2e: `CI=1 WT_SESSION=1 pnpm exec playwright test e2e/f2- e2e/f3- --reporter=list`
 Run r2: `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts r2`
 Run railway: `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts railway`
+Run homologacao: `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts homologacao`
 Run previews: `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts previews`
 Plan: `.specs/features/f3-trabalho-e-upload/plan.md`
 
-69 checks in 5 slices · 5 one-way doors · 1 open, which blocks go-live (C1-C5, C7, C67 and C68 wait for the owner's R2 account, buckets, keys and CORS and for DT-001)
+73 checks in 5 slices · 5 one-way doors · 1 open, which blocks go-live (C1-C5, C7, C67 and C68 wait for the owner's R2 account, buckets, keys and CORS and for DT-001)
 
 The rules live in TypeScript modules under `lib/` and are proven by `vitest` (`tests/f3-*.test.ts`)
 against PGlite with the migrations of `drizzle/` and against the S3 substitute of door 5, started in
@@ -185,7 +186,7 @@ Proof: run unit | ✓ tests/f3-upload-rules.test.ts > arquivo no navegador > tip
 **C43** - Through the page, a HEIC, a text named ".jpg" and a file of 52428801 bytes in a batch are neither registered nor sent, the rest of the batch is sent, and "Não enviados (3)" lists "<nome> — Exporte em JPEG" and "<nome> — Maior que 50 MB" (AC 25)
 Proof: run e2e | ✓ envio › arquivos que não servem ficam em Não enviados e o resto do lote segue
 
-**C44** - `POST /dashboard/jobs/<id>/photos` answers `422` `unsupported_type` to `image/heic`, `too_large` to `byteSize` 0 and 52428801, `invalid_name` to an empty name, one of 256 characters and names with `/` or `\`, and `400` `invalid_request` to a body that is not that JSON, recording nothing; `byteSize` 52428800 and a name of 255 characters are accepted (AC 26)
+**C44** - `POST /dashboard/jobs/<id>/photos` answers `422` `unsupported_type` to `image/heic`, `too_large` to `byteSize` 0, -1, 52428801 and 1e20, `invalid_name` to an empty name, one of 256 characters and names with `/` or `\`, and `400` `invalid_request` to a body that is not that JSON, recording nothing; `byteSize` 52428800 and a name of 255 characters are accepted (AC 26)
 Proof: run unit | ✓ tests/f3-photos.test.ts > registro > recusa tipo, tamanho e nome fora da regra sem gravar nada
 Proof: run e2e | ✓ api › registro recusa corpo que não é o JSON com 400 e campos fora da regra com 422
 
@@ -202,6 +203,7 @@ Proof: run e2e | ✓ envio › mesmo nome com outro tamanho fica em Não enviado
 
 **C48** - With 999 photos, two registrations at once give exactly one `201` and one `422` `too_many_photos`; with 1000 a registration answers `422` and records nothing; after one is deleted the next is accepted; through the page the file is listed "<nome> — Limite de 1000 fotos por trabalho" (AC 29)
 Proof: run unit | ✓ tests/f3-photos.test.ts > registro > teto de 1000 fotos vale com dois registros ao mesmo tempo
+Proof: run unit | ✓ tests/f3-photos.test.ts > registro > o registro trava a linha do trabalho antes de contar as fotos
 Proof: run e2e | ✓ envio › trabalho com 1000 fotos lista Limite de 1000 fotos por trabalho
 
 **C49** - When the `PUT` of a file answers `500` and when it fails on the network, its `photo` stays `uploading`, "Não enviados" lists "<nome> — Falha de rede", and the bar counts it as done (AC 30)
@@ -253,8 +255,9 @@ Proof: run e2e | ✓ página do trabalho › prévia que falha mostra Prévia fa
 Proof: run unit | ✓ tests/f3-preview.test.ts > prévia > sem o original responde original_missing e a foto fica em uploading
 Proof: run e2e | ✓ api › prévia sem o original responde 409 original_missing
 
-**C62** - The watermark is the logo when she has one and her `business_name` in text when she has none, centred, 32% to 38% of the preview's width, at 40% opacity (a solid logo changes a mid-grey pixel by 51 ± 4); "Beatriz & Lucas" and `<b>Estúdio</b>` are drawn as typed (AC 42)
+**C62** - The watermark is the logo when she has one and her `business_name` in text when she has none, centred, 32% to 38% of the preview's width - or smaller, never cropped, when that would make it taller than 80% of the preview: a 100×400 logo on 1600×1000 is 800 px tall and 200 px wide (settled mid-build) - at 40% opacity (a solid logo changes a mid-grey pixel by 51 ± 4); "Beatriz & Lucas" and `<b>Estúdio</b>` are drawn as typed (AC 42)
 Proof: run unit | ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade
+Proof: run unit | ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar
 Proof: run unit | ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade
 Proof: run unit | ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado
 
@@ -274,14 +277,28 @@ Proof: run previews | PASS C66 the owner's approval is recorded in their words
 ### S5 - o lote real passa em homologação
 
 **C67** - In `homologacao`, 50 free-licence JPEGs, some with EXIF orientation 6 and 8, uploaded from a phone browser at 360 px, and 50 from a desktop browser at 1280 px, all end `ready` with an upright preview carrying the watermark, and no `photo` of those jobs is `uploading` at the end (AC 47)
-Proof: walk - in homologacao, upload 50 JPEGs from a phone at 360 px and 50 from a desktop at 1280 px, then read every card and the `photo` rows of both jobs
+Proof: run homologacao | PASS C67 100 photos ready in homologacao, upright with the watermark, none uploading
 
 **C68** - In `homologacao`, the preview request of a 15 MB JPEG answers within 5 s, measured once (AC 48)
-Proof: walk - in homologacao, upload a 15 MB JPEG and read the duration of its preview request in the browser's network panel
+Proof: run homologacao | PASS C68 the preview of a 15 MB JPEG answered within 5 s in homologacao
 
 **C69** - At 360 px, `/dashboard` with and without jobs, `/dashboard/jobs/new` with and without the error, `/dashboard/jobs/<id>/edit`, `/dashboard/jobs/<id>` empty, during a batch and with each confirmation open have no horizontal scroll and show every label, field, message and action of their 1280 px capture in one column (AC 49)
 Proof: run e2e | ✓ 360 px › lista, novo trabalho e editar cabem sem rolar na horizontal
 Proof: run e2e | ✓ 360 px › página do trabalho vazia, no lote e com as caixas cabe sem rolar na horizontal
+
+### Found by the Verifier
+
+**C70** - A batch has at most 3 files between register, send and preview at once: with every `PUT` held, 5 selected files give 3 registrations, the other 2 wait, and all 5 end `ready` once released (plan, Assumptions "Arquivos em voo")
+Proof: run e2e | ✓ regras do lote › no máximo 3 arquivos ficam em voo ao mesmo tempo
+
+**C71** - While a batch runs, leaving the page asks for confirmation (`beforeunload`); once it ends, the page closes with no question (plan, Assumptions "Sair da página no meio do lote")
+Proof: run e2e | ✓ regras do lote › sair no meio do lote pede confirmação e depois do lote não
+
+**C72** - When the session is no longer valid in the middle of a batch, the page goes to `/login` and records nothing (plan, Assumptions "Sessão vencida no meio do lote")
+Proof: run e2e | ✓ regras do lote › sessão vencida no meio do lote leva ao login
+
+**C73** - A folder that brings the same name twice follows AD-040 against the first: the same size counts in "<n> já estavam no trabalho", another size is listed "<nome> — Outra foto com este nome já está no trabalho", and each name is one `photo` (plan, Assumptions "Nomes repetidos no mesmo lote")
+Proof: run e2e | ✓ regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro
 
 ## Coverage
 
@@ -329,6 +346,8 @@ Proof: run e2e | ✓ 360 px › página do trabalho vazia, no lote e com as caix
 | source controls: `job-uploading-desktop` (4) | "Apagar" on "Prévia falhou" C52, C60 · "Apagar" on "Envio não terminou" C52, C50 · "Não enviados" toggle C43 · "Editar" C30 | - |
 | source controls: `job-confirm-desktop` (4) | "Cancelar" (photo) C52 · "Apagar foto" C52 · "Cancelar" (job) C31 · "Apagar trabalho" C33 | - |
 | screens at 360 px, AC 49 (9) | list empty C69 · list C69 · new C69 · new error C69 · edit C69 · job empty C69 · batch C69 · photo box C69 · job box C69 - two tests | - |
+| plan Assumptions the page builds (4) | files in flight C70 · leaving mid-batch C71 · session ended mid-batch C72 · a name twice in a batch C73 | - |
+| AC 42 logo shapes (2) | wide C62 · tall C62 | - |
 | startup config: R2 variables (3 places) | `next start` C6 · e2e server (`playwright.config.ts`) C10 · vitest substitute in process C9 | - |
 
 ## Swept
@@ -345,8 +364,8 @@ Proof: run e2e | ✓ 360 px › página do trabalho vazia, no lote e com as caix
 
 ## Handoff
 
-- **Settled mid-build:** asked about the 3 example previews of AC 46 (white text at 40% nearly vanishes on the light paper of the rings photo), user: "Aprovo como está" - the previews are approved as generated (C66); asked how they enter the PR past the `.gitignore`, user: "Exceção no .gitignore (Recommended)" - `!.specs/features/*/previews/*.jpg` with the origin noted and a `SOURCES.md`; asked what to do with `pnpm gates` red on the hooks test (active decisions past the 10000 characters of the SessionStart hook after AD-040 and AD-041), user: "Encurtar a AD-041 (Recommended)" - only AD-041's Decision text is rewritten, same meaning; asked whether to record the two approved departures from the F3 captures (the compact strip with "Selecionar fotos" and "Selecionar pasta" above the grid, and "Apagar" on every card), user: "Registrar como decisão (Recommended)" - a new AD and two rows in the plan's `## Differences from the source`; with AD-041 shortened and the new AD, the active decisions were still 275 characters past the hook; asked, user: "Encurtar as mais longas (Recommended)" - the Decision text of the longest active decisions is rewritten, same meaning, Rationale untouched
-- **Dispatched:** Verifier round 1 at `134d6a3` (proofs at `134d6a3`); screens sub-agent round 1 at `134d6a3` (pictures taken at `80c6371`, no code changed since)
+- **Settled mid-build:** asked about the 3 example previews of AC 46 (white text at 40% nearly vanishes on the light paper of the rings photo), user: "Aprovo como está" - the previews are approved as generated (C66); asked how they enter the PR past the `.gitignore`, user: "Exceção no .gitignore (Recommended)" - `!.specs/features/*/previews/*.jpg` with the origin noted and a `SOURCES.md`; asked what to do with `pnpm gates` red on the hooks test (active decisions past the 10000 characters of the SessionStart hook after AD-040 and AD-041), user: "Encurtar a AD-041 (Recommended)" - only AD-041's Decision text is rewritten, same meaning; asked whether to record the two approved departures from the F3 captures (the compact strip with "Selecionar fotos" and "Selecionar pasta" above the grid, and "Apagar" on every card), user: "Registrar como decisão (Recommended)" - a new AD and two rows in the plan's `## Differences from the source`; with AD-041 shortened and the new AD, the active decisions were still 275 characters past the hook; asked, user: "Encurtar as mais longas (Recommended)" - the Decision text of the longest active decisions is rewritten, same meaning, Rationale untouched; the Verifier found a tall logo drawn at 12.5% of the width (AC 42: 35% of a 1600 px preview would be taller than the photo); asked, user: "35% ou o que couber (Recommended)" - the mark is 35% of the preview's width unless that makes it taller than 80% of the preview, and then it shrinks until it fits, never cropped (AC 42 and C62 carry the qualification)
+- **Dispatched:** Verifier round 1 at `695e994` (proofs at `134d6a3`, the commits after only touch `checks.md` and `proofs.md`), returned: FAIL, 7 findings; screens sub-agent round 1 at `695e994` (pictures taken at `80c6371`, no code changed since), returned: 4 of 9 diverge, 1 row each (`folder_open` icon; `Não enviados` cut off in the batch picture; both boxes dim the whole window where the capture dims only the grid)
 - **Boundary:** C6, C8-C66 and C69 closed at `413a718` (C8 after the active decisions were shortened, C66 after the owner approved the previews); C1-C5, C7, C2, C67 and C68 wait for go-live (the owner's R2 account, buckets, keys and CORS, and DT-001)
 - **Abandoned:** `Run e2e` without `WT_SESSION=1`: on Windows outside a UTF-8 terminal Playwright prints `ok` for `✓` and every e2e proof read `no test ran` though all passed (the variable only tells it the terminal speaks UTF-8; no effect on Linux). `@aws-sdk/client-s3` 3.1186.0, the plan's npm reading: pnpm refused it under the minimum release age and offered an exclusion; 3.1185.0 is taken instead, with no exclusion. `notFound()` in the job pages for AC 20: with the layout streaming first it answered `200`; the 404 moved to `proxy.ts`, which already reads the database (plan path, step 1, updated)
 - **Walked:** at `80c6371`, `next start` on a PGlite by socket with the substitute of door 5 at 127.0.0.1:9100, Chromium at 1280×1024 (the uploading state full page at 1280 wide, 1199 tall like its capture), mouse off the controls, logged in as "Helena Viana Fotografia" with no logo: `/dashboard` empty; `/dashboard` with five jobs as in the capture (photos as `failed` rows to give the counts); `/dashboard/jobs/new` empty and after "Criar trabalho" with package `0`; a new job page (empty); its edit page; a job page in a batch - six `ready` previews made by `makePreview` from CC0 photos, one `failed`, one `uploading`, two already there (`2 já estavam no trabalho`), two `PUT`s held (`Enviando`), one `PUT` aborted (`Falha de rede`, then its card `Envio não terminou`), a HEIC and a file of 52428801 bytes refused in the browser; a job "Ana Souza" with 48 photos, the photo box after the storage refused the delete (strip above it); its edit page with the job box after the same refusal. `job-confirm-desktop.png` draws both boxes and the strip at once over the job page, a sheet of states: the product opens one box at a time, the photo box over the job page and the job box over the edit page (AC 17, Surface), so the capture gets two pictures, `job-confirm-desktop.running.png` (photo box) and `job-confirm-job-desktop.running.png` (job box). How she reaches each state: the list from "Trabalhos" or the Leafen mark; "Criar trabalho" from the list; the job page from its row; "Editar" from the job page; a batch with "Selecionar fotos", "Selecionar pasta" or a drop on the area; the photo box with "Apagar" on a card; the job box with "Apagar trabalho" on the edit page. Pictures: `captures/*.running.png`

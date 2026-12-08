@@ -86,10 +86,20 @@ const CloudUploadIcon_PATH =
 export function CloudUploadIcon({ className }: IconProps) {
   return <Svg path={CloudUploadIcon_PATH} className={className} />;
 }
+// Material Symbols' own `folder_open` (the open folder of the captures), on its 960 grid.
 const FolderOpenIcon_PATH =
-  "M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm0 12H4V8h16v10z";
+  "M160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h240l80 80h320q33 0 56.5 23.5T880-640H447l-80-80H160v480l96-320h684L837-217q-8 26-29.5 41.5T760-160H160Zm84-80h516l72-240H316l-72 240Zm0 0 72-240-72 240Zm-84-400v-80 80Z";
 export function FolderOpenIcon({ className }: IconProps) {
-  return <Svg path={FolderOpenIcon_PATH} className={className} />;
+  return (
+    <svg
+      viewBox="0 -960 960 960"
+      className={className}
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d={FolderOpenIcon_PATH} />
+    </svg>
+  );
 }
 const AddPhotoIcon_PATH =
   "M18 20H4V6h9V4H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-9h-2v9zm-7.79-3.17l-1.96-2.36L5.5 18h11l-3.54-4.71zM20 4V1h-2v3h-3c.01.01 0 2 0 2h3v2.99c.01.01 2 0 2 0V6h3V4h-3z";
