@@ -126,8 +126,8 @@ export function JobWorkspace({
   );
 
   // Fresh server data wins over what a finished send left on the page; sends in flight stay.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: serverCards is the trigger, a new server render clears finished sends
   useEffect(() => {
-    void serverCards;
     setOverlay((current) =>
       Object.fromEntries(
         Object.entries(current).filter(([, card]) => card.state === "sending"),
