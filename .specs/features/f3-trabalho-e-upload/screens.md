@@ -1,8 +1,11 @@
 # F3 Trabalho e upload screens
 
 **Verifier**: independent sub-agent (author != verifier)
-**Round**: 1
-**HEAD**: 695e994 (pictures taken at 80c6371; no app code changed between 80c6371 and 695e994)
+**Round**: 2
+**HEAD**: 6d641c2 (pictures re-saved at ae1f97f; the commits after ae1f97f touch only `.specs/`)
+
+Round 1 judged 695e994 (pictures at 80c6371) and found 4 rows `differs`. Round 2 reopened only
+those rows on the re-saved pictures; no `same` row is visibly broken by them.
 
 | Screen | Compared with | Verdict | Finding |
 | --- | --- | --- | --- |
@@ -11,10 +14,10 @@
 | `captures/job-new-desktop.running.png` | `captures/job-new-desktop.png` | matches | 0 rows differ |
 | `captures/job-new-error-desktop.running.png` | `captures/job-new-error-desktop.png` | matches | 0 rows differ |
 | `captures/job-edit-desktop.running.png` | `captures/job-edit-desktop.png` | matches | 0 rows differ |
-| `captures/job-empty-desktop.running.png` | `captures/job-empty-desktop.png` | diverges | 1 row differs |
-| `captures/job-uploading-desktop.running.png` | `captures/job-uploading-desktop.png` | diverges | 1 row differs |
-| `captures/job-confirm-desktop.running.png` | `captures/job-confirm-desktop.png` | diverges | 1 row differs |
-| `captures/job-confirm-job-desktop.running.png` | `captures/job-confirm-desktop.png` | diverges | 1 row differs |
+| `captures/job-empty-desktop.running.png` | `captures/job-empty-desktop.png` | matches | round 2: the 1 row that differed is now same |
+| `captures/job-uploading-desktop.running.png` | `captures/job-uploading-desktop.png` | matches | round 2: the 1 row that differed is now same |
+| `captures/job-confirm-desktop.running.png` | `captures/job-confirm-desktop.png` | matches | round 2: the 1 row that differed is now same |
+| `captures/job-confirm-job-desktop.running.png` | `captures/job-confirm-desktop.png` | matches | round 2: the 1 row that differed is now same |
 
 Applied from `## Differences from the source`: the header draws the `business_name` and no "HV" box
 when there is no logo (AD-041); a job with at least 1 photo draws the compact strip with "Selecionar
@@ -108,7 +111,7 @@ names are test data and not judged as copy where the criterion makes them data.
 | drop-area icon: cloud upload in a pink circle, centred | same | a cloud with a filled arrow inside, where the capture's arrow stem runs below the cloud (note) |
 | heading `Arraste as fotos ou selecione a pasta`, serif, centred | same | |
 | `Selecionar fotos` filled terracotta with add-photo icon | same | |
-| `Selecionar pasta` outlined, with an open-folder icon (`folder_open`) | differs | a closed-folder icon |
+| `Selecionar pasta` outlined, with an open-folder icon (`folder_open`) | same | round 1: differs (a closed-folder icon); round 2: an open-folder icon |
 | hint `JPEG ou PNG, até 50 MB cada` under the buttons | same | |
 | `Nenhuma foto ainda.` centred below the drop area | same | |
 
@@ -127,7 +130,7 @@ names are test data and not judged as copy where the criterion makes them data.
 | `Prévia falhou` card: warning icon and text centred, tan border, footer name and `Apagar` | same | |
 | `Envio não terminou — selecione a pasta de novo` card: error icon, dark red text, pale pink fill, pink border, footer name and `Apagar` | same | |
 | `Enviando` card: spinner and `Enviando` centred, grey fill, footer name, no `Apagar` | same | |
-| `Não enviados (3)` panel below the grid: error icon, bold heading, chevron at right, rule, then the three lines `IMG_0412.HEIC — Exporte em JPEG`, `IMG_0533.JPG — Maior que 50 MB`, `IMG_0601.JPG — Falha de rede` | differs | render - cut off at the bottom of the 1280×1199 picture: only the heading, `IMG_0412.HEIC — Exporte em JPEG` and the top half of `IMG_0533.JPG — Maior que 50 MB` show; the third line and the panel's bottom edge are out of the picture. Retake at the capture's size with the whole state in view |
+| `Não enviados (3)` panel below the grid: error icon, bold heading, chevron at right, rule, then the three lines `IMG_0412.HEIC — Exporte em JPEG`, `IMG_0533.JPG — Maior que 50 MB`, `IMG_0601.JPG — Falha de rede` | same | round 1: differs (render - cut off at the bottom of the 1280×1199 picture after the first line). Round 2: the whole panel is in view at 1280×1199 - heading, chevron, rule, the three lines and the bottom edge |
 
 ### `captures/job-confirm-desktop.running.png`
 
@@ -137,7 +140,7 @@ belongs to the other picture and is not a gap here.
 | Element | Result | Picture draws |
 | --- | --- | --- |
 | page behind: header, nav, back link, `Rascunho` and `Pacote: 30 fotos · 48 enviadas`, title `Ana Souza`, `✎ Editar`, rule | same | present behind the overlay; see next row for how they are drawn |
-| overlay extent: the dark translucent blur covers only the grid panel (rounded, inside the page); header, nav, title block and `Editar` stay sharp and undimmed | differs | the dark blur covers the whole window - header, nav, `Ana Souza`, meta line, `Editar` and the strip are all dimmed and blurred |
+| overlay extent: the dark translucent blur covers only the grid panel (rounded, inside the page); header, nav, title block and `Editar` stay sharp and undimmed | same | round 1: differs (the dark blur covered the whole window). Round 2: the dark blur covers only the grid panel; header, nav, back link, `Rascunho` and `Pacote: 30 fotos · 48 enviadas`, `Ana Souza`, `Editar` and the compact strip stay sharp. The grid of this test job is taller than the window, so the dimmed panel runs past the picture's bottom edge (note) |
 | grid of photo cards behind the overlay, blurred | same | also the compact strip above the grid - approved departure (AD-042) |
 | error strip `Não foi possível apagar agora. Tente de novo.` with error icon, pale red fill, rounded, directly above the box | same | as wide as the single box (the capture's strip spans both boxes it draws) (note) |
 | box: rounded, light fill, shadow | same | centred in the window |
@@ -155,7 +158,7 @@ form, not the job page the capture draws. The photo-delete box belongs to the ot
 | Element | Result | Picture draws |
 | --- | --- | --- |
 | page behind: header, nav, the page the box was opened on | same | the edit page (`Editar trabalho`, form with `Ana Souza`) - required by criterion 17 |
-| overlay extent: the dark translucent blur covers only the content panel under the page's title block; header, nav and title stay sharp and undimmed | differs | the dark blur covers the whole window - header, nav, back link and `Editar trabalho` are dimmed and blurred |
+| overlay extent: the dark translucent blur covers only the content panel under the page's title block; header, nav and title stay sharp and undimmed | same | round 1: differs (the dark blur covered the whole window). Round 2: the dark blur covers only the edit form's card; header, nav, back link and `Editar trabalho` stay sharp |
 | error strip `Não foi possível apagar agora. Tente de novo.` with error icon, pale red fill, directly above the box | same | as wide as the single box (note) |
 | box: rounded, light fill, shadow | same | centred in the window |
 | box icon: warning triangle in a pale pink circle at top left | same | |
