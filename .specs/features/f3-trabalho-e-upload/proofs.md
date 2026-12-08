@@ -1,9 +1,9 @@
 # f3-trabalho-e-upload proofs
 
-**HEAD**: 134d6a3
+**HEAD**: bcd465f
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 94 pass, 24 fail
+**Result**: 103 pass, 22 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -33,32 +33,32 @@
 | C12 | `run unit / ✓ tests/f3-schema.test.ts > banco > job e photo têm as colunas e as restrições do door 3` | pass |
 | C12 | `run unit / ✓ tests/f3-schema.test.ts > banco > recusa e-mail não normalizado, status fora da lista e nome repe` | pass |
 | C12 | `run unit / ✓ tests/f3-schema.test.ts > banco > apagar o trabalho apaga as fotos e apagar a fotógrafa com traba` | pass |
-| C13 | `browser - reach the state, save captures/jobs-empty-desktop.running.png` | **not judged** (screens.md) |
+| C13 | `browser - reach the state, save captures/jobs-empty-desktop.running.png` | pass |
 | C14 | `run e2e / ✓ lista › sem trabalho mostra Nenhum trabalho ainda com Trabalhos marcado` | pass |
-| C15 | `browser - reach the state, save captures/jobs-desktop.running.png` | **not judged** (screens.md) |
+| C15 | `browser - reach the state, save captures/jobs-desktop.running.png` | pass |
 | C16 | `run unit / ✓ tests/f3-jobs.test.ts > lista > só os trabalhos dela, o mais novo primeiro, com as fotos em qualq` | pass |
 | C16 | `run unit / ✓ tests/f3-upload-rules.test.ts > textos > data em DD mmm AAAA no fuso de São Paulo` | pass |
 | C16 | `run unit / ✓ tests/f3-upload-rules.test.ts > textos > singular de foto e de pacote` | pass |
 | C17 | `run e2e / ✓ lista › cada linha mostra nome, Rascunho, pacote, fotos e data e abre o trabalho` | pass |
-| C18 | `browser - reach the state, save captures/job-new-desktop.running.png` | **not judged** (screens.md) |
+| C18 | `browser - reach the state, save captures/job-new-desktop.running.png` | pass |
 | C19 | `run e2e / ✓ novo trabalho › Criar trabalho no cabeçalho e no vazio abre o formulário que envia clientName, cli` | pass |
 | C20 | `run unit / ✓ tests/f3-jobs.test.ts > criar > grava em draft com nome e e-mail aparados e o e-mail em minúscula` | pass |
 | C20 | `run unit / ✓ tests/f3-jobs.test.ts > criar > pacote 1 e 1000 são aceitos` | pass |
 | C21 | `run e2e / ✓ novo trabalho › campos válidos respondem 303 para a página do trabalho` | pass |
-| C22 | `browser - reach the state, save captures/job-empty-desktop.running.png` | **not judged** (screens.md) |
+| C22 | `browser - reach the state, save captures/job-empty-desktop.running.png` | **diverges** (screens.md) |
 | C23 | `run unit / ✓ tests/f3-jobs.test.ts > criar > pacote fora de 1 a 1000 ou que não é inteiro não grava nada` | pass |
-| C24 | `browser - reach the state, save captures/job-new-error-desktop.running.png` | **not judged** (screens.md) |
+| C24 | `browser - reach the state, save captures/job-new-error-desktop.running.png` | pass |
 | C25 | `run e2e / ✓ novo trabalho › pacote recusado mostra a mensagem sob o campo e mantém os outros campos` | pass |
 | C26 | `run unit / ✓ tests/f3-jobs.test.ts > criar > limites do nome do cliente e formato do e-mail` | pass |
 | C26 | `run e2e / ✓ novo trabalho › nome e e-mail recusados mostram as duas mensagens de uma vez` | pass |
 | C27 | `run e2e / ✓ novo trabalho › Cancelar e Voltar para trabalhos levam à lista sem gravar nada` | pass |
-| C28 | `browser - reach the state, save captures/job-edit-desktop.running.png` | **not judged** (screens.md) |
+| C28 | `browser - reach the state, save captures/job-edit-desktop.running.png` | pass |
 | C29 | `run unit / ✓ tests/f3-jobs.test.ts > editar > salva com as regras de criar e a recusa não muda nada` | pass |
 | C30 | `run e2e / ✓ editar › Editar abre os campos preenchidos e Salvar responde 303 com os valores novos` | pass |
 | C30 | `run e2e / ✓ editar › recusa mostra a mensagem e Cancelar e Voltar não mudam nada` | pass |
 | C31 | `run unit / ✓ tests/f3-upload-rules.test.ts > textos > caixa de apagar o trabalho com 0, 1 e 48 fotos` | pass |
 | C31 | `run e2e / ✓ apagar trabalho › Apagar trabalho abre a caixa com o nome e as fotos e Cancelar não muda nada` | pass |
-| C32 | `browser - reach the state, save captures/job-confirm-job-desktop.running.png` | **not judged** (screens.md) |
+| C32 | `browser - reach the state, save captures/job-confirm-job-desktop.running.png` | **diverges** (screens.md) |
 | C33 | `run unit / ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de out` | pass |
 | C33 | `run e2e / ✓ apagar trabalho › confirmar apaga os objetos e as linhas e responde 303 para a lista` | pass |
 | C34 | `run unit / ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova ten` | pass |
@@ -75,7 +75,7 @@
 | C38 | `run e2e / ✓ envio › arquivos soltos na área são enviados como selecionados` | pass |
 | C38 | `run unit / ✓ tests/f3-upload-rules.test.ts > arquivo no navegador > pasta solta é lida com as subpastas` | pass |
 | C39 | `run e2e / ✓ envio › 3 JPEGs novos viram 3 fotos ready e a barra termina em 3 de 3` | pass |
-| C40 | `browser - reach the state, save captures/job-uploading-desktop.running.png` | **not judged** (screens.md) |
+| C40 | `browser - reach the state, save captures/job-uploading-desktop.running.png` | **diverges** (screens.md) |
 | C41 | `run e2e / ✓ envio › durante o lote mostra o aviso, a barra e Enviando nos cartões` | pass |
 | C42 | `run unit / ✓ tests/f3-upload-rules.test.ts > arquivo no navegador > tipo pelos primeiros bytes e tamanho de 1 ` | pass |
 | C43 | `run e2e / ✓ envio › arquivos que não servem ficam em Não enviados e o resto do lote segue` | pass |
@@ -87,19 +87,20 @@
 | C47 | `run unit / ✓ tests/f3-photos.test.ts > registro > mesmo nome com outro tamanho é recusado e nomes que só difer` | pass |
 | C47 | `run e2e / ✓ envio › mesmo nome com outro tamanho fica em Não enviados` | pass |
 | C48 | `run unit / ✓ tests/f3-photos.test.ts > registro > teto de 1000 fotos vale com dois registros ao mesmo tempo` | pass |
+| C48 | `run unit / ✓ tests/f3-photos.test.ts > registro > o registro trava a linha do trabalho antes de contar as foto` | pass |
 | C48 | `run e2e / ✓ envio › trabalho com 1000 fotos lista Limite de 1000 fotos por trabalho` | pass |
 | C49 | `run e2e / ✓ envio › PUT que falha deixa a foto em uploading e lista Falha de rede` | pass |
 | C50 | `run e2e / ✓ página do trabalho › foto em uploading mostra Envio não terminou com Apagar` | pass |
 | C51 | `run unit / ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e ` | pass |
 | C52 | `run unit / ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha` | pass |
 | C52 | `run e2e / ✓ apagar foto › Apagar em cada cartão abre a caixa e Apagar foto tira o cartão e os objetos` | pass |
-| C53 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | **not judged** (screens.md) |
+| C53 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | **diverges** (screens.md) |
 | C54 | `run unit / ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha` | pass |
 | C54 | `run e2e / ✓ apagar foto › falha do armazenamento mantém a caixa com a faixa` | pass |
 | C55 | `run unit / ✓ tests/f3-upload-rules.test.ts > ordem natural > IMG_2 antes de IMG_10 e img_3 entre eles sem dife` | pass |
 | C55 | `run e2e / ✓ página do trabalho › a grade segue a ordem natural ao carregar e durante o lote` | pass |
 | C56 | `run e2e / ✓ página do trabalho › linha do pacote conta as enviadas fora do lote` | pass |
-| C56 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | **not judged** (screens.md) |
+| C56 | `browser - reach the state, save captures/job-confirm-desktop.running.png` | **diverges** (screens.md) |
 | C57 | `run e2e / ✓ página do trabalho › com fotos a faixa compacta mantém Selecionar fotos e Selecionar pasta` | pass |
 | C58 | `run e2e / ✓ envio › no fim do lote some o aviso e ficam a barra cheia e Não enviados` | pass |
 | C59 | `run unit / ✓ tests/f3-preview.test.ts > prévia > lado maior de até 1600 px sem ampliar` | pass |
@@ -110,6 +111,7 @@
 | C61 | `run unit / ✓ tests/f3-preview.test.ts > prévia > sem o original responde original_missing e a foto fica em upl` | pass |
 | C61 | `run e2e / ✓ api › prévia sem o original responde 409 original_missing` | pass |
 | C62 | `run unit / ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade` | pass |
+| C62 | `run unit / ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar` | pass |
 | C62 | `run unit / ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e` | pass |
 | C62 | `run unit / ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado` | pass |
 | C63 | `run unit / ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a ma` | pass |
@@ -117,12 +119,17 @@
 | C65 | `run e2e / ✓ página do trabalho › cartões ready usam a URL de leitura da prévia e nada aponta para o original` | pass |
 | C66 | `run previews / PASS C66 three previews, one with a logo and two without, with their sources` | pass |
 | C66 | `run previews / PASS C66 the owner's approval is recorded in their words` | pass |
-| C67 | `walk - in homologacao, upload 50 JPEGs from a phone at 360 px and 50 from a desktop at 1280 px, then read ever` | pass (Walked) |
-| C68 | `walk - in homologacao, upload a 15 MB JPEG and read the duration of its preview request in the browser's netwo` | pass (Walked) |
+| C67 | `run homologacao / PASS C67 100 photos ready in homologacao, upright with the watermark, none uploading` | **fail** |
+| C68 | `run homologacao / PASS C68 the preview of a 15 MB JPEG answered within 5 s in homologacao` | **fail** |
 | C69 | `run e2e / ✓ 360 px › lista, novo trabalho e editar cabem sem rolar na horizontal` | pass |
 | C69 | `run e2e / ✓ 360 px › página do trabalho vazia, no lote e com as caixas cabe sem rolar na horizontal` | pass |
+| C70 | `run e2e / ✓ regras do lote › no máximo 3 arquivos ficam em voo ao mesmo tempo` | pass |
+| C71 | `run e2e / ✓ regras do lote › sair no meio do lote pede confirmação e depois do lote não` | pass |
+| C72 | `run e2e / ✓ regras do lote › sessão vencida no meio do lote leva ao login` | pass |
+| C73 | `run e2e / ✓ regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro` | pass |
 | Run r2 | `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts r2` | **fail** - exit 1 |
 | Run railway | `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts railway` | **fail** - exit 1 |
+| Run homologacao | `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts homologacao` | **fail** - exit 1 |
 | Build | `pnpm exec biome ci` | pass |
 | Build | `pnpm exec tsc --noEmit` | pass |
 
@@ -135,15 +142,15 @@
   To continue without logging in, rerun this command with `--temporary`. Wrangler will use a temporary account and print a claim URL.
 
 
-🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-08_09-02-32_993.log"
-file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:52
+🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-08_09-56-18_452.log"
+file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55
     throw new Error(
           ^
 
 Error: R2_ACCOUNT_ID, R2_HOMOLOGACAO_ACCESS_KEY_ID and R2_HOMOLOGACAO_SECRET_ACCESS_KEY are needed
-    at config (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:52:11)
-    at r2 (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:121:17)
-    at async file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:241:20
+    at config (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55:11)
+    at r2 (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:124:17)
+    at async file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:278:20
 
 Node.js v24.16.0
 ```
@@ -160,29 +167,29 @@ Environment is deleted. Run `railway environment` to connect to an environment.
 `Run unit` - exit 0
 
 ```
- ✓ tests/f3-preview.test.ts > prévia > pedir de novo não refaz e devolve o mesmo estado 2341ms
- ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 1235ms
- ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1188ms
- ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1193ms
- ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1121ms
- ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1306ms
- ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 1189ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 997ms
- ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 893ms
- ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 1033ms
+ ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 1120ms
+ ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1150ms
+ ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1151ms
+ ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1427ms
+ ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1189ms
+ ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 1195ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 1161ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 893ms
+ ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 910ms
+ ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 1015ms
 
  Test Files  7 passed (7)
-      Tests  44 passed (44)
-   Start at  06:02:35
-   Duration  15.23s (tests 93%, import 6%)
+      Tests  46 passed (46)
+   Start at  06:56:21
+   Duration  16.40s (tests 94%, import 6%)
 ```
 
 `Run e2e` - exit 0
 
 ```
-  ✓  73 [chromium] › e2e\f3-upload.spec.ts:716:3 › api › prévia sem o original responde 409 original_missing (71ms)
+  ✓  77 [chromium] › e2e\f3-upload.spec.ts:807:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (325ms)
 
-  73 passed (21.8s)
+  77 passed (24.3s)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
 [WebServer]     at D:\workspace\leafen\node_modules\.pnpm\next@16.5.0_@playwright+tes_a22172fd8b0de3d04930fbdcacb35b9f\node_modules\next\dist\compiled\next-server\app-page-turbo.runtime.prod.js:18:1252
@@ -204,11 +211,18 @@ PASS C66 three previews, one with a logo and two without, with their sources
 PASS C66 the owner's approval is recorded in their words
 ```
 
+`Run homologacao` - exit 1
+
+```
+FAIL C67 100 photos ready in homologacao, upright with the watermark, none uploading: no homologacao.md: the walk in homologacao has not happened
+FAIL C68 the preview of a 15 MB JPEG answered within 5 s in homologacao: no timing recorded in homologacao.md
+```
+
 `env -u R2_ACCOUNT_ID -u R2_ACCESS_KEY_ID -u R2_SECRET_ACCESS_KEY -u R2_BUCKET -u R2_ENDPOINT pnpm gates` - exit 0
 
 ```
 warning: You appear to have cloned an empty repository.
-(node:44340) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:29520) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
