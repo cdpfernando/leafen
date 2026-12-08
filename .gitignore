@@ -36,6 +36,9 @@ dados/
 *.arw
 # capturas das telas do Stitch: HTML exportado do projeto Stitch e renderizado pelo Playwright (AD-035)
 !.specs/features/*/captures/*.png
+# prévias de exemplo da F3 (critério 46): geradas pelo código a partir de fotos CC0 do Wikimedia Commons,
+# fonte e licença de cada uma em previews/SOURCES.md
+!.specs/features/*/previews/*.jpg
 # foto de fundo do Login: gerada pelo Google via Stitch, C2PA trainedAlgorithmicMedia (AD-035)
 !public/login-hero.jpg
 *.zip

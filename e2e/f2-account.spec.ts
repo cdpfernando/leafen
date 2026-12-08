@@ -39,7 +39,7 @@ test.describe("cadastro", () => {
     ]) {
       expect(body).toMatch(new RegExp(`name="${name}"\r\n\r\n${value}\r\n`));
     }
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
     await context.close();
   });
 
@@ -97,7 +97,7 @@ test.describe("cadastro", () => {
     expect(response.status()).toBe(303);
     expect(locationPath(response)).toBe("/dashboard");
     expect(await response.headerValue("set-cookie")).toMatch(/leafen_session=/);
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
     expect(await sessionCookie(context)).toBeDefined();
     await context.close();
     const [row] = await query<{ business_name: string }>(
@@ -127,7 +127,7 @@ test.describe("entrar", () => {
     expect(setCookie).toMatch(/leafen_session=[^;]+;/);
     expect(setCookie).toMatch(/Max-Age=2592000/);
     expect(locationPath(response)).toBe("/dashboard");
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
     await context.close();
   });
 
@@ -276,13 +276,17 @@ test.describe("sessão", () => {
     }
   });
 
-  test("/dashboard leva a /dashboard/brand", async ({ page, context }) => {
+  test("/dashboard abre a lista de trabalhos", async ({ page, context }) => {
     const account = await createAccount("painel");
     await logInAs(context, account);
     const response = await page.goto("/dashboard");
     expect(response?.status()).toBe(200);
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marca");
+    // no redirect on the way (F3, AC 22)
+    expect(response?.request().redirectedFrom()).toBeNull();
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Trabalhos",
+    );
   });
 
   test("Sair apaga o cookie e volta ao login", async ({ page, context }) => {
@@ -314,7 +318,7 @@ test.describe("sessão", () => {
     await page.getByLabel("E-mail profissional").fill(account.email);
     await page.getByLabel("Senha", { exact: true }).fill(account.password);
     await page.getByRole("button", { name: "Acessar estúdio" }).click();
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
     const cookie = await sessionCookie(context);
     expect(cookie).toMatchObject({
       httpOnly: true,
@@ -405,7 +409,7 @@ test.describe("redefinir", () => {
     const response = await post;
     expect(response.status()).toBe(303);
     expect(locationPath(response)).toBe("/dashboard");
-    await expect(page).toHaveURL(`${BASE_URL}/dashboard/brand`);
+    await expect(page).toHaveURL(`${BASE_URL}/dashboard`);
     const [account] = await query<{ session_version: number }>(
       "select session_version from photographer where id = $1",
       [row.id],

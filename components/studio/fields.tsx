@@ -36,7 +36,7 @@ export function TextField({
   defaultValue?: string;
   error?: string;
   tone?: FieldTone;
-  inputMode?: "email";
+  inputMode?: "email" | "numeric";
 }) {
   const errorId = `${name}-error`;
   return (
