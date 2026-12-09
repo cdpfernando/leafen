@@ -135,11 +135,16 @@ async function r2(env: Environment) {
       await storage.write(key, new Uint8Array([0xff, 0xd8, 0xff]), "image/jpeg");
       try {
         const bare = await fetch(`${own.endpoint}/${env.bucket}/${key}`);
-        if (bare.status !== 403) return `unsigned GET answered ${bare.status}`;
+        const bareBody = new Uint8Array(await bare.arrayBuffer());
+        if (bare.status !== 400 || !new TextDecoder().decode(bareBody).includes("<Code>InvalidArgument</Code>"))
+          return `unsigned GET answered ${bare.status}`;
+        if (bareBody[0] === 0xff && bareBody[1] === 0xd8) return "unsigned GET returned the object";
         const short = await getSignedUrl(s3Client(own), new GetObjectCommand({ Bucket: env.bucket, Key: key }), { expiresIn: 1 });
         await new Promise((resolve) => setTimeout(resolve, 2000));
         const late = await fetch(short);
-        return late.status === 403 ? undefined : `expired URL answered ${late.status}`;
+        return late.status === 403 && (await late.text()).includes("<Code>ExpiredRequest</Code>")
+          ? undefined
+          : `expired URL answered ${late.status}`;
       } finally {
         await storage.remove([key]);
       }

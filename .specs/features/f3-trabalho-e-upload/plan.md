@@ -178,8 +178,8 @@ com o substituto.
 2. The service `leafen` in `homologacao` SHALL have `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET` (`leafen-homologacao`), and no `R2_ENDPOINT`, as read from the Railway API; in `producao` (`leafen-producao`) it is DT-002 (AD-043)
 3. (DT-002, AD-043: proven before F3 goes to `master`, when both buckets exist; no F3 check) IF the key of one environment signs a request to the other environment's bucket THEN R2 SHALL answer `403` and store nothing
    - chave de `homologacao` com `PUT` em `leafen-producao` → `403`; chave de `producao` com `GET` em `leafen-homologacao` → `403`
-4. IF anyone requests an object of `leafen-homologacao` with no signature, or with a signed URL past its expiry THEN R2 SHALL answer `403`; for `leafen-producao` it is DT-002 (AD-043)
-   - `GET` sem assinatura de um "preview.jpg" que existe → `403`; URL de leitura assinada com 1 s e usada depois de 2 s → `403`
+4. IF anyone requests an object of `leafen-homologacao` with no signature, or with a signed URL past its expiry THEN R2 SHALL refuse it without the object: `400` `InvalidArgument` with no signature, `403` `ExpiredRequest` past the expiry; for `leafen-producao` it is DT-002 (AD-043)
+   - `GET` sem assinatura de um "preview.jpg" que existe → `400` `InvalidArgument`, sem os bytes do objeto; URL de leitura assinada com 1 s e usada depois de 2 s → `403` `ExpiredRequest`
 5. IF a page at an origin other than the environment's app origin sends the CORS preflight of a `PUT` to a signed upload URL of `leafen-homologacao` THEN the response SHALL carry no `Access-Control-Allow-Origin`; from the app origin it SHALL carry that origin; for `leafen-producao` it is DT-002 (AD-043)
    - "Origin: https://exemplo.invalid" → sem o cabeçalho; "Origin: https://leafen-homologacao.up.railway.app" no bucket de homologação → o cabeçalho com essa origem
 6. IF `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` or `R2_BUCKET` is absent or empty THEN `next start` SHALL not serve requests and SHALL print a message naming the missing variable
