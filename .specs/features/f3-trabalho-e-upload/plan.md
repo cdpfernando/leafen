@@ -174,13 +174,13 @@ com o substituto.
 
 **Acceptance Criteria**
 
-1. The Cloudflare account SHALL have the buckets `leafen-homologacao` and `leafen-producao`, each with public access off (no `r2.dev` URL and no custom domain) and the CORS policy of door 1 with only its own environment's origin, as read from `wrangler r2 bucket cors list` and `wrangler r2 bucket dev-url get`
-2. The service `leafen` in `homologacao` and in `producao` SHALL have `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET` (`leafen-homologacao` and `leafen-producao`), and no `R2_ENDPOINT`, as read from the Railway API
-3. IF the key of one environment signs a request to the other environment's bucket THEN R2 SHALL answer `403` and store nothing
+1. The Cloudflare account SHALL have the bucket `leafen-homologacao` with public access off (no `r2.dev` URL and no custom domain) and the CORS policy of door 1 with only its own environment's origin, as read from `wrangler r2 bucket cors list` and `wrangler r2 bucket dev-url get`; `leafen-producao`, the same with the `producao` origin, is DT-002 (AD-043)
+2. The service `leafen` in `homologacao` SHALL have `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET` (`leafen-homologacao`), and no `R2_ENDPOINT`, as read from the Railway API; in `producao` (`leafen-producao`) it is DT-002 (AD-043)
+3. (DT-002, AD-043: proven before F3 goes to `master`, when both buckets exist; no F3 check) IF the key of one environment signs a request to the other environment's bucket THEN R2 SHALL answer `403` and store nothing
    - chave de `homologacao` com `PUT` em `leafen-producao` → `403`; chave de `producao` com `GET` em `leafen-homologacao` → `403`
-4. IF anyone requests an object of either bucket with no signature, or with a signed URL past its expiry THEN R2 SHALL answer `403`
+4. IF anyone requests an object of `leafen-homologacao` with no signature, or with a signed URL past its expiry THEN R2 SHALL answer `403`; for `leafen-producao` it is DT-002 (AD-043)
    - `GET` sem assinatura de um "preview.jpg" que existe → `403`; URL de leitura assinada com 1 s e usada depois de 2 s → `403`
-5. IF a page at an origin other than the environment's app origin sends the CORS preflight of a `PUT` to a signed upload URL THEN the response SHALL carry no `Access-Control-Allow-Origin`; from the app origin it SHALL carry that origin
+5. IF a page at an origin other than the environment's app origin sends the CORS preflight of a `PUT` to a signed upload URL of `leafen-homologacao` THEN the response SHALL carry no `Access-Control-Allow-Origin`; from the app origin it SHALL carry that origin; for `leafen-producao` it is DT-002 (AD-043)
    - "Origin: https://exemplo.invalid" → sem o cabeçalho; "Origin: https://leafen-homologacao.up.railway.app" no bucket de homologação → o cabeçalho com essa origem
 6. IF `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` or `R2_BUCKET` is absent or empty THEN `next start` SHALL not serve requests and SHALL print a message naming the missing variable
    - sem `R2_BUCKET` → a mensagem nomeia `R2_BUCKET`; com as quatro e sem `R2_ENDPOINT` → serve
@@ -336,7 +336,7 @@ grande sai rápido.
 
 **Open questions:**
 
-- `blocks go-live` - a S5 e os critérios 1 a 5 e 7 só se provam depois que o dono criar a conta e os buckets do R2, as chaves e o CORS, e a DT-001 fechar (o deploy de `homologacao` hoje falha sem `SESSION_SECRET` e `DATABASE_URL`)
+- `blocks go-live` - a S5 e os critérios 1, 4, 5 e 7 em `homologacao` só se provam com o `wrangler` logado na conta do dono, a chave de `homologacao` no ambiente de quem prova e a passagem da S5 em homologação (`homologacao.md`); `homologacao` já serve a F3 com as variáveis R2 (critério 2 provado em 09/12/2026). A parte de `producao` dos critérios 1, 2, 4 e 5 e o critério 3 são a DT-002 (AD-043)
 
 ## Differences from the source
 
@@ -352,8 +352,8 @@ grande sai rápido.
 - `.design/f3-trabalho-e-upload.md` (confirmado por cdpfernando em 07/12/2026) - binding - problema, limites, Key decisions 1 a 8, estados e rotas de R2, job, photo e preview, colunas das tabelas, os defaults ainda abertos
 - `docs/PRD.md` §2, §4, §5.2, §5.5, §5.7, §6, §9 e §10 - glossário e estados, trabalho e upload, original como candidato a final, retenção, LGPD e arquitetura comprometida
 - `.specs/features/f2-conta-e-marca/plan.md` e o código da F2 (`proxy.ts`, `lib/brand.ts`, `app/(studio)/actions.ts`, `app/(studio)/dashboard/`) - posse, sessão, marca, padrão de formulário com `303`
-- `.specs/STATE.md` - AD-009, AD-022, AD-023, AD-024, AD-030, AD-033, AD-035, AD-040, AD-041
-- `docs/DIVIDA-TECNICA.md` - DT-001, de que a S5 depende
+- `.specs/STATE.md` - AD-009, AD-022, AD-023, AD-024, AD-030, AD-033, AD-035, AD-040, AD-041, AD-043
+- `docs/DIVIDA-TECNICA.md` - DT-001, de que a S5 depende; DT-002, a parte de `producao` do R2 (AD-043)
 - Stitch, projeto "Leafen Photography Platform Design System", as 8 telas da F3 desenhadas pelo dono e capturadas em 07/12/2026 só a 1280 px (o HTML exportado e o PNG renderizado); o HTML de `job-uploading-desktop` e de `job-confirm-desktop` traz um bloco neutro no lugar das fotos geradas pelo Stitch, e o PNG mostra a tela com elas
 - ![Trabalhos](captures/jobs-desktop.png) - binding - `Trabalhos`, a lista, HTML em `captures/jobs-desktop.html`
 - ![Trabalhos (Vazio)](captures/jobs-empty-desktop.png) - binding - `Trabalhos (Vazio)`, nenhum trabalho, HTML em `captures/jobs-empty-desktop.html`
