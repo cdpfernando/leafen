@@ -1,7 +1,7 @@
 # f3-trabalho-e-upload proofs
 
-**HEAD**: df2fb2f
-**Tree**: dirty - .design/f4-pre-triagem.md
+**HEAD**: ae9df72
+**Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
 **Result**: 116 pass, 0 fail
 
@@ -134,7 +134,7 @@ PASS C4 leafen-homologacao refuses an unsigned GET and an expired read URL
 PASS C5 leafen-homologacao answers the preflight only for its own origin
 PASS C7 leafen-homologacao refuses a PUT with another Content-Type and accepts the signed one
 PASS C7 leafen-homologacao refuses an upload URL past 3600 s
-(node:25380) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:49668) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 ```
 
@@ -147,29 +147,29 @@ PASS C2 homologacao has the four R2 variables, R2_BUCKET leafen-homologacao and 
 `Run unit` - exit 0
 
 ```
- ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 931ms
- ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 937ms
- ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 986ms
- ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1166ms
- ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 955ms
- ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 926ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 844ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 792ms
- ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 787ms
- ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 935ms
+ ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 893ms
+ ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 824ms
+ ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 894ms
+ ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1073ms
+ ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 885ms
+ ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 867ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 871ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 801ms
+ ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 799ms
+ ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 914ms
 
  Test Files  7 passed (7)
       Tests  46 passed (46)
-   Start at  19:09:40
-   Duration  14.39s (tests 93%, import 7%)
+   Start at  19:14:28
+   Duration  14.00s (tests 92%, import 7%)
 ```
 
 `Run e2e` - exit 0
 
 ```
-  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (322ms)
+  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (339ms)
 
-  77 passed (24.8s)
+  77 passed (25.3s)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
 [WebServer]     at D:\workspace\leafen\node_modules\.pnpm\next@16.5.0_@playwright+tes_a22172fd8b0de3d04930fbdcacb35b9f\node_modules\next\dist\compiled\next-server\app-page-turbo.runtime.prod.js:18:1252
@@ -202,7 +202,7 @@ PASS C68 the preview of a 15 MB JPEG answered within 5 s in homologacao
 
 ```
 warning: You appear to have cloned an empty repository.
-(node:47652) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:43776) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
