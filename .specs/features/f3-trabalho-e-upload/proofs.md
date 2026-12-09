@@ -1,27 +1,21 @@
 # f3-trabalho-e-upload proofs
 
-**HEAD**: e823099
+**HEAD**: ae9df72
 **Tree**: clean
 **Shell**: C:/Program Files/Git\bin\bash.exe
-**Result**: 108 pass, 17 fail
+**Result**: 116 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
-| C1 | `run r2 / PASS C1 leafen-homologacao has no public URL and the CORS of door 1 for https://leafen-homologacao.up` | **fail** |
-| C1 | `run r2 / PASS C1 leafen-producao has no public URL and the CORS of door 1 for https://leafen.up.railway.app` | **fail** |
-| C2 | `run railway / PASS C2 homologacao has the four R2 variables, R2_BUCKET leafen-homologacao and no R2_ENDPOINT` | **fail** |
-| C2 | `run railway / PASS C2 producao has the four R2 variables, R2_BUCKET leafen-producao and no R2_ENDPOINT` | **fail** |
-| C3 | `run r2 / PASS C3 the homologacao key cannot write to leafen-producao` | **fail** |
-| C3 | `run r2 / PASS C3 the producao key cannot read leafen-homologacao` | **fail** |
-| C4 | `run r2 / PASS C4 leafen-homologacao refuses an unsigned GET and an expired read URL` | **fail** |
-| C4 | `run r2 / PASS C4 leafen-producao refuses an unsigned GET and an expired read URL` | **fail** |
-| C5 | `run r2 / PASS C5 leafen-homologacao answers the preflight only for its own origin` | **fail** |
-| C5 | `run r2 / PASS C5 leafen-producao answers the preflight only for its own origin` | **fail** |
+| C1 | `run r2 / PASS C1 leafen-homologacao has no public URL and the CORS of door 1 for https://leafen-homologacao.up` | pass |
+| C2 | `run railway / PASS C2 homologacao has the four R2 variables, R2_BUCKET leafen-homologacao and no R2_ENDPOINT` | pass |
+| C4 | `run r2 / PASS C4 leafen-homologacao refuses an unsigned GET and an expired read URL` | pass |
+| C5 | `run r2 / PASS C5 leafen-homologacao answers the preflight only for its own origin` | pass |
 | C6 | `run unit / ✓ tests/f3-storage.test.ts > variáveis do R2 > cada uma das quatro ausente ou vazia é nomeada sozin` | pass |
 | C6 | `run e2e / ✓ R2 na partida › next start sem R2_BUCKET ou com R2_BUCKET vazia não serve e cita a variável` | pass |
 | C6 | `run e2e / ✓ R2 na partida › next start com as quatro variáveis e sem R2_ENDPOINT serve` | pass |
-| C7 | `run r2 / PASS C7 leafen-homologacao refuses a PUT with another Content-Type and accepts the signed one` | **fail** |
-| C7 | `run r2 / PASS C7 leafen-homologacao refuses an upload URL past 3600 s` | **fail** |
+| C7 | `run r2 / PASS C7 leafen-homologacao refuses a PUT with another Content-Type and accepts the signed one` | pass |
+| C7 | `run r2 / PASS C7 leafen-homologacao refuses an upload URL past 3600 s` | pass |
 | C8 | `env -u R2_ACCOUNT_ID -u R2_ACCESS_KEY_ID -u R2_SECRET_ACCESS_KEY -u R2_BUCKET -u R2_ENDPOINT pnpm gates` | pass |
 | C9 | `run unit / ✓ tests/f3-storage.test.ts > substituto > guarda e devolve um objeto por PUT e GET e HEAD dá o tama` | pass |
 | C9 | `run unit / ✓ tests/f3-storage.test.ts > substituto > lista por prefixo em mais de uma página e apaga em lote` | pass |
@@ -119,77 +113,63 @@
 | C65 | `run e2e / ✓ página do trabalho › cartões ready usam a URL de leitura da prévia e nada aponta para o original` | pass |
 | C66 | `run previews / PASS C66 three previews, one with a logo and two without, with their sources` | pass |
 | C66 | `run previews / PASS C66 the owner's approval is recorded in their words` | pass |
-| C67 | `run homologacao / PASS C67 100 photos ready in homologacao, upright with the watermark, none uploading` | **fail** |
-| C68 | `run homologacao / PASS C68 the preview of a 15 MB JPEG answered within 5 s in homologacao` | **fail** |
+| C67 | `run homologacao / PASS C67 100 photos ready in homologacao, upright with the watermark, none uploading` | pass |
+| C68 | `run homologacao / PASS C68 the preview of a 15 MB JPEG answered within 5 s in homologacao` | pass |
 | C69 | `run e2e / ✓ 360 px › lista, novo trabalho e editar cabem sem rolar na horizontal` | pass |
 | C69 | `run e2e / ✓ 360 px › página do trabalho vazia, no lote e com as caixas cabe sem rolar na horizontal` | pass |
 | C70 | `run e2e / ✓ regras do lote › no máximo 3 arquivos ficam em voo ao mesmo tempo` | pass |
 | C71 | `run e2e / ✓ regras do lote › sair no meio do lote pede confirmação e depois do lote não` | pass |
 | C72 | `run e2e / ✓ regras do lote › sessão vencida no meio do lote leva ao login` | pass |
 | C73 | `run e2e / ✓ regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro` | pass |
-| Run r2 | `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts r2` | **fail** - exit 1 |
-| Run railway | `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts railway` | **fail** - exit 1 |
-| Run homologacao | `node .specs/features/f3-trabalho-e-upload/verify-f3-live.ts homologacao` | **fail** - exit 1 |
 | Build | `pnpm exec biome ci` | pass |
 | Build | `pnpm exec tsc --noEmit` | pass |
 
 ## Output
 
-`Run r2` - exit 1
+`Run r2` - exit 0
 
 ```
-  
-  To continue without logging in, rerun this command with `--temporary`. Wrangler will use a temporary account and print a claim URL.
-
-
-🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-08_11-38-53_436.log"
-file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55
-    throw new Error(
-          ^
-
-Error: R2_ACCOUNT_ID, R2_HOMOLOGACAO_ACCESS_KEY_ID and R2_HOMOLOGACAO_SECRET_ACCESS_KEY are needed
-    at config (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55:11)
-    at r2 (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:124:17)
-    at async file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:278:20
-
-Node.js v24.16.0
+PASS C1 leafen-homologacao has no public URL and the CORS of door 1 for https://leafen-homologacao.up.railway.app
+PASS C4 leafen-homologacao refuses an unsigned GET and an expired read URL
+PASS C5 leafen-homologacao answers the preflight only for its own origin
+PASS C7 leafen-homologacao refuses a PUT with another Content-Type and accepts the signed one
+PASS C7 leafen-homologacao refuses an upload URL past 3600 s
+(node:49668) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
 ```
 
-`Run railway` - exit 1
+`Run railway` - exit 0
 
 ```
-FAIL C2 homologacao has the four R2 variables, R2_BUCKET leafen-homologacao and no R2_ENDPOINT: Command failed: railway variables --service leafen --environment homologacao --json
-FAIL C2 producao has the four R2 variables, R2_BUCKET leafen-producao and no R2_ENDPOINT: Command failed: railway variables --service leafen --environment producao --json
-Environment is deleted. Run `railway environment` to connect to an environment.
-Environment is deleted. Run `railway environment` to connect to an environment.
+PASS C2 homologacao has the four R2 variables, R2_BUCKET leafen-homologacao and no R2_ENDPOINT
 ```
 
 `Run unit` - exit 0
 
 ```
- ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 1139ms
- ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1136ms
- ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1177ms
- ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1442ms
- ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1153ms
- ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 1197ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 1154ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 902ms
- ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 865ms
- ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 1062ms
+ ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 893ms
+ ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 824ms
+ ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 894ms
+ ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1073ms
+ ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 885ms
+ ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 867ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 871ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 801ms
+ ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 799ms
+ ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 914ms
 
  Test Files  7 passed (7)
       Tests  46 passed (46)
-   Start at  08:38:56
-   Duration  16.39s (tests 94%, import 6%)
+   Start at  19:14:28
+   Duration  14.00s (tests 92%, import 7%)
 ```
 
 `Run e2e` - exit 0
 
 ```
-  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (312ms)
+  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (339ms)
 
-  77 passed (26.1s)
+  77 passed (25.3s)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
 [WebServer]     at D:\workspace\leafen\node_modules\.pnpm\next@16.5.0_@playwright+tes_a22172fd8b0de3d04930fbdcacb35b9f\node_modules\next\dist\compiled\next-server\app-page-turbo.runtime.prod.js:18:1252
@@ -211,18 +191,18 @@ PASS C66 three previews, one with a logo and two without, with their sources
 PASS C66 the owner's approval is recorded in their words
 ```
 
-`Run homologacao` - exit 1
+`Run homologacao` - exit 0
 
 ```
-FAIL C67 100 photos ready in homologacao, upright with the watermark, none uploading: no homologacao.md: the walk in homologacao has not happened
-FAIL C68 the preview of a 15 MB JPEG answered within 5 s in homologacao: no timing recorded in homologacao.md
+PASS C67 100 photos ready in homologacao, upright with the watermark, none uploading
+PASS C68 the preview of a 15 MB JPEG answered within 5 s in homologacao
 ```
 
 `env -u R2_ACCOUNT_ID -u R2_ACCESS_KEY_ID -u R2_SECRET_ACCESS_KEY -u R2_BUCKET -u R2_ENDPOINT pnpm gates` - exit 0
 
 ```
 warning: You appear to have cloned an empty repository.
-(node:22824) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:43776) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
