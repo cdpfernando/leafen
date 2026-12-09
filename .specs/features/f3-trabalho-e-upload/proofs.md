@@ -1,7 +1,7 @@
 # f3-trabalho-e-upload proofs
 
-**HEAD**: e823099
-**Tree**: clean
+**HEAD**: f2c7cbb
+**Tree**: dirty - .design/f4-pre-triagem.md
 **Shell**: C:/Program Files/Git\bin\bash.exe
 **Result**: 108 pass, 17 fail
 
@@ -142,15 +142,15 @@
   To continue without logging in, rerun this command with `--temporary`. Wrangler will use a temporary account and print a claim URL.
 
 
-🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-08_11-38-53_436.log"
-file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55
+🪵  Logs were written to "C:\Users\cdpfe\AppData\Roaming\xdg.config\.wrangler\logs\wrangler-2026-12-09_15-20-26_808.log"
+file:///d:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55
     throw new Error(
           ^
 
 Error: R2_ACCOUNT_ID, R2_HOMOLOGACAO_ACCESS_KEY_ID and R2_HOMOLOGACAO_SECRET_ACCESS_KEY are needed
-    at config (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55:11)
-    at r2 (file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:124:17)
-    at async file:///D:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:278:20
+    at config (file:///d:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:55:11)
+    at r2 (file:///d:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:124:17)
+    at async file:///d:/workspace/leafen/.specs/features/f3-trabalho-e-upload/verify-f3-live.ts:278:20
 
 Node.js v24.16.0
 ```
@@ -160,36 +160,38 @@ Node.js v24.16.0
 ```
 FAIL C2 homologacao has the four R2 variables, R2_BUCKET leafen-homologacao and no R2_ENDPOINT: Command failed: railway variables --service leafen --environment homologacao --json
 FAIL C2 producao has the four R2 variables, R2_BUCKET leafen-producao and no R2_ENDPOINT: Command failed: railway variables --service leafen --environment producao --json
-Environment is deleted. Run `railway environment` to connect to an environment.
-Environment is deleted. Run `railway environment` to connect to an environment.
+No linked project found. Run railway link to connect to a project
+  → Run `railway link` to connect to a project.
+No linked project found. Run railway link to connect to a project
+  → Run `railway link` to connect to a project.
 ```
 
 `Run unit` - exit 0
 
 ```
- ✓ tests/f3-photos.test.ts > registro > a URL de envio aponta para a chave do original com 3600 s e o tipo assinado 1139ms
- ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1136ms
- ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1177ms
- ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1442ms
- ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1153ms
- ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 1197ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 1154ms
- ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 902ms
- ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 865ms
- ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 1062ms
+ ✓ tests/f3-jobs.test.ts > apagar > apaga os objetos do prefixo e depois as linhas e deixa os de outro trabalho 1159ms
+ ✓ tests/f3-jobs.test.ts > apagar > falha do armazenamento no 2º objeto não apaga linha e a nova tentativa apaga tudo 1105ms
+ ✓ tests/f3-photos.test.ts > apagar > apaga original e prévia e depois a linha 1089ms
+ ✓ tests/f3-photos.test.ts > apagar > falha do armazenamento mantém a linha 852ms
+ ✓ tests/f3-preview.test.ts > prévia > pedir de novo não refaz e devolve o mesmo estado 2304ms
+ ✓ tests/f3-preview.test.ts > prévia > trocar a marca não refaz a prévia pronta e a próxima usa a marca nova 1019ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo centrado com 35% da largura e 40% de opacidade 847ms
+ ✓ tests/f3-preview.test.ts > marca d'água > logo alto encolhe até caber em 80% da altura sem cortar 818ms
+ ✓ tests/f3-preview.test.ts > marca d'água > sem logo o nome comercial centrado com 35% da largura e 40% de opacidade 806ms
+ ✓ tests/f3-preview.test.ts > marca d'água > nome com & e marcação é desenhado como digitado 988ms
 
  Test Files  7 passed (7)
       Tests  46 passed (46)
-   Start at  08:38:56
-   Duration  16.39s (tests 94%, import 6%)
+   Start at  12:20:30
+   Duration  17.08s (tests 92%, import 7%)
 ```
 
 `Run e2e` - exit 0
 
 ```
-  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (312ms)
+  ✓  77 [chromium] › e2e\f3-upload.spec.ts:813:3 › regras do lote › o mesmo nome duas vezes no lote segue a AD-040 contra o primeiro (344ms)
 
-  77 passed (26.1s)
+  77 passed (28.2s)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
 [WebServer]     at D:\workspace\leafen\node_modules\.pnpm\next@16.5.0_@playwright+tes_a22172fd8b0de3d04930fbdcacb35b9f\node_modules\next\dist\compiled\next-server\app-page-turbo.runtime.prod.js:18:1252
@@ -222,7 +224,7 @@ FAIL C68 the preview of a 15 MB JPEG answered within 5 s in homologacao: no timi
 
 ```
 warning: You appear to have cloned an empty repository.
-(node:22824) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(node:31032) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
 (Use `node --trace-deprecation ...` to show where the warning was created)
 [WebServer] $ node scripts/db-migrate.ts
 [WebServer] Error: Invalid Server Actions request.
