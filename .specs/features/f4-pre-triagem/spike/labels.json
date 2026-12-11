@@ -1,0 +1,405 @@
+{
+  "confirmed": {
+    "date": "2026-12-11",
+    "words": "confirmo",
+    "corrections": []
+  },
+  "photos": [
+    {
+      "id": "p01",
+      "title": "Blurry dancer.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Blurry_dancer.jpg",
+      "licence": "CC BY 3.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+      "author": "Naitmare",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p02",
+      "title": "03 portrait motion blur experimental digital photography by Rick Doble.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:03_portrait_motion_blur_experimental_digital_photography_by_Rick_Doble.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Rick Doble",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p03",
+      "title": "Daily Slideshow Commodore's Ball 2016 (31033820855).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Daily_Slideshow_Commodore%27s_Ball_2016_(31033820855).jpg",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Isles Yacht Club",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p04",
+      "title": "Boris-Björn-Bagger-3-6-19.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Boris-Bj%C3%B6rn-Bagger-3-6-19.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Boris Björn Bagger",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p05",
+      "title": "Alexander Huemer.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Alexander_Huemer.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Alexander Huemer",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p06",
+      "title": "Art Photography.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Art_Photography.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Gaurav Dhwaj Khadka",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p07",
+      "title": "Anthony Laffranchi (26 October 2008).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Anthony_Laffranchi_(26_October_2008).jpg",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "paddynapper",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p08",
+      "title": "Dan Hadani collection (990044465270205171).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dan_Hadani_collection_(990044465270205171).jpg",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Israel Press and Photo Agency (I.P.P.A.) photographer",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p09",
+      "title": "Dan Hadani collection (990044353980205171).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dan_Hadani_collection_(990044353980205171).jpg",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Israel Press and Photo Agency (I.P.P.A.) photographer",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p10",
+      "title": "Dan Hadani collection (990048230410205171).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dan_Hadani_collection_(990048230410205171).jpg",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Israel Press and Photo Agency (I.P.P.A.) photographer",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p11",
+      "title": "Dan Hadani collection (990044349390205171).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Dan_Hadani_collection_(990044349390205171).jpg",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Israel Press and Photo Agency (I.P.P.A.) photographer",
+      "labels": [
+        "desfocada"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p12",
+      "title": "Closed Eyes (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Closed_Eyes_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Toa Heftiba heftiba",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p13",
+      "title": "Closed eye smile in field (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Closed_eye_smile_in_field_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Priscilla Du Preez artographybyp",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p14",
+      "title": "Caroline Veronez 2017 (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Caroline_Veronez_2017_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Caroline Veronez veronezcaroline",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p15",
+      "title": "Carla Casarim 2019.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Carla_Casarim_2019.jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Rubens Monteiro",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p16",
+      "title": "Cassandra Wilson 2.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Cassandra_Wilson_2.jpg",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "Scott Penner from Ottawa, Canada",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p17",
+      "title": "Badi Assad.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Badi_Assad.jpg",
+      "licence": "CC BY-SA 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "author": "Leonardo Beraldo",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p18",
+      "title": "Darren Loucas 02.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Darren_Loucas_02.jpg",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+      "author": "Joe Mabel",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p19",
+      "title": "Blinking Keynote (7993868305).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Blinking_Keynote_(7993868305).jpg",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Schezar from New York City, USA",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p20",
+      "title": "Avitall Gerstetter (46568267104).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Avitall_Gerstetter_(46568267104).jpg",
+      "licence": "CC BY-SA 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "author": "Stephan Röhl/Heinrich-Böll-Stiftung from Berlin, Deutschland",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p21",
+      "title": "Ariana Hall 06 25 2016 -1 (27923099815).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Ariana_Hall_06_25_2016_-1_(27923099815).jpg",
+      "licence": "CC BY 2.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+      "author": "Justin Higuchi from Los Angeles, CA, USA",
+      "labels": [
+        "olhos fechados"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p22",
+      "title": "Mainstream session (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Mainstream_session_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Maksym Zakharyak zakharyak",
+      "labels": [
+        "fundo desfocado de propósito"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p23",
+      "title": "Brunette woman portrait (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Brunette_woman_portrait_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Christopher Campbell chrisjoelcampbell",
+      "labels": [
+        "fundo desfocado de propósito"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p24",
+      "title": "Child portrait 2016 (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Child_portrait_2016_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Laura Aziz babypicturethis",
+      "labels": [
+        "fundo desfocado de propósito"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p25",
+      "title": "Smiling woman by a window (Unsplash NoRsyXmHGpI).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Smiling_woman_by_a_window_(Unsplash_NoRsyXmHGpI).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Brooke Cagle brookecagle",
+      "labels": [
+        "fundo desfocado de propósito"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p26",
+      "title": "Portrait of a man (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_a_man_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "William Stitt willpower",
+      "labels": [
+        "fundo desfocado de propósito"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p27",
+      "title": "Face portrait (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Face_portrait_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "William Stitt willpower",
+      "labels": [
+        "fundo desfocado de propósito"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p28",
+      "title": "Curly hair and freckles man (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Curly_hair_and_freckles_man_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Jeremy Bishop tidesinourveins",
+      "labels": [
+        "boa"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p29",
+      "title": "Portrait of elderly woman (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_elderly_woman_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Christian Gertenbach kc_gertenbach",
+      "labels": [
+        "boa"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p30",
+      "title": "Gray-haired man portrait (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Gray-haired_man_portrait_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Foto  Sushi fotosushi",
+      "labels": [
+        "boa"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p31",
+      "title": "Street portrait (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Street_portrait_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Clem Onojeghuo clemono2",
+      "labels": [
+        "boa"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p32",
+      "title": "Man with a white beard and glasses, by Angelina Litvin, 2015-10-05 (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Man_with_a_white_beard_and_glasses,_by_Angelina_Litvin,_2015-10-05_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "Angelina Litvin",
+      "labels": [
+        "boa"
+      ],
+      "proposedBy": "builder"
+    },
+    {
+      "id": "p33",
+      "title": "Always smile (Unsplash).jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Always_smile_(Unsplash).jpg",
+      "licence": "CC0",
+      "licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "author": "michael m_minimal",
+      "labels": [
+        "boa"
+      ],
+      "proposedBy": "builder"
+    }
+  ]
+}
