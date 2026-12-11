@@ -17,8 +17,7 @@ fotógrafo, resolve isso e serve de base para um produto para outros fotógrafos
 
 1. A fotógrafa sobe um trabalho, o cliente seleciona as fotos no celular e recebe as finais — com
    a marca dela, num trabalho real.
-2. A IA faz a **pré-triagem** das fotos antes de o cliente ver.
-3. O sistema inteiro nasce e evolui por um **ciclo de desenvolvimento conduzido por IA**, com
+2. O sistema inteiro nasce e evolui por um **ciclo de desenvolvimento conduzido por IA**, com
    aprovação humana em pontos definidos (ver §8).
 
 ## 3. Usuários
@@ -36,11 +35,10 @@ versão 1 (§7).
 - **Fotógrafo**: conta com marca própria (nome comercial e logo).
 - **Trabalho**: um ensaio/evento de um cliente; contém as fotos, o tamanho do pacote e o estado.
 - **Pacote (N)**: quantidade de fotos incluídas no contrato do trabalho.
-- **Prévia**: versão reduzida (≤ 1600 px) com marca d'água, usada na seleção e na pré-triagem.
+- **Prévia**: versão reduzida (≤ 1600 px) com marca d'água, usada na seleção.
 - **Final**: arquivo em resolução cheia, sem marca d'água, liberado só na entrega.
 - **Seleção**: fotos escolhidas pelo cliente; até N são do pacote, acima de N são **extras
   desejadas**.
-- **Pré-triagem**: sinais da IA sobre cada foto (desfocada, olhos fechados), apenas sugestivos.
 - **Entrega**: liberação das finais para download.
 
 Estados do trabalho: `rascunho` → `em-selecao` → `selecao-concluida` → `entregue` → `expirado`.
@@ -65,14 +63,7 @@ Estados do trabalho: `rascunho` → `em-selecao` → `selecao-concluida` → `en
 
 ### 5.3 Pré-triagem com IA
 
-- Para cada prévia, perguntas tipadas: *desfocada?* (sim/não com probabilidade), *alguém de olhos
-  fechados?* (sim/não com probabilidade).
-- Motor atrás de uma interface única, com duas implementações: **Jev (TypeSafe AI)** — modelo
-  discriminatório com respostas tipadas — e **LLM de visão** com saída em JSON schema. O spike F1
-  decide qual é o padrão (§9).
-- A pré-triagem **só sinaliza**: a fotógrafa vê as marcações, filtra e decide o que publicar.
-  Nenhuma foto é escondida ou apagada pela IA.
-- Falha do motor não bloqueia o trabalho: a foto fica "sem triagem".
+Fora do produto desde 11/12/2026 (AD-048). Nenhuma foto vai a um provedor de IA.
 
 ### 5.4 Galeria do cliente
 
@@ -105,8 +96,7 @@ Estados do trabalho: `rascunho` → `em-selecao` → `selecao-concluida` → `en
 - **Mobile-first**: toda tela do cliente funciona a 360 px de largura.
 - **Privacidade (LGPD)**: fotos de clientes ficam só no armazenamento de produção, com retenção
   limitada; links com PIN e expiração; nada de fotos reais no repositório.
-- **Custo**: armazenamento sem cobrança por download (Cloudflare R2); custo de IA por foto medido no
-  spike F1 (§9).
+- **Custo**: armazenamento sem cobrança por download (Cloudflare R2).
 - **Repositório público**: ver `AGENTS.md`.
 
 ## 7. Fora de escopo (versão 1)
@@ -114,7 +104,8 @@ Estados do trabalho: `rascunho` → `em-selecao` → `selecao-concluida` → `en
 Agenda; CRM e contato com cliente; contratos e orçamentos; financeiro e cobrança, incluindo
 cobrança de extras; portfólio e site público; venda de prints; edição de fotos; aplicativo
 nativo; cadastro aberto e planos de assinatura; reconhecimento facial; editor de temas; domínio
-próprio por fotógrafo (opcional); backup e arquivo permanente dos originais; WhatsApp.
+próprio por fotógrafo (opcional); backup e arquivo permanente dos originais; WhatsApp; pré-triagem
+com IA (AD-048).
 
 ## 8. Ciclo de desenvolvimento com IA
 
@@ -144,8 +135,7 @@ spec da feature (humano aprova)
 - **Métricas** em `docs/metricas.md`, geradas **uma vez no fim** (14/12) por um script que lê o
   que o GitHub já registra: PRs abertos pela IA, mergeados sem alteração humana (pelos autores
   dos commits), rodadas de correção de CI e de revisão. Custo de IA entra como um total único,
-  tirado dos painéis dos provedores; custo por foto vem do spike F1. Nada é atualizado durante a
-  construção.
+  tirado dos painéis dos provedores. Nada é atualizado durante a construção.
 
 ## 9. Arquitetura
 
@@ -157,7 +147,6 @@ spec da feature (humano aprova)
 | Autenticação | `argon2` + `iron-session`, feita à mão |
 | Armazenamento | Cloudflare R2, upload por URL pré-assinada |
 | Imagens | `sharp` (prévia, orientação, marca d'água) |
-| IA | Jev (TypeSafe AI) e LLM de visão atrás de uma interface de pré-triagem |
 | Automação | n8n (Railway) por webhook |
 | Hospedagem | Railway: homologação (`develop`) e produção (`master`) |
 | Qualidade | pnpm, Biome, Vitest, Playwright (fluxo completo a 360 px), `tsc --noEmit` |
@@ -168,8 +157,7 @@ Bibliotecas e APIs são conferidas na documentação atual na configuração de 
 
 1. Uma fotógrafa entra, cadastra o logo, cria um trabalho com N = 30 e sobe 50 fotos pelo
    celular ou computador.
-2. Cada foto ganha prévia com marca d'água e sinais de pré-triagem; a fotógrafa filtra as
-   sinalizadas e publica o trabalho.
+2. Cada foto ganha prévia com marca d'água, e a fotógrafa publica o trabalho.
 3. O cliente abre o link no celular, digita o PIN, vê a galeria com a marca da fotógrafa, marca 32
    fotos, vê "30 de 30 + 2 extras" e conclui a seleção.
 4. A fotógrafa recebe o e-mail do n8n, vê a seleção, entrega as finais; o cliente baixa o zip.
@@ -179,6 +167,5 @@ Bibliotecas e APIs são conferidas na documentação atual na configuração de 
 
 ## 11. Em aberto
 
-- Spike F1: qual motor de pré-triagem fica como padrão (acerto, tempo, custo).
 - Adicionar uma feature nova **ao vivo** na apresentação, se possível.
 - Fluxo atual da primeira fotógrafa (para ajustar §5.4 e §5.5 antes da F5).
