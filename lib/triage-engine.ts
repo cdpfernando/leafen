@@ -21,6 +21,11 @@ export type EngineConfig = {
   apiKey: string;
   /** The base URL; `TRIAGE_ENDPOINT` replaces the provider's only in the gates (door 4). */
   baseUrl: string;
+  /**
+   * Only for the spike on the owner's machine: the `ant auth login` profile `vision_llm` signs in
+   * with in place of `apiKey`. The app never sets it; `triageEngineConfig` reads only the key.
+   */
+  profile?: string;
 };
 
 type Env = Record<string, string | undefined>;
@@ -80,7 +85,9 @@ async function askVisionLlm(
   image: Uint8Array,
 ): Promise<TriageProbabilities | undefined> {
   const client = new Anthropic({
-    apiKey: config.apiKey,
+    ...(config.profile
+      ? { profile: config.profile }
+      : { apiKey: config.apiKey }),
     baseURL: config.baseUrl,
     timeout: ENGINE_TIMEOUT_MS,
     maxRetries: 0,

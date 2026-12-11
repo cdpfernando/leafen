@@ -7,6 +7,7 @@ import {
   type WatermarkBrand,
 } from "../lib/preview.ts";
 import {
+  ANTHROPIC_BASE_URL,
   askEngine,
   type EngineConfig,
   type TriageProbabilities,
@@ -20,6 +21,7 @@ import {
  *
  *   TRIAGE_ENGINE=jev TYPESAFE_API_KEY=... node scripts/triage-spike.ts jev
  *   TRIAGE_ENGINE=vision_llm ANTHROPIC_API_KEY=... node scripts/triage-spike.ts vision_llm
+ *   node scripts/triage-spike.ts vision_llm    (no key: the `ant auth login` profile "default")
  *   node scripts/triage-spike.ts sharp
  */
 
@@ -109,7 +111,16 @@ async function main(which: string): Promise<void> {
         ),
       });
   } else {
-    const engine = triageEngineConfig(process.env);
+    const engine =
+      triageEngineConfig(process.env) ??
+      (which === "vision_llm"
+        ? {
+            engine: "vision_llm" as const,
+            apiKey: "",
+            baseUrl: ANTHROPIC_BASE_URL,
+            profile: process.env.ANTHROPIC_PROFILE || "default",
+          }
+        : undefined);
     if (!engine || engine.engine !== which)
       throw new Error(
         `TRIAGE_ENGINE=${which} e a chave do motor são necessários`,
