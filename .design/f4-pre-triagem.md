@@ -2,6 +2,7 @@
 
 > Plan from this document. Each slice below carries its own shape - copy it, do not re-derive it.
 > Status: confirmed by cdpfernando (dono do projeto), 2026-12-08, nesta sessão de descoberta; a feature foi comprometida no `docs/ROADMAP.md` e no PRD §5.3, e o spike F1 entra nela como a fatia [Motor](#motor)
+> Alterado depois: a AD-046 (2026-12-09) tirou `auto_triage` e a fatia [auto_triage](#auto_triage). A pré-triagem só roda quando a fotógrafa confirma "Fazer pré-triagem" na página do trabalho. Onde este documento difere, vale `.specs/features/f4-pre-triagem/plan.md`.
 
 ## Situation
 
