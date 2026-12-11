@@ -67,6 +67,16 @@ rótulos foram commitados antes de qualquer resposta de motor (`spike/labels.jso
 
 Pendente: o spike roda quando as chaves dos dois provedores existirem.
 
+### Jev (TypeSafe System One) não recebe imagem
+
+Em 11/12/2026, uma chamada de sonda ao `POST https://api.typesafe.ai/v1/systemone`
+(`jev-latest`), com a prévia sem marca d'água da foto p28 (144 KB de JPEG, em base64 no
+`state`, como a fronteira do motor manda), voltou `400` com
+`{"detail":{"error_type":"max_tokens_exceeded"}}` em 311 ms. A API leu a imagem como texto. A
+documentação do cliente (`maful/jev`) só descreve o `state` como valor JSON, sem campo de imagem
+nem anexo. O Jev não enxerga a foto, então não mede desfoque nem olhos fechados: ele sai do
+spike sem as 66 chamadas, que gastariam crédito sem medir nada.
+
 ## Garantia de retenção zero e sem treino (AD-045)
 
 Pendente: pedida pelo dono à Anthropic e ao TypeSafe.
