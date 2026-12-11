@@ -248,6 +248,6 @@ Proof: run unit | ✓ tests/f4-schema.test.ts > banco > foto anterior à migraç
 
 - **Settled mid-build:** none
 - **Dispatched:** none
-- **Boundary:** none closed
+- **Boundary:** proofs green at `ffb0982`: C4, C6, C9, C10, C11, C16, C18 and the unit half of C14; nothing of S3 to S5 built (AC 6: waits for C8)
 - **Abandoned:** C9 as first written named the header `x-api-key`; `@anthropic-ai/sdk` 1.19.0 sends the key as `Authorization: Bearer <key>`, so C9 and its test name that header (the claim, one call carrying the key, unchanged) - to confirm with the owner
 - **Walked:** none
