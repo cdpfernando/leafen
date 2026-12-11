@@ -65,20 +65,29 @@ export function isInsideProject(projectDir: string, path: string): boolean {
 export const HOOK_OUTPUT_LIMIT = 10_000;
 
 /**
- * What the `SessionStart` hook prints (AD-032): the whole `STATE.md` when it fits under the hook
- * output limit; otherwise the `active` decisions with ID and Decision only, the newest that fit.
+ * What the `SessionStart` hook prints (AD-047): the whole `STATE.md` when it fits under the hook
+ * output limit; otherwise the `active` decisions whose Scope is not `plano`, with ID and Decision
+ * only, the newest that fit, and how many `plano` decisions were left in the file.
  */
 export function sessionContext(state: string): string {
   if (state.length < HOOK_OUTPUT_LIMIT) return state;
-  const rows = state
+  const active = state
     .split(/\r?\n/)
     .filter((line) => line.startsWith("| AD-"))
     .map((line) => line.split(/(?<!\\)\|/).map((cell) => cell.trim()))
-    .filter((cells) => cells[4] === "active")
+    .filter((cells) => cells[4] === "active");
+  const rows = active
+    .filter((cells) => cells[6] !== "plano")
     .map((cells) => `| ${cells[1]} | ${cells[2]} |`);
+  const plan = active.length - rows.length;
   const render = (kept: string[], omitted: number) =>
     [
-      `Decisões ativas de .specs/STATE.md, só ID e decisão: o arquivo inteiro tem ${state.length} caracteres, acima do limite de saída de um hook. O Rationale e as decisões substituídas estão em .specs/STATE.md.`,
+      `Decisões ativas de escopo \`sessão\` de .specs/STATE.md, só ID e decisão: o arquivo inteiro tem ${state.length} caracteres, acima do limite de saída de um hook. O Rationale e as decisões substituídas estão em .specs/STATE.md.`,
+      ...(plan
+        ? [
+            `${plan} decisões ativas de escopo \`plano\` ficaram em .specs/STATE.md: leia-as antes de planejar ou de mexer na área delas.`,
+          ]
+        : []),
       ...(omitted
         ? [
             `${omitted} decisões ativas mais antigas omitidas; leia .specs/STATE.md.`,

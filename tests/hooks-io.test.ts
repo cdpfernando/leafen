@@ -286,7 +286,7 @@ describe("sessao", () => {
     expect(run).toEqual({ code: 0, stdout: state, stderr: "" });
   });
 
-  it("puts every active decision of the repository's STATE.md under the hook limit", () => {
+  it("puts every active sessão decision of the repository's STATE.md under the hook limit", () => {
     const state = readFileSync(join(root, ".specs", "STATE.md"), "utf8");
     const run = hook("sessao", {
       hook_event_name: "SessionStart",
@@ -294,12 +294,17 @@ describe("sessao", () => {
     });
     expect(run.code).toBe(0);
     expect(run.stdout.length).toBeLessThan(10_000);
+    expect(run.stdout).not.toContain("omitidas");
     const active = state
       .split(/\r?\n/)
       .filter((l) => l.startsWith("| AD-") && l.includes("| active |"))
-      .map((l) => l.split("|")[1].trim());
-    expect(active.length).toBeGreaterThan(0);
-    for (const id of active) expect(run.stdout, id).toContain(`| ${id} |`);
+      .map((l) => l.split(/(?<!\\)\|/).map((cell) => cell.trim()));
+    const session = active.filter((cells) => cells[6] === "sessão");
+    expect(session.length).toBeGreaterThan(0);
+    expect(
+      active.every((cells) => ["sessão", "plano"].includes(cells[6])),
+    ).toBe(true);
+    for (const [, id] of session) expect(run.stdout, id).toContain(`| ${id} |`);
   });
 
   it("prints nothing without STATE.md", () => {
