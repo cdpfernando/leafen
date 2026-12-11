@@ -106,7 +106,29 @@ export async function makePreview(
   original: Uint8Array,
   brand: WatermarkBrand,
 ): Promise<Buffer> {
-  const base = await sharp(original)
+  const base = await previewPixels(original);
+  const { width, height } = base.info;
+  return sharp(base.data, { raw: { width, height, channels: 3 } })
+    .composite([
+      { input: await watermark(brand, width, height), gravity: "centre" },
+    ])
+    .jpeg({ quality: 82 })
+    .toBuffer();
+}
+
+/** The preview of `makePreview` with no watermark: same size, same JPEG, no metadata (door 5 of F4). */
+export async function makeUnmarkedPreview(
+  original: Uint8Array,
+): Promise<Buffer> {
+  const base = await previewPixels(original);
+  const { width, height } = base.info;
+  return sharp(base.data, { raw: { width, height, channels: 3 } })
+    .jpeg({ quality: 82 })
+    .toBuffer();
+}
+
+function previewPixels(original: Uint8Array) {
+  return sharp(original)
     .autoOrient()
     .resize({
       width: PREVIEW_MAX_SIDE,
@@ -118,13 +140,6 @@ export async function makePreview(
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
-  const { width, height } = base.info;
-  return sharp(base.data, { raw: { width, height, channels: 3 } })
-    .composite([
-      { input: await watermark(brand, width, height), gravity: "centre" },
-    ])
-    .jpeg({ quality: 82 })
-    .toBuffer();
 }
 
 async function settle(
