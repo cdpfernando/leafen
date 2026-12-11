@@ -65,7 +65,50 @@ rótulos foram commitados antes de qualquer resposta de motor (`spike/labels.jso
 
 ## Resultados
 
-Pendente: o spike roda quando as chaves dos dois provedores existirem.
+Rodado em 11/12/2026 com `node scripts/triage-spike.ts sharp` e `node scripts/triage-spike.ts
+vision_llm`, pela fronteira do motor do app (`lib/triage-engine.ts`), uma chamada por foto e por
+prévia (com e sem marca d'água): 66 chamadas ao `claude-haiku-5-5`, todas com resposta. As
+respostas estão em `spike/results.json`, commitado depois de `spike/labels.json`. O limiar de
+cada sinal é a maior probabilidade que ainda sinaliza ao menos 80% das fotos ruins
+(`chooseThreshold`); acerto e falso alarme vêm de `shares`, em `scripts/triage-spike-lib.ts`.
+
+### Visão por LLM (`vision_llm`, Claude Haiku 5.5)
+
+| Prévia | Sinal | Limiar | Acerto | Falso alarme | Erros |
+| --- | --- | --- | --- | --- | --- |
+| com marca d'água | `blurry` | 0,70 | 81,8% (9 de 11) | 0% | p03 (0,30), p07 (0,35) |
+| com marca d'água | `eyes_closed` | 0,85 | 90% (9 de 10) | 0% | p19 (0,60) |
+| sem marca d'água | `blurry` | 0,75 | 81,8% (9 de 11) | 0% | p03 (0,20), p07 (0,35) |
+| sem marca d'água | `eyes_closed` | 0,80 | 80% (8 de 10) | 0% | p13 (0,60), p16 (0,60) |
+
+- Tempo: p95 de 2.919 ms com marca d'água e de 3.159 ms sem (máximo 3.280 ms), abaixo dos 5 s.
+- Custo: em 3 chamadas iguais às da fronteira (p01, p12, p28, com marca d'água), 2.570 a 2.628
+  tokens de entrada e 24 a 26 de saída. Ao preço do Haiku 5.5 (US$ 0,10 por milhão de entrada e
+  US$ 0,50 de saída, tabela da skill `claude-api` de 03/11/2026), US$ 0,000276 por foto; na PTAX
+  de venda de 10/12/2026, R$ 5,7344, **R$ 0,0016 por foto**, um décimo do teto de R$ 0,017. Um
+  trabalho de 1.000 fotos custa cerca de R$ 1,60.
+- As 6 fotos de fundo desfocado de propósito (p22 a p27) não foram sinalizadas como desfocadas em
+  nenhuma das duas prévias.
+- O conjunto tem 33 fotos: os limiares valem para ele e são conferidos de novo em `homologacao`,
+  com o job de 50 fotos do critério 37.
+
+### Base local (`sharp` `stats().sharpness`)
+
+Sinalizando como desfocada a foto com nitidez até 2,386 (o corte que alcança 80%), o acerto é
+81,8%, mas 69% das marcações são falsas (20 de 29). Não passa em `blurry`.
+
+### Jev (TypeSafe System One)
+
+Não recebe imagem (abaixo): fora do spike.
+
+### Critérios 34 a 36
+
+- Critério 34 não se aplica: a marca d'água não tira pontos do acerto de nenhum sinal (`blurry`
+  81,8% nas duas prévias; `eyes_closed` 90% com marca e 80% sem). O motor recebe a
+  `preview.jpg`, com os limiares da prévia com marca d'água.
+- Critério 35 não se aplica: o `sharp` passa no acerto, mas não no falso alarme.
+- Critério 36 não se aplica pelos números: os dois sinais passam no `vision_llm`. Só cairiam sem
+  a garantia de retenção zero (abaixo).
 
 ### Jev (TypeSafe System One) não recebe imagem
 
