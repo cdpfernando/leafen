@@ -207,8 +207,13 @@ describe("cleanCommitMessage", () => {
 
 /** A `|` escaped inside a markdown table cell. */
 const ESCAPED_PIPE = String.fromCharCode(92, 124);
-const decisionRow = (n: number, status: string, decision: string) =>
-  `| AD-${String(n).padStart(3, "0")} | ${decision} | razão ${n} ${"r".repeat(200)} | ${status} | 2026-12-07 |`;
+const decisionRow = (
+  n: number,
+  status: string,
+  decision: string,
+  scope = "sessão",
+) =>
+  `| AD-${String(n).padStart(3, "0")} | ${decision} | razão ${n} ${"r".repeat(200)} | ${status} | 2026-12-07 | ${scope} |`;
 const stateOf = (rows: string[]) =>
   `# Project state\n\n## Decisions\n\n| ID | Decision | Rationale | Status | Date |\n| --- | --- | --- | --- | --- |\n${rows.join("\n")}\n`;
 
@@ -245,6 +250,45 @@ describe("sessionContext", () => {
     expect(out).not.toContain("razão");
     expect(out).toContain(".specs/STATE.md");
     expect(out).not.toContain("omitidas");
+    expect(out).not.toContain("escopo `plano`");
+  });
+
+  it("leaves the active plano decisions in the file and counts them", () => {
+    const rows = Array.from({ length: 40 }, (_, i) =>
+      decisionRow(
+        i + 1,
+        i === 5 ? "superseded by AD-041" : "active",
+        `decisão ${i + 1}`,
+        i % 3 === 0 ? "plano" : "sessão",
+      ),
+    );
+    const state = stateOf(rows);
+    expect(state.length).toBeGreaterThanOrEqual(10_000);
+    const out = sessionContext(state);
+    for (let n = 1; n <= 40; n++) {
+      const id = `AD-${String(n).padStart(3, "0")}`;
+      if ((n - 1) % 3 === 0 || n === 6) {
+        expect(out, id).not.toContain(`| ${id} |`);
+      } else {
+        expect(out, id).toContain(`| ${id} | decisão ${n} |`);
+      }
+    }
+    expect(out).toContain(
+      "14 decisões ativas de escopo `plano` ficaram em .specs/STATE.md",
+    );
+  });
+
+  it("keeps an active decision without a Scope cell", () => {
+    const rows = Array.from({ length: 40 }, (_, i) =>
+      decisionRow(i + 1, "active", `decisão ${i + 1}`, "plano"),
+    );
+    rows.push(
+      `| AD-041 | sem escopo | razão ${"r".repeat(200)} | active | 2026-12-07 |`,
+    );
+    const out = sessionContext(stateOf(rows));
+    expect(out).toContain("| AD-041 | sem escopo |");
+    expect(out).not.toContain("| AD-001 |");
+    expect(out).toContain("40 decisões ativas de escopo `plano`");
   });
 
   it("compacts a file of exactly 10000 characters", () => {
