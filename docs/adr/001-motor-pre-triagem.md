@@ -1,6 +1,6 @@
 # ADR 001 - Motor da pré-triagem
 
-**Status**: em andamento - o conjunto está confirmado; os números, as garantias e a decisão vêm do spike
+**Status**: encerrado sem motor - a pré-triagem saiu do produto em 11/12/2026 (decisão do dono, abaixo)
 **Data**: 2026-12-11
 **Plano**: `.specs/features/f4-pre-triagem/plan.md` (critérios 1 a 6)
 
@@ -122,9 +122,19 @@ spike sem as 66 chamadas, que gastariam crédito sem medir nada.
 
 ## Garantia de retenção zero e sem treino (AD-045)
 
-Pendente: pedida pelo dono à Anthropic e ao TypeSafe.
+Não obtida. A Anthropic guarda os dados da API por 30 dias por padrão; retenção zero só por
+acordo, que não foi pedido. O TypeSafe saiu antes, por não receber imagem.
 
 ## Decisão
 
-Pendente: motor padrão, limiar de cada motor por sinal, custo por foto em R$ e quais dos critérios
-34 a 36 valem, pela regra do critério 5 (`scripts/triage-spike-lib.ts`).
+Nenhum motor é adotado: a pré-triagem saiu do produto. Pelos números, o `vision_llm` (Claude
+Haiku 5.5) passa nos dois sinais com a prévia com marca d'água - `blurry` no limiar 0,70 e
+`eyes_closed` no 0,85, p95 de 2,9 s, R$ 0,0016 por foto -, mas sem a garantia escrita de retenção
+zero da AD-045 não passa pela regra do critério 5.
+
+Mostrados esses números, o dono escreveu "seguir mesmo assim, essa feature ficará só para o
+trabalho, não deixarei no produto", depois "o motor roda em homologacao tambem e vai pra anthropic
+todas as fotos, só usarei no trabalho e depois arranco essa feature fora", e por fim "remover a
+feature de pre triagem", escolhendo "Tirar do produto todo" e "Guardar no GitHub". O código, o
+spike e este ADR ficam na branch `feature/f4-pre-triagem`, sem PR, como arquivo; a F4 e o spike
+F1 saem do PRD e do ROADMAP, e a AD-048 substitui as AD-044 a AD-046.
