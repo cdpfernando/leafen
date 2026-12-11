@@ -61,7 +61,7 @@ Proof: run adr | PASS C8 an engine with the guarantee passes at least one signal
 
 ### S2 - o motor responde atrás de uma fronteira, e os gates rodam sem provedor
 
-**C9** - With `TRIAGE_ENGINE=vision_llm` and a key, the boundary sends exactly one `POST /v1/messages` with `x-api-key` the key, `model` `claude-haiku-5-5`, one image block `base64` `image/jpeg` whose data decodes to the bytes given, and `output_config.format` a JSON schema with the number fields `blurry` and `eyesClosed`; the substitute's answer `{blurry: 0.42, eyesClosed: 0.91}` comes back as `blurry` 0.42 and `eyesClosed` 0.91 (AC 7, door 2, door 3)
+**C9** - With `TRIAGE_ENGINE=vision_llm` and a key, the boundary sends exactly one `POST /v1/messages` carrying the key as the SDK sends it (`Authorization: Bearer <key>` in `@anthropic-ai/sdk` 1.19), `model` `claude-haiku-5-5`, one image block `base64` `image/jpeg` whose data decodes to the bytes given, and `output_config.format` a JSON schema with the number fields `blurry` and `eyesClosed`; the substitute's answer `{blurry: 0.42, eyesClosed: 0.91}` comes back as `blurry` 0.42 and `eyesClosed` 0.91 (AC 7, door 2, door 3)
 Proof: run unit | ✓ tests/f4-engine.test.ts > vision_llm > uma chamada com claude-haiku-5-5, a imagem em base64 e a saída estruturada
 
 **C10** - With `TRIAGE_ENGINE=jev` and a key, the boundary sends exactly one `POST /v1/systemone` with `Authorization: Bearer <key>`, the image in the shape the ADR records and two `noul` questions; `answers.<name>.noul` of 0.42 and 0.91 come back as `blurry` 0.42 and `eyesClosed` 0.91 (AC 8, door 2)
@@ -249,5 +249,5 @@ Proof: run unit | ✓ tests/f4-schema.test.ts > banco > foto anterior à migraç
 - **Settled mid-build:** none
 - **Dispatched:** none
 - **Boundary:** none closed
-- **Abandoned:** none
+- **Abandoned:** C9 as first written named the header `x-api-key`; `@anthropic-ai/sdk` 1.19.0 sends the key as `Authorization: Bearer <key>`, so C9 and its test name that header (the claim, one call carrying the key, unchanged) - to confirm with the owner
 - **Walked:** none
